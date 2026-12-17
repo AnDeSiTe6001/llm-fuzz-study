@@ -1,0 +1,33 @@
+/* 報告和投影片的列印樣式，疊在說明文件的 style.css 之上 */
+@page { size: A4; margin: 18mm 18mm 17mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI", sans-serif; color: #666666; } }
+@page slide { size: 13.333in 7.5in; margin: 0.55in 0.7in; @bottom-center { content: none; } }
+body { background: #ffffff; font: 10pt/1.5 "Segoe UI", "Microsoft JhengHei", sans-serif; counter-reset: figure; }
+p, ul, ol, blockquote { max-width: none; }
+h1 { margin: 0 0 0.2rem; font-size: 18pt; line-height: 1.25; }
+h2 { margin: 1.3rem 0 0.4rem; font-size: 13pt; break-after: avoid; }
+h3 { margin: 0.9rem 0 0.3rem; font-size: 10.5pt; break-after: avoid; }
+p { margin: 0.45rem 0; }
+li { margin: 0.15rem 0; }
+.author { margin: 0 0 1rem; color: var(--muted); }
+table { font-size: 8.8pt; line-height: 1.4; }
+th, td { padding: 0.28rem 0.7rem 0.28rem 0; }
+td { min-width: 0; }
+tr, .chart { break-inside: avoid; }
+thead { display: table-header-group; }
+.scroll { margin: 0.6rem 0; overflow: visible; }
+.chart { margin: 0.8rem 0 1rem; counter-increment: figure; }
+.report .chart figcaption b::before { content: "Figure " counter(figure) ". "; }
+.plot svg { max-height: 82mm; }
+
+.slides { font-size: 23pt; line-height: 1.5; }
+.slide { page: slide; padding: 0; border: 0; break-after: page; }
+.slide + .slide { margin-top: 0; }
+.slide h1 { margin: 1.7in 0 0.3in; font-size: 46pt; }
+.slide h2 { margin: 0 0 0.35in; font-size: 33pt; }
+.slide p { margin: 0.6em 0; }
+.slide ul, .slide ol { padding-left: 1.5em; }
+.slide li { margin: 0.35em 0; }
+.slide table { font-size: 19pt; line-height: 1.45; }
+.slide th, .slide td { padding: 0.1in 0.25in 0.1in 0; }
+.slide .chart figcaption, .slide .legend { font-size: 16pt; }
+.slide .plot svg { max-height: 4.9in; }
