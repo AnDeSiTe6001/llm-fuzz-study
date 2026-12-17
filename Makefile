@@ -48,7 +48,7 @@ afl-check: ## 改用 AFL++ fuzz Fuzzgoat，確認 crash 分類不依賴 libFuzze
 seeds: ## 把種子裝進 Docker volume；C3 語料庫從 OSS-Fuzz 下載（22 MB）
 	$(PY) experiment/campaign.py seeds
 
-smoke: ## 用每次 3 分鐘的小規模走完整個流程，約 12 分鐘
+smoke: ## 用每次 3 分鐘的小規模走完整個流程，約 8 分鐘
 	$(PY) experiment/smoke.py
 
 report: ## 產生英文報告和投影片的 PDF
