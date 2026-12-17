@@ -87,6 +87,7 @@ COPY --from=cjson-plain /plain /fuzz/cjson/plain
 COPY --from=libarchive-asan /out /fuzz/libarchive/asan
 COPY --from=libarchive-coverage /out /fuzz/libarchive/coverage
 COPY --from=libarchive-plain /plain /fuzz/libarchive/plain
+COPY experiment/ /opt/experiment/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /tmp
 

@@ -28,7 +28,7 @@ state = "todo"
 stage = "Stage B"
 issue = 5
 name = "主實驗執行器：block 排程、心跳、中斷後重跑"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "Stage B"
