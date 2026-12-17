@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import random
 import sys
 from collections import Counter, defaultdict
@@ -16,6 +17,7 @@ from statistics import median, quantiles
 
 COMPARISONS = (("C1", "C0"), ("C2", "C0"), ("C2", "C1"))
 MIN_RUNS, MIN_PAIRS = 5, 7  # 低於分析計畫規定的樣本數就只描述，不做檢定
+SHARES = (98, 100)          # 描述用：多久達到 C3 種子覆蓋數的 98% 和 100%
 EPSILON = 1e-9
 
 
@@ -92,9 +94,9 @@ def auc(points: list[tuple[int, int]], seconds: int) -> float:
     return sum(value * (end - start) for (start, value), end in zip(points, ends, strict=True)) / seconds
 
 
-def time_to(points: list[tuple[int, int]], threshold: int, seconds: int) -> int:
-    """第一次達到門檻的秒數。時間內沒有達到就記為 seconds + 1，排名一定最後。"""
-    return next((time for time, value in points if value >= threshold), seconds + 1)
+def time_to(points: list[tuple[int, int]], goal: int, seconds: int) -> int:
+    """第一次覆蓋到 goal 個 branch 的秒數。時間內沒有達到就記為 seconds + 1，排名一定最後。"""
+    return next((time for time, value in points if value >= goal), seconds + 1)
 
 
 def summary(values: list[float]) -> dict:
@@ -109,21 +111,20 @@ def within(by_config: dict[str, dict[int, list]], seconds: int) -> dict[str, dic
             for config, trials in sorted(by_config.items())}
 
 
-def compare(by_config: dict[str, dict[int, float]], larger_is_better: bool) -> list[dict]:
-    """三組事先決定的比較。A12 一律表示「前者較好」的機率。"""
-    sign = 1 if larger_is_better else -1
+def compare(by_config: dict[str, dict[int, float]]) -> list[dict]:
+    """三組事先決定的比較。A12 大於 0.5 表示前者的 AUC 較高。"""
     rows = []
     for first, second in COMPARISONS:
         a, b = by_config[first], by_config[second]
+        values = list(a.values()), list(b.values())
         if (first, second) == ("C2", "C1"):
             # 同一個 trial 用同一組種子，只差字典，所以成對比較
             shared = sorted(a.keys() & b.keys())
             test, p = "wilcoxon", wilcoxon([(a[trial], b[trial]) for trial in shared])
         else:
-            test, p = "mann-whitney", mann_whitney(list(a.values()), list(b.values()))
-        better = [sign * value for value in a.values()], [sign * value for value in b.values()]
-        rows.append({"a": first, "b": second, "test": test, "p": p, "a12": a12(*better),
-                     "a12_ci": a12_interval(*better)})
+            test, p = "mann-whitney", mann_whitney(*values)
+        rows.append({"a": first, "b": second, "test": test, "p": p, "a12": a12(*values),
+                     "a12_ci": a12_interval(*values)})
     for row, adjusted in zip(rows, holm([row["p"] for row in rows]), strict=True):
         row["p_holm"] = adjusted
     return rows
@@ -151,35 +152,35 @@ def load_curves(path: Path, kind: str = "branches") -> dict:
     return curves
 
 
-def analyse(curves: dict, plan: dict, lines: dict | None = None) -> dict:
-    """plan 是 {目標: {"seconds": 秒數, "threshold": branch 門檻或 None}}。有門檻就以達到門檻的時間為主要指標。
+def analyse(curves: dict, limits: dict[str, int], lines: dict | None = None) -> dict:
+    """limits 是 {目標: 每次執行的秒數}。主要指標是 AUC，只有它做檢定，其餘只描述。
 
     curves 是 branch 的曲線；給了 lines 就多列出最終的 line 覆蓋數。
     """
     report = {}
-    for target, settings in plan.items():
+    for target, seconds in limits.items():
         if target not in curves:
             print(f"{target}：沒有完整的 block，略過", file=sys.stderr)
             continue
-        seconds, threshold = settings["seconds"], settings.get("threshold")
-        metrics = {"auc": lambda points, s=seconds: auc(points, s), "final": lambda points: points[-1][1]}
-        if threshold:
-            metrics["time_to_threshold"] = lambda points, s=seconds, g=threshold: time_to(points, g, s)
         # 最後一個 job 會超過時間限制，超過的長短每次不同，所以只採計時間內寫入的輸入
         inside = within(curves[target], seconds)
+        expert = next(iter(inside["C3"].values()))[0][1]  # C3 種子本身的覆蓋數
+        goals = {share: math.ceil(expert * share / 100) for share in SHARES}
+        metrics = {"auc": lambda points, s=seconds: auc(points, s), "final": lambda points: points[-1][1],
+                   **{f"time_to_{share}": lambda points, s=seconds, g=goal: time_to(points, g, s)
+                      for share, goal in goals.items()}}
         values = {name: {config: {trial: metric(points) for trial, points in trials.items()}
                          for config, trials in inside.items()}
                   for name, metric in metrics.items()}
         if lines:
             values["final_lines"] = {config: {trial: points[-1][1] for trial, points in trials.items()}
                                      for config, trials in within(lines[target], seconds).items()}
-        primary = "time_to_threshold" if threshold else "auc"
-        reason = shortage(values[primary])
+        reason = shortage(values["auc"])
         report[target] = {
-            **settings, "primary": primary, "not_tested": reason,
+            "seconds": seconds, "goals": goals, "not_tested": reason,
             "metrics": {name: {config: summary(list(trials.values())) for config, trials in by_config.items()}
                         for name, by_config in values.items()},
-            "tests": [] if reason else compare(values[primary], larger_is_better=primary != "time_to_threshold"),
+            "tests": [] if reason else compare(values["auc"]),
             # RQ2 只描述和 C3 的差距，不做檢定
             "versus_c3": [{"a": config, "b": "C3", "metric": name,
                            "a12": a12(list(values[name][config].values()), list(values[name]["C3"].values())),
@@ -193,10 +194,12 @@ def analyse(curves: dict, plan: dict, lines: dict | None = None) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("folder", type=Path, help="含有 coverage.csv 的資料夾，結果寫到同一處的 stats.json")
-    parser.add_argument("--plan", type=Path, default=Path(__file__).with_name("analysis.json"))
+    parser.add_argument("--schedule", type=Path, default=Path(__file__).with_name("campaign.json"))
     args = parser.parse_args()
-    table, plan = args.folder / "coverage.csv", json.loads(args.plan.read_text(encoding="utf-8"))
-    report = analyse(load_curves(table), plan, load_curves(table, "lines"))
+    blocks = json.loads(args.schedule.read_text(encoding="utf-8"))["blocks"]
+    limits = {run["target"]: block["seconds"] for block in blocks for run in block["slots"]}
+    table = args.folder / "coverage.csv"
+    report = analyse(load_curves(table), limits, load_curves(table, "lines"))
     (args.folder / "stats.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 

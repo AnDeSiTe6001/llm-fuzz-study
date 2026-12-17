@@ -85,7 +85,6 @@ i.spot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; bac
 .plot text { fill: var(--muted); font-variant-numeric: tabular-nums; }
 .plot text.end { fill: var(--ink); font-weight: 600; }
 .plot .grid { stroke: var(--line); } .plot .axis { stroke: var(--rule); }
-.plot .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .plot .leader { stroke: var(--rule); }
 .plot .cross { stroke: var(--muted); visibility: hidden; }
 .plot .median { stroke: var(--ink); stroke-width: 2; }
@@ -194,10 +193,12 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 </section>
 <section id="design">
 <h1>實驗設計</h1>
-<div class="scroll"><table><thead><tr><th>項目</th><th>設定</th></tr></thead><tbody><tr><td>次數</td><td>每種配置 10 次獨立執行</td></tr><tr><td>時間</td><td>每次 2 小時。試跑若顯示 cJSON 在 20 分鐘內就持平，cJSON 改為每次 30 分鐘</td></tr><tr><td>資源</td><td>每次執行限 1 CPU、1.8 GB 記憶體、沒有網路</td></tr><tr><td>分組</td><td>8 次執行組成一個 block 同時跑，每種配置各 2 次，讓溫度和負載的影響平均落在每種配置上</td></tr><tr><td>LLM 種子</td><td>每個目標 10 組獨立結果，第 i 次執行用第 i 組，C1 和 C2 共用同一組種子</td></tr><tr><td>主要指標</td><td>libarchive：branch 覆蓋率對時間的 AUC。cJSON：達到門檻覆蓋率的時間</td></tr><tr><td>檢定</td><td>C1 對 C0、C2 對 C0 用精確 Mann-Whitney；C2 對 C1 用精確配對檢定；每個目標內做 Holm 校正，並報告 A12</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>項目</th><th>設定</th></tr></thead><tbody><tr><td>次數</td><td>每種配置 10 次獨立執行</td></tr><tr><td>時間</td><td>libarchive 每次 2 小時；cJSON 每次 30 分鐘，因為試跑顯示它在 20 分鐘內就幾乎飽和</td></tr><tr><td>引擎</td><td>libFuzzer 的 fork 模式，四種配置的旗標完全相同；遇到 crash、逾時或記憶體超量都繼續</td></tr><tr><td>資源</td><td>每次執行限 1 CPU、1.8 GB 記憶體、沒有網路</td></tr><tr><td>分組</td><td>同一個目標的 8 次執行組成一個 block 同時跑，每種配置各 2 次，讓溫度和負載的影響平均落在每種配置上。libarchive 的 5 個 block 先跑，再跑 cJSON 的 5 個，合計約 13 小時</td></tr><tr><td>LLM 種子</td><td>每個目標 10 組獨立結果，第 i 次執行用第 i 組，C1 和 C2 共用同一組種子</td></tr><tr><td>主要指標</td><td>整段時間內平均覆蓋的 branch 數（AUC）。越早覆蓋，數值越高</td></tr><tr><td>檢定</td><td>C1 對 C0、C2 對 C0 用精確 Mann-Whitney；C2 對 C1 用精確配對檢定；每個目標內做 Holm 校正，並報告 A12</td></tr></tbody></table></div>
 <h2 id="design-2">怎麼處理中斷</h2>
 <p>實驗跑在筆電上，可能遇到睡眠或重開機。每次執行每 10 秒記錄一次心跳。8 次執行都跑滿時間，而且心跳沒有超過 60 秒的缺口，這個 block 才算完成；否則整個 block 重跑。</p>
-<h2 id="design-3">先凍結再開跑</h2>
+<h2 id="design-3">怎麼避免汙染對照組</h2>
+<ul><li>映像檔不含任何專家種子或字典，上游原始碼附的也刪除。官方的執行腳本會自動載入它們，所以不使用。</li><li>每次執行從空的語料庫開始，種子以唯讀方式掛載，並記錄全部種子的 SHA-256。</li><li>每個 block 跑完後檢查紀錄：只有 C2 能出現載入字典的訊息，C1 和 C2 同一次執行的種子必須完全相同。</li><li>libarchive 會呼叫外部解壓縮程式，程式不存在時會收到 SIGPIPE 而整個程序被終止。執行時忽略這個訊號，和 <code>bsdtar</code> 的做法相同，否則會出現假的 crash。</li></ul>
+<h2 id="design-4">先凍結再開跑</h2>
 <p>分析方法在看到任何結果之前就寫好並打上 tag <code>campaign-frozen</code>。檢定只執行一次，納入所有完整的 block，不看結果決定要不要加跑。</p>
 </section>
 <section id="seeds">
@@ -240,7 +241,7 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 </section>
 <section id="differences">
 <h1>與提案的差異</h1>
-<div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>以覆蓋率 AUC 比較</td><td>libarchive 用 AUC；cJSON 用達到門檻覆蓋率的時間</td><td>cJSON 飽和之後，AUC 看不出早期的差異</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
 </section>
 <section id="disclosure">
 <h1>隱私與漏洞揭露</h1>
@@ -261,6 +262,12 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change" open><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
+<details class="change"><summary>獨立審查後，cJSON 的主要指標改回 AUC<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：cJSON 原本打算用「達到門檻覆蓋率的時間」當主要指標，現在改回提案的 AUC，和 libarchive 相同。決定門檻的 <code>baseline.py</code> 因此刪除，統計程式直接從排程檔讀取時間限制。多久達到 C3 種子覆蓋數的 98% 和 100% 仍會列出，但只描述、不檢定。</p>
+<p><strong>為什麼</strong>：審查者重播試跑的資料，發現門檻怎麼選都有問題。</p>
+<div class="scroll"><table><thead><tr><th>門檻</th><th>問題</th></tr></thead><tbody><tr><td>C3 種子的 95% 或 98%</td><td>C1 和 C2 大多在前兩個 job、約 5 秒內就達到，幾乎分不出差異</td></tr><tr><td>C3 種子的 100%</td><td>C0、C1、C2 達到的 10 次執行，最後碰到的都是同一個 branch：巢狀已達 1,000 層時又遇到物件。指標等於在量這一件事</td></tr></tbody></table></div>
+<p>用 100% 的話，20 分鐘試跑會得出「LLM 種子沒有幫助」（C1 對 C0 的 A12 是 0.5），但同一批資料裡，C1 在第 2 秒就達到 98%，C0 要 232 秒以上。AUC 會把每個 branch 被覆蓋的早晚都算進去，沒有這個問題。</p>
+<p>做這個決定時已經看過試跑的資料，分析計畫裡有寫明。試跑的資料不納入主實驗。</p>
+<p><strong>怎麼驗證</strong>：審查者提出問題後，由另一個 agent 嘗試反駁。它獨立重播了 18 次 cJSON 執行，得到相同的數字，無法推翻這個結論。</p></details>
 <details class="change"><summary>獨立審查後修正量測與統計<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查量測和統計程式，確認後修正以下問題。</p>
 <div class="scroll"><table><thead><tr><th>問題</th><th>影響</th><th>修正</th></tr></thead><tbody><tr><td>門檻程式只看已安裝的種子</td><td>10 組沒到齊時會選出太低的門檻，C1 和 C2 一開始就達標，比不出差異</td><td>排程需要的種子少一組就停下</td></tr><tr><td>樣本太少時仍輸出檢定</td><td>只完成 3 個 block 時會出現不該有的「顯著」結果</td><td>達不到分析計畫的最低樣本數，就只描述並寫明原因</td></tr><tr><td>各模組覆蓋率算進超時的輸入</td><td>和同一份報告的最終覆蓋率對不上</td><td>只採計時間限制以內的輸入</td></tr><tr><td>量測結果的快取不檢查程式版本</td><td>改了量測程式，重跑仍得到舊數字</td><td>快取資料夾用量測程式和覆蓋率建置的 hash 命名</td></tr><tr><td>最後一個 job 的 crash 沒有計入</td><td>每次執行的 crash、逾時次數可能少 1</td><td>由結束碼補上；crash、逾時和記憶體超量的檔案分開計數</td></tr><tr><td>沒有記錄 C2 用的字典</td><td>字典換過也看不出來</td><td>開始執行時記錄字典的 SHA-256；已安裝的種子和 repo 不同就停下</td></tr></tbody></table></div>
 <p>新增 <code>experiment/baseline.py</code>，依分析計畫的規則計算 cJSON 門檻，過程不經人工判斷。分析計畫也寫清楚最低樣本數的兩個條件都要成立，並補上時間解析度和 C3 載入時間兩項限制。</p>
