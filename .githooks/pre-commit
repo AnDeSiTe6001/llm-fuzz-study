@@ -1,0 +1,10 @@
+#!/bin/sh
+# 由 make setup 啟用。擋下個人資料，並確認這次更動有更新 HTML 說明文件。
+for py in .venv/Scripts/python.exe .venv/bin/python python3 python; do
+    if "$py" -c 'import sys, tomllib' >/dev/null 2>&1; then
+        "$py" tools/check_privacy.py --staged && "$py" tools/check_doc.py --staged
+        exit $?
+    fi
+done
+echo "找不到 Python 3.11 以上的版本，無法檢查。請先執行 make setup" >&2
+exit 1

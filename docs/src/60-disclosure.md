@@ -1,0 +1,8 @@
+# 隱私與漏洞揭露
+
+- 在 cJSON、libarchive 和 Stage C 目標找到的新 crash，只存在 repo 以外的私人資料夾。Issue、PR、這份文件和 CI 只寫代號與「已回報，待修復」。
+- 通報走各專案指定的私下管道，由作者本人確認後送出。專案修復並公開之後，才加入迴歸測試。
+- `tools/check_privacy.py` 在每次 commit 和每個 PR 檢查學號、email、本機路徑和 fuzzer 產生的 crash 檔。
+- repo 在專案完成、檢查過歷史紀錄之後才公開。
+
+本專案使用 Claude Code 協助撰寫程式和文件，commit 訊息都有標註。

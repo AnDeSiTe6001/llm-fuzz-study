@@ -1,0 +1,86 @@
+# 說明文件的進度表。state 只能是 todo、doing、done。
+
+[[task]]
+stage = "基礎建設"
+issue = 1
+name = "repo 骨架、HTML 說明文件、檢查關卡"
+state = "done"
+
+[[task]]
+stage = "基礎建設"
+issue = 2
+name = "固定版本的建置與執行映像檔"
+state = "doing"
+
+[[task]]
+stage = "測試設計"
+issue = 3
+name = "Test Strategy：風險評估、等價類別、邊界值"
+state = "todo"
+
+[[task]]
+stage = "測試設計"
+issue = 4
+name = "LLM 種子與字典：產生、驗證、背誦檢查"
+state = "todo"
+
+[[task]]
+stage = "Stage B"
+issue = 5
+name = "主實驗執行器：block 排程、心跳、中斷後重跑"
+state = "todo"
+
+[[task]]
+stage = "Stage B"
+issue = 6
+name = "覆蓋率重播與量測"
+state = "todo"
+
+[[task]]
+stage = "Stage B"
+issue = 7
+name = "分析計畫與統計檢定"
+state = "todo"
+
+[[task]]
+stage = "Stage B"
+issue = 8
+name = "凍結設計，執行主實驗"
+state = "todo"
+
+[[task]]
+stage = "Stage A"
+issue = 9
+name = "Fuzzgoat 正確答案與 crash 分類"
+state = "doing"
+
+[[task]]
+stage = "CI"
+issue = 10
+name = "檢查關卡、迴歸測試、ClusterFuzzLite"
+state = "todo"
+
+[[task]]
+stage = "Stage C"
+issue = 11
+name = "測試一個不在 OSS-Fuzz 的 parser"
+state = "todo"
+note = "主實驗完成後才開始，最多一個晚上"
+
+[[task]]
+stage = "報告"
+issue = 12
+name = "第 15 週進度報告"
+state = "todo"
+
+[[task]]
+stage = "報告"
+issue = 13
+name = "期末報告、投影片、demo"
+state = "todo"
+
+[[task]]
+stage = "報告"
+issue = 14
+name = "公開前檢查與繳交"
+state = "todo"
