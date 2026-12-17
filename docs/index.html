@@ -310,7 +310,7 @@ make doc                                                   # 把結果放進這�
 <p>UBSan 建置改成遇到錯誤也繼續執行，並拿掉無號整數溢位的檢查。重播 crash 時忽略 SIGPIPE，和主實驗相同。</p>
 <p><strong>為什麼</strong>：測試策略寫明用 UBSan 檢查整數溢位，分析計畫也要回報各配置的 crash 群數。在主實驗跑完之前把工具寫好，分類方法就不會受結果影響。OSS-Fuzz 預設在第一個錯誤停止，只要有一個常見的錯誤，後面的就全部看不到。</p>
 <p>重現檔和呼叫堆疊只寫進 repo 以外的資料夾。放進 repo 的只有代號和次數，單元測試會檢查裡面沒有函式名稱、錯誤類型和檔名。</p>
-<p><strong>怎麼驗證</strong>：新增 10 個單元測試，用真實的 sanitizer 紀錄模擬一批輸入裡同時有正常檔案、未定義行為和逾時。測試先抓到兩個錯誤：沒有報告的輸出會讓程式中斷，以及舊代號不連續時新代號會重複，都已修正。這次沒有動到 <code>experiment/</code>。主實驗還在執行，所以 UBSan 映像檔還沒有建置，也還沒有用真實資料跑過。</p></details>
+<p><strong>怎麼驗證</strong>：新增 10 個單元測試，用真實的 sanitizer 紀錄模擬一批輸入裡同時有正常檔案、未定義行為和逾時。測試先抓到兩個錯誤：沒有報告的輸出會讓程式中斷，以及舊代號不連續時新代號會重複，都已修正。CI 另外擋下一次：版本號的一致性測試把新的編譯旗標也當成版本，已改成排除它。這次沒有動到 <code>experiment/</code>。主實驗還在執行，所以 UBSan 映像檔還沒有建置，也還沒有用真實資料跑過。</p></details>
 <details class="change"><summary>凍結設計，主實驗開始執行<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：在 commit <code>3d57a92</code> 打上 tag <code>campaign-frozen</code>，用同一個 commit 建置映像檔，並在 12 月 17 日 20:41 開始主實驗。libarchive 的 5 個 block 先跑，再跑 cJSON 的 5 個，預計 12 月 18 日上午 9:30 左右結束。</p>
 <p>另外改正兩處文件：設計文件原本寫「納入所有完整的 block」，漏了分析計畫裡 12/20 中午的截止時間；<code>make smoke</code> 實際只要約 8 分鐘，不是 12 分鐘。</p>
 <p><strong>為什麼</strong>：從這個 tag 之後，<code>experiment/</code> 的執行器、旗標、種子和分析計畫都不再更動，別人可以對照 tag 確認分析方法不是看過結果才決定的。</p>
