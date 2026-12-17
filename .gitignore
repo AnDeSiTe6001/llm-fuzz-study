@@ -1,0 +1,21 @@
+# 課程教材與含學號的檔案：公開後任何人都看得到，所以永遠不進 repo
+/*.pdf
+/make_proposal.py
+/private.toml
+/private/
+
+# 本機環境與暫存
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+/out/
+
+# 原始語料庫與 crash：存在 Docker volume 或私人資料夾
+/data/
+crash-*
+leak-*
+timeout-*
+oom-*
+slow-unit-*

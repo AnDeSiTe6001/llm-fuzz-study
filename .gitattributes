@@ -1,0 +1,11 @@
+# 這個 repo 一律用 LF：shell 腳本要在 Linux 容器裡執行，產生的 HTML 也要在各平台完全相同
+* text=auto eol=lf
+
+# 種子和重現檔一個位元組都不能變
+seeds/** -text
+regression/**/input -text
+regression/**/*.bin -text
+tests/data/** -text
+*.png binary
+*.pdf binary
+*.zip binary
