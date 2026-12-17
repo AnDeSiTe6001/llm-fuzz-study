@@ -13,7 +13,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth afl-check seeds smoke crashes report crash demo merge prepublish
+.PHONY: help setup doc check test image ground-truth afl-check seeds smoke crashes report submit crash demo merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -62,6 +62,10 @@ crashes: ## 主實驗之後分類所有 crash，並用 UBSan 重播：make crash
 report: ## 產生英文報告和投影片的 PDF
 	$(PY) tools/build_report.py report
 	$(PY) tools/build_report.py slides
+
+submit: ## 產生要繳交的 PDF：封面有姓名和學號，檔名有組別，放在 out/
+	$(PY) tools/build_report.py report --private
+	$(PY) tools/build_report.py slides --private
 
 crash: ## 觸發 Fuzzgoat 的一個 bug：make crash INPUT='[]'
 	@printf '%s' '$(INPUT)' | docker run --rm -i --network none $(IMAGE) sh -c \

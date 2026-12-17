@@ -214,7 +214,7 @@ def render(root: Path, folder: Path) -> str:
         parts += [f"<h2>{target}</h2>", curve_chart(results, target), metric_chart(results, target, "auc"),
                   test_table(results, target)]
         parts += [metric_chart(results, target, name) for name in reached(results, target)]
-        parts += ["<h3>和專家語料庫的差距（RQ2）</h3>", expert_table(results, target)]
+        parts += ["<h3>和 OSS-Fuzz 語料庫的差距（RQ2）</h3>", expert_table(results, target)]
     if "libarchive" in results.stats:
         parts += ["<h2>libarchive 每種格式的 branch 覆蓋率</h2>", module_table(results, root)]
     if (folder / "crashes.json").exists():
