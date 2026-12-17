@@ -53,16 +53,25 @@ def mann_whitney(a: list[float], b: list[float]) -> float:
     return two_sided(sums[len(a)], sum(ranks[:len(a)]))
 
 
-def wilcoxon(pairs: list[tuple[float, float]]) -> float:
-    """成對樣本的精確雙尾 p 值：列舉所有正負號。差為 0 的配對不提供方向，去掉。"""
-    differences = [a - b for a, b in pairs if a != b]
-    if not differences:
-        return 1.0
+def changes(pairs: list[tuple[float, float]]) -> list[float]:
+    """每一對的差。AUC 是除以秒數的小數，取到小數第 6 位，浮點誤差才不會拆開本來相等的差距。"""
+    return [round(a - b, 6) for a, b in pairs]
+
+
+def signed_ranks(pairs: list[tuple[float, float]]) -> list[int]:
+    """依差距大小排名，再加上差的正負號。差為 0 的配對不提供方向，去掉。"""
+    differences = [difference for difference in changes(pairs) if difference]
     ranks = doubled_ranks([abs(difference) for difference in differences])
+    return [rank if difference > 0 else -rank for rank, difference in zip(ranks, differences, strict=True)]
+
+
+def wilcoxon(pairs: list[tuple[float, float]]) -> float:
+    """成對樣本的精確雙尾 p 值：列舉所有正負號。"""
+    ranks = signed_ranks(pairs)
     distribution = Counter({0: 1})
-    for rank in ranks:
+    for rank in map(abs, ranks):
         distribution = distribution + Counter({total + rank: ways for total, ways in distribution.items()})
-    return two_sided(distribution, sum(rank for rank, d in zip(ranks, differences, strict=True) if d > 0))
+    return two_sided(distribution, sum(rank for rank in ranks if rank > 0))
 
 
 def holm(values: list[float]) -> list[float]:
@@ -80,7 +89,7 @@ def a12(a: list[float], b: list[float]) -> float:
 
 
 def a12_interval(a: list[float], b: list[float], rounds: int = 10_000, seed: int = 2026) -> tuple[float, float]:
-    """A12 的 95% bootstrap 信賴區間。"""
+    """A12 的 95% bootstrap 信賴區間。兩組各自重抽，所以用在成對資料時偏寬。"""
     draw = random.Random(seed)
     values = sorted(a12(draw.choices(a, k=len(a)), draw.choices(b, k=len(b))) for _ in range(rounds))
     return values[round(0.025 * rounds)], values[round(0.975 * rounds) - 1]
@@ -112,19 +121,25 @@ def within(by_config: dict[str, dict[int, list]], seconds: int) -> dict[str, dic
 
 
 def compare(by_config: dict[str, dict[int, float]]) -> list[dict]:
-    """三組事先決定的比較。A12 大於 0.5 表示前者的 AUC 較高。"""
+    """三組事先決定的比較。A12 大於 0.5 表示前者的 AUC 較高。
+
+    better 是檢定指向的那一邊。成對檢定不能看 A12 決定方向，因為 A12 不管哪兩次是一對。
+    """
     rows = []
     for first, second in COMPARISONS:
         a, b = by_config[first], by_config[second]
         values = list(a.values()), list(b.values())
+        row = {"a": first, "b": second, "a12": a12(*values), "a12_ci": a12_interval(*values)}
         if (first, second) == ("C2", "C1"):
             # 同一個 trial 用同一組種子，只差字典，所以成對比較
-            shared = sorted(a.keys() & b.keys())
-            test, p = "wilcoxon", wilcoxon([(a[trial], b[trial]) for trial in shared])
+            pairs = [(a[trial], b[trial]) for trial in sorted(a.keys() & b.keys())]
+            lead = sum(signed_ranks(pairs))
+            row |= {"test": "wilcoxon", "p": wilcoxon(pairs), "pairs": len(pairs),
+                    "higher": sum(change > 0 for change in changes(pairs)), "median_change": median(changes(pairs))}
         else:
-            test, p = "mann-whitney", mann_whitney(*values)
-        rows.append({"a": first, "b": second, "test": test, "p": p, "a12": a12(*values),
-                     "a12_ci": a12_interval(*values)})
+            lead = row["a12"] - 0.5
+            row |= {"test": "mann-whitney", "p": mann_whitney(*values)}
+        rows.append(row | {"better": first if lead > 0 else second if lead < 0 else None})
     for row, adjusted in zip(rows, holm([row["p"] for row in rows]), strict=True):
         row["p_holm"] = adjusted
     return rows

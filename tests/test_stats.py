@@ -55,6 +55,15 @@ def test_paired_test_known_value():
     assert wilcoxon([(1, 0), (2, 0), (0, 3), (4, 0), (5, 0)]) == pytest.approx(10 / 32)
 
 
+def test_equal_differences_stay_tied_despite_rounding_errors():
+    # AUC 是除以秒數的小數，直接相減時，本來相等的差距會有極小的誤差
+    c1 = [848574, 859506, 854413, 856809, 865035, 849695, 853665, 867086, 860936, 855000]
+    change = [-8254, 8803, 8803, 8803, -8803, -8803, -6939, 8803, -8803, 6939]
+    exact = wilcoxon([(value, 0) for value in change])
+    pairs = [((value + more) / 1800, value / 1800) for value, more in zip(c1, change, strict=True)]
+    assert wilcoxon(pairs) == pytest.approx(exact) == pytest.approx(0.9316, abs=1e-4)
+
+
 def test_holm():
     assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     assert holm([0.5, 0.9, 0.6]) == pytest.approx([1, 1, 1])
@@ -81,6 +90,19 @@ def test_planned_comparisons():
     assert [row["test"] for row in rows] == ["mann-whitney", "mann-whitney", "wilcoxon"]
 
 
+def test_paired_result_names_the_side_that_wins_within_pairs():
+    # C2 在 7 組裡各高 1，在數值很接近的 3 組裡各低 0.5。A12 不看配對，反而略低於 0.5
+    c1 = [1.0, 1.1, 1.2, *range(100, 800, 100)]
+    c2 = [value - 0.5 if value < 2 else value + 1 for value in c1]
+    rows = compare({config: dict(enumerate(values)) for config, values in
+                    (("C0", [0.0] * 10), ("C1", c1), ("C2", c2))})
+    paired = rows[2]
+    assert paired["a12"] < 0.5 and paired["p_holm"] < 0.05
+    assert paired["better"] == "C2"
+    assert (paired["pairs"], paired["higher"], paired["median_change"]) == (10, 7, 1)
+    assert [row["better"] for row in rows[:2]] == ["C1", "C2"]
+
+
 def make_curves(trials):
     return {"cjson": {config: {trial: [(0, base + trial), (10, base + 20), (101, 999)] for trial in trials}
                       for config, base in (("C0", 0), ("C1", 50), ("C2", 50), ("C3", 60))}}
@@ -99,7 +121,7 @@ def test_whole_analysis():
     # 時間到之後才寫入的輸入（第 101 秒）不採計
     assert report["metrics"]["final"]["C0"]["median"] == report["metrics"]["final_lines"]["C0"]["median"] == 20
     assert report["tests"][0]["p"] == pytest.approx(2 / math.comb(20, 10))
-    assert report["tests"][2]["p"] == 1
+    assert report["tests"][2]["p"] == 1 and report["tests"][2]["better"] is None
 
 
 @pytest.mark.parametrize(("trials", "tested"), [(6, False), (7, True)])
