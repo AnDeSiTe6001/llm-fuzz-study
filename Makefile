@@ -12,7 +12,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth seeds smoke merge prepublish
+.PHONY: help setup doc check test image ground-truth afl-check seeds smoke merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -40,6 +40,10 @@ image: ## 建置兩個目標的映像檔
 ground-truth: ## 用 Fuzzgoat 的 10 個固定輸入驗證 crash 分類
 	docker run --rm --network none $(IMAGE) python3 /opt/triage/label.py /fuzz/fuzzgoat \
 		--check /opt/triage/ground_truth.json --jobs 4
+
+afl-check: ## 改用 AFL++ fuzz Fuzzgoat，確認 crash 分類不依賴 libFuzzer，約 6 分鐘
+	docker build -f docker/Dockerfile --target run-afl -t llm-fuzz:afl .
+	docker run --rm --network none llm-fuzz:afl python3 /opt/triage/afl_check.py
 
 seeds: ## 把種子裝進 Docker volume；C3 語料庫從 OSS-Fuzz 下載（22 MB）
 	$(PY) experiment/campaign.py seeds
