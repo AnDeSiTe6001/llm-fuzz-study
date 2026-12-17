@@ -211,7 +211,7 @@ The exact tests are implemented in `experiment/stats.py` and need only the stand
 
 **Target.** libconfuse is a C library that reads configuration files. The library has about 4,500 lines, and its parser handles typed values, lists, nested sections, escape sequences and three kinds of comments. When it was chosen, on 17 December 2026, OSS-Fuzz had no such project and the libconfuse repository contained no fuzz harness. It is not untouched, however: in July 2026 a contributor [reported](https://github.com/libconfuse/libconfuse/issues/187) AFL campaigns with more than 1.3 billion executions. The one kind of crash they found is fixed in the version tested here.
 
-**Setup.** The harness was written for this project. It parses each input twice, once with strict and once with lenient options, and prints the result if parsing succeeded. The `include()` function is left out, because it opens any file that the input names. Without an expert corpus there is no C3, and one night is not enough for a third configuration, so only C0 and C2 are compared: 8 runs each, 3 hours per run. The results are described, not tested.
+**Setup.** The harness was written for this project. It parses each input twice, once with strict and once with lenient options, and prints the result if parsing succeeded. The `include()` function is left out, because it opens any file that the input names. Without an OSS-Fuzz corpus there is no C3, and one night is not enough for a third configuration, so only C0 and C2 are compared: 8 runs each, 3 hours per run. The results are described, not tested.
 
 TODO results of stage C.
 
