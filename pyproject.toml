@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tools"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["llm/runs", "seeds"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# 註解和說明文字是中文，全形標點是正常寫法
+ignore = ["RUF001", "RUF002", "RUF003"]

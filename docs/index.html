@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>LLM 輔助 Fuzzing：真實世界的 C Parser</title>
+<!-- 這個檔案由 tools/build_doc.py 產生，請改 docs/src 或 docs/changes，不要直接編輯 -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666;
+  --line: #e7e7e7; --rule: #c2c2c2; --accent: #1b64be; --wash: #eef4fc;
+  --good: #006c10; --code: #f1f2f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c;
+    --line: #303030; --rule: #474747; --accent: #6aabf1; --wash: #1a2738;
+    --good: #53c556; --code: #262626;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.75 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+a { color: var(--accent); text-underline-offset: 0.18em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.top, .layout { max-width: 74rem; margin: 0 auto; padding-inline: 1.5rem; }
+.top { padding-block: 3rem 2rem; }
+.top p { margin: 0; }
+.course { color: var(--muted); font-size: 0.9rem; }
+.title { margin: 0.3rem 0 0.6rem; font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.3; text-wrap: balance; }
+.lead { max-width: 46rem; font-size: 1.05rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding-top: 0.9rem; color: var(--muted); font-size: 0.92rem; }
+.layout { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; padding-bottom: 5rem; }
+nav { position: sticky; top: 1.5rem; align-self: start; display: grid; gap: 0.15rem; font-size: 0.94rem; }
+nav a { padding: 0.3rem 0.6rem; border-radius: 4px; color: var(--muted); text-decoration: none; }
+nav a:hover { background: var(--wash); color: var(--ink); }
+main { min-width: 0; }
+section { padding: 1.8rem 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+section + section { margin-top: 1.25rem; }
+h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; }
+section > h1 { margin: 0 0 0.9rem; font-size: 1.45rem; }
+h2 { margin: 2rem 0 0.6rem; font-size: 1.15rem; }
+h3 { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+p, ul, ol, blockquote { max-width: 48rem; }
+p { margin: 0.7rem 0; }
+ul, ol { margin: 0.7rem 0; padding-left: 1.4rem; }
+li { margin: 0.25rem 0; }
+blockquote { margin: 1rem 0; padding: 0.7rem 1rem; background: var(--wash); border-radius: 6px; }
+code { padding: 0.1em 0.35em; background: var(--code); border-radius: 4px; font: 0.88em/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; padding: 0.9rem 1.1rem; background: var(--code); border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+.scroll { margin: 1rem 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; line-height: 1.6; }
+th { color: var(--muted); font-weight: 600; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th, td { padding: 0.5rem 0.9rem 0.5rem 0; vertical-align: top; }
+td { border-bottom: 1px solid var(--line); min-width: 5rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.state { white-space: nowrap; color: var(--muted); }
+.state.done { color: var(--good); }
+.state.doing { color: var(--accent); font-weight: 600; }
+.day { color: var(--muted); font-variant-numeric: tabular-nums; }
+.change { border-top: 1px solid var(--line); }
+.change summary { display: flex; gap: 0.8rem; padding: 0.65rem 0; font-weight: 600; cursor: pointer; }
+.change summary .issue { margin-left: auto; font-weight: 400; }
+.change[open] { padding-bottom: 0.6rem; }
+@media (max-width: 52rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  nav { position: static; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  section { padding: 1.3rem 1.1rem; }
+  .top { padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  nav { display: none; }
+  .layout { display: block; }
+  section { border: 0; padding: 0; break-inside: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+<p class="course">軟體測試 2026 期末專案</p>
+<h1 class="title">LLM 輔助 Fuzzing：真實世界的 C Parser</h1>
+<p class="lead">量測 LLM 產生的種子和字典，能不能讓 coverage-guided fuzzing 更快達到更高的覆蓋率。</p>
+<p class="meta"><span>已完成 1 / 14 項工作</span><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study">GitHub repo</a></p>
+</header>
+<div class="layout">
+<nav aria-label="章節">
+<a href="#overview">專案總覽</a>
+<a href="#status">進度</a>
+<a href="#reproduce">重現步驟</a>
+<a href="#design">實驗設計</a>
+<a href="#differences">與提案的差異</a>
+<a href="#disclosure">隱私與漏洞揭露</a>
+<a href="#changes">變更紀錄</a>
+</nav>
+<main>
+<section id="overview">
+<h1>專案總覽</h1>
+<p>Fuzzing 會不斷變異輸入，再用程式的覆蓋率決定保留哪些輸入。起始的種子和字典越接近真實格式，fuzzer 越快走進 parser 深處。這個專案量測：讓 LLM 寫種子和字典，效果和專家多年累積的語料庫差多少。</p>
+<h2 id="overview-2">研究問題</h2>
+<ul><li><strong>RQ1</strong>：在相同時間內，LLM 的種子和字典是否比最小種子更快達到更高的覆蓋率？</li><li><strong>RQ2</strong>：LLM 的結果離專家建立的 OSS-Fuzz 語料庫還有多遠？</li><li><strong>RQ3</strong>：這套流程能不能在一個不在 OSS-Fuzz 的 parser 裡找到新 bug，並完成分類和負責任的揭露？</li></ul>
+<h2 id="overview-3">四種配置</h2>
+<div class="scroll"><table><thead><tr><th>配置</th><th>起始種子</th><th>字典</th><th>用途</th></tr></thead><tbody><tr><td>C0</td><td>一個最小的合法輸入</td><td>無</td><td>基準</td></tr><tr><td>C1</td><td>LLM 產生</td><td>無</td><td>看種子的效果</td></tr><tr><td>C2</td><td>和 C1 同一組</td><td>LLM 產生</td><td>看字典再加多少</td></tr><tr><td>C3</td><td>OSS-Fuzz 公開語料庫</td><td>無</td><td>專家水準的參考值</td></tr></tbody></table></div>
+<h2 id="overview-4">三個階段</h2>
+<ul><li><strong>Stage A</strong>：Fuzzgoat。四個 bug 是刻意植入的，答案已知，用來驗證 crash 分類流程。</li><li><strong>Stage B</strong>：主實驗，目標是 cJSON（文字格式）和 libarchive（多種二進位格式）。</li><li><strong>Stage C</strong>：用同一套流程測一個不在 OSS-Fuzz 的 parser，最多一個晚上。</li></ul>
+</section>
+<section id="status">
+<h1>進度</h1>
+<div class="scroll"><table class="status"><thead><tr><th>狀態</th><th>階段</th><th>工作</th><th>Issue</th><th>說明</th></tr></thead><tbody><tr><td><span class="state done"><span aria-hidden="true">✓</span> 完成</span></td><td>基礎建設</td><td>repo 骨架、HTML 說明文件、檢查關卡</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></td><td></td></tr><tr><td><span class="state doing"><span aria-hidden="true">▸</span> 進行中</span></td><td>基礎建設</td><td>固定版本的建置與執行映像檔</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/2">#2</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>測試設計</td><td>Test Strategy：風險評估、等價類別、邊界值</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3">#3</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>測試設計</td><td>LLM 種子與字典：產生、驗證、背誦檢查</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/4">#4</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>Stage B</td><td>主實驗執行器：block 排程、心跳、中斷後重跑</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>Stage B</td><td>覆蓋率重播與量測</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/6">#6</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>Stage B</td><td>分析計畫與統計檢定</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>Stage B</td><td>凍結設計，執行主實驗</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></td><td></td></tr><tr><td><span class="state doing"><span aria-hidden="true">▸</span> 進行中</span></td><td>Stage A</td><td>Fuzzgoat 正確答案與 crash 分類</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>CI</td><td>檢查關卡、迴歸測試、ClusterFuzzLite</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/10">#10</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>Stage C</td><td>測試一個不在 OSS-Fuzz 的 parser</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/11">#11</a></td><td>主實驗完成後才開始，最多一個晚上</td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>報告</td><td>第 15 週進度報告</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/12">#12</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>報告</td><td>期末報告、投影片、demo</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></td><td></td></tr><tr><td><span class="state todo"><span aria-hidden="true">·</span> 未開始</span></td><td>報告</td><td>公開前檢查與繳交</td><td><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></td><td></td></tr></tbody></table></div>
+</section>
+<section id="reproduce">
+<h1>重現步驟</h1>
+<p>需要 Docker、Git、GNU Make 和 Python 3.11 以上。映像檔約 2.5 GB。</p>
+<pre><code>git clone https://github.com/AnDeSiTe6001/llm-fuzz-study
+cd llm-fuzz-study
+make setup      # 建立虛擬環境、啟用 git hook
+make test       # 單元測試
+make image      # 建置兩個目標的 ASan 與覆蓋率版本</code></pre>
+<h2 id="reproduce-2">固定的版本</h2>
+<div class="scroll"><table><thead><tr><th>項目</th><th>版本</th></tr></thead><tbody><tr><td>編譯環境</td><td><code>base-builder</code>（Ubuntu 24.04、clang 22），以 sha256 固定</td></tr><tr><td>執行環境</td><td><code>base-runner</code>，以 sha256 固定</td></tr><tr><td>cJSON</td><td><code>6d9f2443</code></td></tr><tr><td>libarchive</td><td><code>aeee79dc</code></td></tr><tr><td>libxml2</td><td><code>7560679d</code></td></tr><tr><td>Fuzzgoat</td><td><code>4a75a74f</code></td></tr><tr><td>C3 語料庫</td><td>OSS-Fuzz 公開備份 <code>2026-09-17.zip</code>，以 SHA-256 核對</td></tr></tbody></table></div>
+<p>完整的 hash 在 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/targets.toml">targets.toml</a>。cJSON、libarchive 和 libxml2 用的是 OSS-Fuzz 最近一次成功建置的版本。</p>
+<h2 id="reproduce-3">和官方 OSS-Fuzz 流程的差別</h2>
+<ul><li>使用同一個編譯腳本、同一個 harness，但<strong>不打包專家種子和字典</strong>。官方的執行腳本會自動載入它們，C0 和 C1 就不再是乾淨的對照組。</li><li>不安裝 <code>lrzip</code>、<code>lzop</code> 和 <code>zstd</code>。libarchive 找得到這些程式時會另外開程序呼叫它們。</li></ul>
+</section>
+<section id="design">
+<h1>實驗設計</h1>
+<div class="scroll"><table><thead><tr><th>項目</th><th>設定</th></tr></thead><tbody><tr><td>次數</td><td>每種配置 10 次獨立執行</td></tr><tr><td>時間</td><td>每次 2 小時。試跑若顯示 cJSON 在 20 分鐘內就持平，cJSON 改為每次 30 分鐘</td></tr><tr><td>資源</td><td>每次執行限 1 CPU、1.8 GB 記憶體、沒有網路</td></tr><tr><td>分組</td><td>8 次執行組成一個 block 同時跑，每種配置各 2 次，讓溫度和負載的影響平均落在每種配置上</td></tr><tr><td>LLM 種子</td><td>每個目標 10 組獨立結果，第 i 次執行用第 i 組，C1 和 C2 共用同一組種子</td></tr><tr><td>主要指標</td><td>libarchive：branch 覆蓋率對時間的 AUC。cJSON：達到門檻覆蓋率的時間</td></tr><tr><td>檢定</td><td>C1 對 C0、C2 對 C0 用精確 Mann-Whitney；C2 對 C1 用精確配對檢定；每個目標內做 Holm 校正，並報告 A12</td></tr></tbody></table></div>
+<h2 id="design-2">怎麼處理中斷</h2>
+<p>實驗跑在筆電上，可能遇到睡眠或重開機。每次執行每 10 秒記錄一次心跳。8 次執行都跑滿時間，而且心跳沒有超過 60 秒的缺口，這個 block 才算完成；否則整個 block 重跑。</p>
+<h2 id="design-3">先凍結再開跑</h2>
+<p>分析方法在看到任何結果之前就寫好並打上 tag <code>campaign-frozen</code>。檢定只執行一次，納入所有完整的 block，不看結果決定要不要加跑。</p>
+</section>
+<section id="differences">
+<h1>與提案的差異</h1>
+<div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>以覆蓋率 AUC 比較</td><td>libarchive 用 AUC；cJSON 用達到門檻覆蓋率的時間</td><td>cJSON 飽和之後，AUC 看不出早期的差異</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
+</section>
+<section id="disclosure">
+<h1>隱私與漏洞揭露</h1>
+<ul><li>在 cJSON、libarchive 和 Stage C 目標找到的新 crash，只存在 repo 以外的私人資料夾。Issue、PR、這份文件和 CI 只寫代號與「已回報，待修復」。</li><li>通報走各專案指定的私下管道，由作者本人確認後送出。專案修復並公開之後，才加入迴歸測試。</li><li><code>tools/check_privacy.py</code> 在每次 commit 和每個 PR 檢查學號、email、本機路徑和 fuzzer 產生的 crash 檔。</li><li>repo 在專案完成、檢查過歷史紀錄之後才公開。</li></ul>
+<p>本專案使用 Claude Code 協助撰寫程式和文件，commit 訊息都有標註。</p>
+</section>
+<section id="changes">
+<h1>變更紀錄</h1>
+<p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
+<h3 class="day">2026-12-17</h3>
+<details class="change" open><summary>建立 repo 骨架、HTML 說明文件和兩道檢查關卡<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：建立 repo 結構和這份 HTML 說明文件。<code>tools/build_doc.py</code> 把 <code>docs/src</code>、<code>docs/changes</code> 組成單一檔案。新增兩道檢查：<code>check_doc.py</code> 要求每次更動都更新文件，<code>check_privacy.py</code> 擋下學號、email、本機路徑和 crash 檔。<code>make merge</code> 等 CI 全過才合併，拒絕來自 fork 的 PR；連線失敗會重試，不會誤報成 CI 失敗。</p>
+<p><strong>為什麼</strong>：每次更動都要留下可追溯的說明。靠人記得會漏，所以由 git hook 和 CI 檢查。repo 之後會公開，而 GitHub 會保留 PR 的歷史，個人資料必須在第一次推送之前就擋下。合併工具會在本機執行 PR 的文件產生器，所以不能處理外部送來的內容。</p>
+<p><strong>怎麼驗證</strong>：單元測試涵蓋缺少變更紀錄、HTML 過期、內容重建後完全相同，以及每一種要擋下的個人資料。</p></details>
+</section>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666;
+  --line: #e7e7e7; --rule: #c2c2c2; --accent: #1b64be; --wash: #eef4fc;
+  --good: #006c10; --code: #f1f2f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c;
+    --line: #303030; --rule: #474747; --accent: #6aabf1; --wash: #1a2738;
+    --good: #53c556; --code: #262626;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.75 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+a { color: var(--accent); text-underline-offset: 0.18em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.top, .layout { max-width: 74rem; margin: 0 auto; padding-inline: 1.5rem; }
+.top { padding-block: 3rem 2rem; }
+.top p { margin: 0; }
+.course { color: var(--muted); font-size: 0.9rem; }
+.title { margin: 0.3rem 0 0.6rem; font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.3; text-wrap: balance; }
+.lead { max-width: 46rem; font-size: 1.05rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding-top: 0.9rem; color: var(--muted); font-size: 0.92rem; }
+.layout { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; padding-bottom: 5rem; }
+nav { position: sticky; top: 1.5rem; align-self: start; display: grid; gap: 0.15rem; font-size: 0.94rem; }
+nav a { padding: 0.3rem 0.6rem; border-radius: 4px; color: var(--muted); text-decoration: none; }
+nav a:hover { background: var(--wash); color: var(--ink); }
+main { min-width: 0; }
+section { padding: 1.8rem 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+section + section { margin-top: 1.25rem; }
+h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; }
+section > h1 { margin: 0 0 0.9rem; font-size: 1.45rem; }
+h2 { margin: 2rem 0 0.6rem; font-size: 1.15rem; }
+h3 { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+p, ul, ol, blockquote { max-width: 48rem; }
+p { margin: 0.7rem 0; }
+ul, ol { margin: 0.7rem 0; padding-left: 1.4rem; }
+li { margin: 0.25rem 0; }
+blockquote { margin: 1rem 0; padding: 0.7rem 1rem; background: var(--wash); border-radius: 6px; }
+code { padding: 0.1em 0.35em; background: var(--code); border-radius: 4px; font: 0.88em/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 1rem 0; padding: 0.9rem 1.1rem; background: var(--code); border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+.scroll { margin: 1rem 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; line-height: 1.6; }
+th { color: var(--muted); font-weight: 600; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th, td { padding: 0.5rem 0.9rem 0.5rem 0; vertical-align: top; }
+td { border-bottom: 1px solid var(--line); min-width: 5rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.state { white-space: nowrap; color: var(--muted); }
+.state.done { color: var(--good); }
+.state.doing { color: var(--accent); font-weight: 600; }
+.day { color: var(--muted); font-variant-numeric: tabular-nums; }
+.change { border-top: 1px solid var(--line); }
+.change summary { display: flex; gap: 0.8rem; padding: 0.65rem 0; font-weight: 600; cursor: pointer; }
+.change summary .issue { margin-left: auto; font-weight: 400; }
+.change[open] { padding-bottom: 0.6rem; }
+@media (max-width: 52rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  nav { position: static; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  section { padding: 1.3rem 1.1rem; }
+  .top { padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  nav { display: none; }
+  .layout { display: block; }
+  section { border: 0; padding: 0; break-inside: auto; }
+}
