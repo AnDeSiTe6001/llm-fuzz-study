@@ -4,3 +4,6 @@
 !harness/
 !experiment/
 !triage/
+# ClusterFuzzLite 的建置還需要種子
+!.clusterfuzzlite/
+!seeds/
