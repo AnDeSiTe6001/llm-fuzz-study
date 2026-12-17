@@ -2,3 +2,4 @@
 *
 !docker/
 !harness/
+!experiment/
