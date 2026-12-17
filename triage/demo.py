@@ -23,6 +23,7 @@ from run_slot import FLAGS, IGNORE_SIGPIPE, fuzzer_stats
 
 BUILDS = Path("/fuzz/fuzzgoat")
 SECONDS, JOBS = 20, 8
+SEED = b"{}"  # 和 seeds/fuzzgoat/C0 相同
 
 
 def step(number: int, title: str) -> None:
@@ -35,7 +36,11 @@ def main() -> None:
         folder = Path(name)
         for part in ("corpus", "seeds", "crashes"):
             (folder / part).mkdir()
-        (folder / "seeds/minimal").write_bytes(b'{"a":1}')
+        seed = folder / "seeds/minimal"
+        seed.write_bytes(SEED)
+        result, _ = triage_file(target, seed)
+        if result["bucket"]:
+            raise SystemExit(f"The seed itself crashes: {result['key']}")
 
         step(1, f"Fuzz for {SECONDS} seconds, starting from one seed")
         with (folder / "fuzzer.log").open("wb") as log:
@@ -63,8 +68,9 @@ def main() -> None:
 
     step(4, "Regression test: 10 inputs with known causes")
     truth = json.loads(Path(__file__).with_name("ground_truth.json").read_text(encoding="utf-8"))
-    differences = check(BUILDS, truth, JOBS)
-    print("\n".join(differences) or f"All {len(truth['inputs'])} inputs still lead to the expected bug")
+    if differences := check(BUILDS, truth, JOBS):
+        raise SystemExit("\n".join(differences))
+    print(f"All {len(truth['inputs'])} inputs still lead to the expected bug")
 
 
 if __name__ == "__main__":

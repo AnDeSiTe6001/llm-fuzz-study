@@ -23,6 +23,7 @@ make image      # 建置 fuzzing 映像檔
 ```
 make test           # 單元測試
 make ground-truth   # 用 Fuzzgoat 的 10 個已知答案檢查 crash 分類
+make crash INPUT='[]'   # 兩個字元就讓 Fuzzgoat 當掉
 make demo           # 不到 1 分鐘：fuzz 20 秒、分群、最小化、迴歸測試
 ```
 
