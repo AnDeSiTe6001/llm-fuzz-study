@@ -1,0 +1,6 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (27 inline 8-bit counters): 27 [0x610c8a138040, 0x610c8a13805b), 
+INFO: Loaded 1 PC tables (27 PCs): 27 [0x610c8a138060,0x610c8a138210), 
+/tmp/tmp.wP5pyolkIi/sample_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/sample/silent_exit

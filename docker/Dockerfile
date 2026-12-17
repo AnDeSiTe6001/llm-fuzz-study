@@ -79,6 +79,18 @@ RUN unset CFLAGS CXXFLAGS && mkdir -p /plain/lib "$WORK/plain" && cd "$WORK/plai
     && LD_LIBRARY_PATH=/usr/local/lib ldd /plain/bsdtar | awk '$3 ~ /lzo2|xml2/ {print $3}' | xargs -I{} cp -L {} /plain/lib/
 
 
+# ==================== Fuzzgoat（Stage A）====================
+# 同一份原始碼建出 9 個版本，彼此只差在關掉哪個 bug，用來取得每個 crash 的正確答案
+FROM builder AS fuzzgoat
+ARG FUZZGOAT_COMMIT=4a75a74f239514ffdaec499f00f642fdaf897931
+RUN git init -q "$SRC/upstream" && cd "$SRC/upstream" \
+    && git fetch -q --depth 1 https://github.com/fuzzstati0n/fuzzgoat.git "$FUZZGOAT_COMMIT" \
+    && git checkout -q FETCH_HEAD
+COPY docker/build_fuzzgoat.sh docker/patch_fuzzgoat.py /build/docker/
+COPY harness/fuzzgoat_fuzzer.c /build/harness/
+RUN bash /build/docker/build_fuzzgoat.sh "$SRC/upstream" /fuzzgoat && ln -s all_on /fuzzgoat/asan
+
+
 # ==================== 執行環境 ====================
 FROM ${RUNNER} AS run
 COPY --from=cjson-asan /out /fuzz/cjson/asan
@@ -87,7 +99,9 @@ COPY --from=cjson-plain /plain /fuzz/cjson/plain
 COPY --from=libarchive-asan /out /fuzz/libarchive/asan
 COPY --from=libarchive-coverage /out /fuzz/libarchive/coverage
 COPY --from=libarchive-plain /plain /fuzz/libarchive/plain
+COPY --from=fuzzgoat /fuzzgoat /fuzz/fuzzgoat
 COPY experiment/ /opt/experiment/
+COPY triage/ /opt/triage/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /tmp
 

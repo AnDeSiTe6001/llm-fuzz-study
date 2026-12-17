@@ -7,7 +7,8 @@ git clone https://github.com/AnDeSiTe6001/llm-fuzz-study
 cd llm-fuzz-study
 make setup      # 建立虛擬環境、啟用 git hook
 make test       # 單元測試
-make image      # 建置兩個目標的 ASan 與覆蓋率版本
+make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
+make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類
 ```
 
 ## 固定的版本

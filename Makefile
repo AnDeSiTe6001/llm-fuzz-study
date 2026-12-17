@@ -9,7 +9,10 @@ endif
 IMAGE ?= llm-fuzz:dev
 NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 
-.PHONY: help setup doc check test image merge
+# Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
+export MSYS_NO_PATHCONV := 1
+
+.PHONY: help setup doc check test image ground-truth merge
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -33,6 +36,10 @@ test: ## 執行單元測試
 
 image: ## 建置兩個目標的映像檔
 	docker build -f docker/Dockerfile --target run -t $(IMAGE) .
+
+ground-truth: ## 用 Fuzzgoat 的 10 個固定輸入驗證 crash 分類
+	docker run --rm --network none $(IMAGE) python3 /opt/triage/label.py /fuzz/fuzzgoat \
+		--check /opt/triage/ground_truth.json --jobs 4
 
 merge: ## 等 CI 全部通過後合併：make merge PR=3
 	$(PY) tools/merge_pr.py $(PR)

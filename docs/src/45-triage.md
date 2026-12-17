@@ -1,0 +1,30 @@
+# Crash 分類
+
+Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回答兩個問題：有幾個不同的 bug？每個 bug 該看哪個檔案？
+
+## 分群鍵
+
+每個 crash 重跑一次，取 sanitizer 的第一份報告，算出分群鍵：**目標、錯誤類型、讀或寫、最上面 3 個屬於目標原始碼的函式**。另外有一個細分鍵，再加上最上面那一行的位置。
+
+- 回報「不重複的 crash 數」時用分群鍵。
+- 挑選要人工檢查的檔案時用細分鍵，因為同一群裡仍可能藏著兩個 bug。
+- 逾時和記憶體超量的停止位置是偶然的，分群鍵只有目標和錯誤類型。
+
+## 用已知答案驗證
+
+[Fuzzgoat](https://github.com/fuzzstati0n/fuzzgoat) 是刻意植入 4 個 bug 的 JSON parser，另外還有上游 json-parser 原有的 2 個 bug。我們替每個 bug 加上編譯開關，建出 8 個版本。**關掉哪個 bug 會讓 crash 消失或改變，答案就是那個 bug**。判定過程不看分群鍵，所以能拿來替分群鍵評分。
+
+評分用兩兩配對：precision 是同一群的配對裡真的是同一個 bug 的比例，recall 是同一個 bug 的配對裡被分到同一群的比例。
+
+| 固定輸入 | 真正的 bug | 第一份報告 |
+|---|---|---|
+| `[]` | 空陣列提早釋放 | heap-use-after-free，第 643 行 |
+| `{"":0}` | 釋放物件時多讀一格 | heap-buffer-overflow，第 258 行 |
+| `""` | 釋放空字串前移動指標 | bad-free，第 85 行 |
+| `"A"` | 長度 1 的字串讀取空指標 | SEGV，第 298 行 |
+
+`make ground-truth` 會重跑全部 10 個固定輸入，確認真正的 bug、分群鍵和行號都和 [ground_truth.json](repo:triage/ground_truth.json) 一致。
+
+## 最小化
+
+[minimize.py](repo:triage/minimize.py) 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。

@@ -1,0 +1,22 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (27 inline 8-bit counters): 27 [0x5b176c618040, 0x5b176c61805b), 
+INFO: Loaded 1 PC tables (27 PCs): 27 [0x5b176c618060,0x5b176c618210), 
+/tmp/tmp.wP5pyolkIi/sample_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/sample/exit
+==220== ERROR: libFuzzer: fuzz target exited
+    #0 0x5b176c57b111 in __sanitizer_print_stack_trace /src/llvm-project/compiler-rt/lib/asan/asan_stack.cpp:87:3
+    #1 0x5b176c46bba8 in fuzzer::PrintStackTrace() /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerUtil.cpp:210:5
+    #2 0x5b176c44e792 in fuzzer::Fuzzer::ExitCallback() /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:248:3
+    #3 0x7cef40c86a75  (/lib/x86_64-linux-gnu/libc.so.6+0x47a75) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #4 0x7cef40c86bbd in exit (/lib/x86_64-linux-gnu/libc.so.6+0x47bbd) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #5 0x5b176c5b25ce in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:93:17
+    #6 0x5b176c44fddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #7 0x5b176c43ab62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #8 0x5b176c440a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #9 0x5b176c46c552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #10 0x7cef40c691c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #11 0x7cef40c6928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #12 0x5b176c433c44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+SUMMARY: libFuzzer: fuzz target exited

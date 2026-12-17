@@ -97,6 +97,7 @@ td { border-bottom: 1px solid var(--line); min-width: 5rem; }
 <a href="#reproduce">重現步驟</a>
 <a href="#test-strategy">測試策略</a>
 <a href="#design">實驗設計</a>
+<a href="#triage">Crash 分類</a>
 <a href="#differences">與提案的差異</a>
 <a href="#disclosure">隱私與漏洞揭露</a>
 <a href="#changes">變更紀錄</a>
@@ -123,7 +124,8 @@ td { border-bottom: 1px solid var(--line); min-width: 5rem; }
 cd llm-fuzz-study
 make setup      # 建立虛擬環境、啟用 git hook
 make test       # 單元測試
-make image      # 建置兩個目標的 ASan 與覆蓋率版本</code></pre>
+make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
+make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pre>
 <h2 id="reproduce-2">固定的版本</h2>
 <div class="scroll"><table><thead><tr><th>項目</th><th>版本</th></tr></thead><tbody><tr><td>編譯環境</td><td><code>base-builder</code>（Ubuntu 24.04、clang 22），以 sha256 固定</td></tr><tr><td>執行環境</td><td><code>base-runner</code>，以 sha256 固定</td></tr><tr><td>cJSON</td><td><code>6d9f2443</code></td></tr><tr><td>libarchive</td><td><code>aeee79dc</code></td></tr><tr><td>libxml2</td><td><code>7560679d</code></td></tr><tr><td>Fuzzgoat</td><td><code>4a75a74f</code></td></tr><tr><td>C3 語料庫</td><td>OSS-Fuzz 公開備份 <code>2026-09-17.zip</code>，以 SHA-256 核對</td></tr></tbody></table></div>
 <p>完整的 hash 在 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/targets.toml">targets.toml</a>。cJSON、libarchive 和 libxml2 用的是 OSS-Fuzz 最近一次成功建置的版本。</p>
@@ -163,6 +165,20 @@ make image      # 建置兩個目標的 ASan 與覆蓋率版本</code></pre>
 <h2 id="design-3">先凍結再開跑</h2>
 <p>分析方法在看到任何結果之前就寫好並打上 tag <code>campaign-frozen</code>。檢定只執行一次，納入所有完整的 block，不看結果決定要不要加跑。</p>
 </section>
+<section id="triage">
+<h1>Crash 分類</h1>
+<p>Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回答兩個問題：有幾個不同的 bug？每個 bug 該看哪個檔案？</p>
+<h2 id="triage-2">分群鍵</h2>
+<p>每個 crash 重跑一次，取 sanitizer 的第一份報告，算出分群鍵：<strong>目標、錯誤類型、讀或寫、最上面 3 個屬於目標原始碼的函式</strong>。另外有一個細分鍵，再加上最上面那一行的位置。</p>
+<ul><li>回報「不重複的 crash 數」時用分群鍵。</li><li>挑選要人工檢查的檔案時用細分鍵，因為同一群裡仍可能藏著兩個 bug。</li><li>逾時和記憶體超量的停止位置是偶然的，分群鍵只有目標和錯誤類型。</li></ul>
+<h2 id="triage-3">用已知答案驗證</h2>
+<p><a href="https://github.com/fuzzstati0n/fuzzgoat">Fuzzgoat</a> 是刻意植入 4 個 bug 的 JSON parser，另外還有上游 json-parser 原有的 2 個 bug。我們替每個 bug 加上編譯開關，建出 8 個版本。<strong>關掉哪個 bug 會讓 crash 消失或改變，答案就是那個 bug</strong>。判定過程不看分群鍵，所以能拿來替分群鍵評分。</p>
+<p>評分用兩兩配對：precision 是同一群的配對裡真的是同一個 bug 的比例，recall 是同一個 bug 的配對裡被分到同一群的比例。</p>
+<div class="scroll"><table><thead><tr><th>固定輸入</th><th>真正的 bug</th><th>第一份報告</th></tr></thead><tbody><tr><td><code>[]</code></td><td>空陣列提早釋放</td><td>heap-use-after-free，第 643 行</td></tr><tr><td><code>{"":0}</code></td><td>釋放物件時多讀一格</td><td>heap-buffer-overflow，第 258 行</td></tr><tr><td><code>""</code></td><td>釋放空字串前移動指標</td><td>bad-free，第 85 行</td></tr><tr><td><code>"A"</code></td><td>長度 1 的字串讀取空指標</td><td>SEGV，第 298 行</td></tr></tbody></table></div>
+<p><code>make ground-truth</code> 會重跑全部 10 個固定輸入，確認真正的 bug、分群鍵和行號都和 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/triage/ground_truth.json">ground_truth.json</a> 一致。</p>
+<h2 id="triage-4">最小化</h2>
+<p><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/triage/minimize.py">minimize.py</a> 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。</p>
+</section>
 <section id="differences">
 <h1>與提案的差異</h1>
 <div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>以覆蓋率 AUC 比較</td><td>libarchive 用 AUC；cJSON 用達到門檻覆蓋率的時間</td><td>cJSON 飽和之後，AUC 看不出早期的差異</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
@@ -176,13 +192,17 @@ make image      # 建置兩個目標的 ASan 與覆蓋率版本</code></pre>
 <h1>變更紀錄</h1>
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-17</h3>
+<details class="change" open><summary>Crash 分類流程，用 Fuzzgoat 的已知答案驗證<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a></summary><p><strong>做了什麼</strong>：新增 Fuzzgoat 的 harness、8 個「關掉某個 bug」的建置和一個 UBSan 建置，以及分群（<code>triage.py</code>）、標記正確答案（<code>label.py</code>）、評分（<code>score.py</code>）和最小化（<code>minimize.py</code>）。<code>make ground-truth</code> 在映像檔裡重跑 10 個固定輸入。</p>
+<p><strong>為什麼</strong>：主實驗要回報不重複的 crash 數，必須先知道分類流程有多準。官方的 <code>main.c</code> 會先在自己的緩衝區越界，幾乎任何輸入都當掉，所以另外寫 harness。編譯用 <code>-O0</code>，因為開最佳化後 clang 會刪掉讀取空指標的那一行，第四個 bug 就消失了。</p>
+<p><strong>怎麼驗證</strong>：</p>
+<ul><li>保留全部 bug 的版本，機器碼和上游完全相同；加開關不影響行為。</li><li>10 個固定輸入的第一份報告都出現在預期的行號，而且每個輸入都只在關掉其中一個 bug 時不再出現同樣的報告。</li><li>用主實驗的旗標 fuzz 280 秒，找到 4 個植入的 bug，共 1,317 個不同的 crash 檔。分群的 precision 是 1.000，recall 是 0.999。</li><li>這個 precision 偏樂觀：第二個上游 bug 在 280 秒內沒有出現。固定輸入顯示，兩個上游 bug 同時存在時，分群鍵會把它們併成一群，要靠細分鍵才分得開。</li><li>9 個 crash 縮小後，真正的 bug 都沒有改變。libFuzzer 自己的結果有 3 個變成了別的 bug，都被擋下。</li></ul></details>
 <details class="change" open><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
 <details class="change" open><summary>覆蓋率重播：算出每次執行的覆蓋率曲線<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/6">#6</a></summary><p><strong>做了什麼</strong>：<code>experiment/measure.py</code> 依檔案時間，把每次執行找到的輸入分批重播到覆蓋率建置，輸出 <code>coverage.csv</code>（時間對覆蓋數）、<code>trials.csv</code>（每次執行的摘要）和 <code>modules.json</code>（每個原始碼檔案的覆蓋率）。一批失敗時對半再試，只捨棄真正讓目標 crash 或逾時的檔案，並記錄捨棄了幾個。</p>
 <p><strong>為什麼</strong>：libFuzzer 自己印出的 <code>cov</code> 是帶 sanitizer 的控制流程邊數，不能和其他研究比較，也看不出是哪些程式碼。重播到沒有 sanitizer 的覆蓋率建置，才能得到一般定義的 line 和 branch 覆蓋率。</p>
 <p><strong>怎麼驗證</strong>：重播 10 分鐘的試跑，4 次執行共花 49 秒，沒有捨棄任何檔案。C3 的結果和 OSS-Fuzz 官方報告比對：cJSON 兩邊都是 2,276 行中的 977 行；libarchive 是 29,160 行對 29,058 行，相差 0.35%。單元測試涵蓋時間分組、只採計完整的 block，以及失敗批次的拆分。</p></details>
-<details class="change" open><summary>主實驗執行器：同時開始、記錄心跳、中斷後整個 block 重跑<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a></summary><p><strong>做了什麼</strong>：<code>experiment/run_slot.py</code> 在容器裡依排程執行 libFuzzer。一個 block 有 8 次執行，到齊了才一起開始，每 10 秒記錄一次心跳、CPU 和記憶體。<code>experiment/campaign.py</code> 負責安裝種子、啟動、查看和停止。C0 的種子由 <code>seeds/make_c0.py</code> 產生，每個目標只有一個最小的合法輸入。</p>
+<details class="change"><summary>主實驗執行器：同時開始、記錄心跳、中斷後整個 block 重跑<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a></summary><p><strong>做了什麼</strong>：<code>experiment/run_slot.py</code> 在容器裡依排程執行 libFuzzer。一個 block 有 8 次執行，到齊了才一起開始，每 10 秒記錄一次心跳、CPU 和記憶體。<code>experiment/campaign.py</code> 負責安裝種子、啟動、查看和停止。C0 的種子由 <code>seeds/make_c0.py</code> 產生，每個目標只有一個最小的合法輸入。</p>
 <p><strong>為什麼</strong>：實驗在筆電上連續跑十幾個小時，可能遇到睡眠、重開機或容器結束。少了一個競爭 CPU 的程序，其他執行的條件也會改變，所以只要有一次中斷，整個 block 就作廢重跑，不拼湊資料。容器設成自動重啟，重開機後會自己接著跑。</p>
 <p>試跑時找到兩個問題，已經修正：</p>
 <ul><li>libarchive 會把資料寫給外部解壓縮程式。程式不存在時，fuzzer 會收到 SIGPIPE 而整個結束，被誤計成 crash。bsdtar 等使用者都會忽略這個訊號，執行器、重播和種子檢查改成一樣的條件。</li><li>libFuzzer 的 job 會越跑越長，跑 2 小時的最後一個 job 約 120 秒，剛好碰到原本的逾時上限，可能把完好的 block 判定作廢。上限改成 400 秒。</li></ul>

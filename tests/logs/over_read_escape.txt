@@ -1,0 +1,64 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (280 inline 8-bit counters): 280 [0x557489a34318, 0x557489a34430), 
+INFO: Loaded 1 PC tables (280 PCs): 280 [0x557489a34430,0x557489a355b0), 
+/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/asan/over_read_escape
+=================================================================
+==183==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7362d52e00b6 at pc 0x5574899c8bd2 bp 0x7ffc83c4d1b0 sp 0x7ffc83c4d1a8
+READ of size 1 at 0x7362d52e00b6 thread T0
+    #0 0x5574899c8bd1 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:425:45
+    #1 0x5574899ce759 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #2 0x5574899c7410 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #3 0x557489864ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x55748984fb72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x557489855a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x557489881562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x7742d607a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x7742d607a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x557489848c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+0x7362d52e00b6 is located 0 bytes after 6-byte region [0x7362d52e00b0,0x7362d52e00b6)
+allocated by thread T0 here:
+    #0 0x557489984a54 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5574899cecc3 in operator new(unsigned long) cxa_noexception.cpp
+    #2 0x55748984fb72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #3 0x557489855a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #4 0x557489881562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #5 0x7742d607a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #6 0x7742d607a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #7 0x557489848c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fuzzgoat/fuzzgoat.c:425:45 in json_parse_ex
+Shadow bytes around the buggy address:
+  0x7362d52dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7362d52dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7362d52dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7362d52dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7362d52e0000: fa fa 00 00 fa fa 00 fa fa fa 00 fa fa fa 00 fa
+=>0x7362d52e0080: fa fa 06 fa fa fa[06]fa fa fa fa fa fa fa fa fa
+  0x7362d52e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7362d52e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7362d52e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7362d52e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7362d52e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==183==ABORTING

@@ -1,0 +1,30 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (280 inline 8-bit counters): 280 [0x597c5ed96318, 0x597c5ed96430), 
+INFO: Loaded 1 PC tables (280 PCs): 280 [0x597c5ed96430,0x597c5ed975b0), 
+/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/asan/segv_wild_read
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==192==ERROR: AddressSanitizer: SEGV on unknown address (pc 0x597c5ed2955c bp 0x7ffc2fc619b0 sp 0x7ffc2fc617d0 T0)
+==192==The signal is caused by a READ memory access.
+==192==Hint: this fault was caused by a dereference of a high value address (see register values below).  Disassemble the provided pc to learn which register was used.
+    #0 0x597c5ed2955c in json_value_free_ex /src/fuzzgoat/fuzzgoat.c:224:22
+    #1 0x597c5ed30917 in json_value_free /src/fuzzgoat/fuzzgoat.c:1080:4
+    #2 0x597c5ed2941d in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:16:4
+    #3 0x597c5ebc6ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x597c5ebb1b72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x597c5ebb7a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x597c5ebe3562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x714db0a411c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x714db0a4128a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x597c5ebaac54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+==192==Register values:
+rax = 0x000c2c2c2c2c2c2d  rbx = 0x00007ffc2fc619c0  rcx = 0x0000000000000018  rdx = 0x00006d8dafce0220  
+rdi = 0x0000000000000001  rsi = 0x0000000000000000  rbp = 0x00007ffc2fc619b0  rsp = 0x00007ffc2fc617d0  
+ r8 = 0x00000da9b5d5a014   r9 = 0x0000000000000000  r10 = 0x00000da9b5d5a019  r11 = 0x0000000000000000  
+r12 = 0x00006d7dafce0130  r13 = 0x0000597c5ed98000  r14 = 0x00006d7dafce0160  r15 = 0x000000000000001d  
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: SEGV /src/fuzzgoat/fuzzgoat.c:224:22 in json_value_free_ex
+==192==ABORTING
