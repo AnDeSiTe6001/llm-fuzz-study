@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "tools", "experiment", "triage", "docker"]
+pythonpath = [".", "tools", "experiment", "triage", "docker", "llm"]
 
 [tool.ruff]
 line-length = 120

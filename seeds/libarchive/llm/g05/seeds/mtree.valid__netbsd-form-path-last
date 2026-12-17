@@ -1,0 +1,6 @@
+type=dir uid=0 gid=0 mode=0755 time=1600000000.0 .
+type=dir uid=0 gid=0 mode=0755 time=1600000000.0 ./bin
+type=file uid=0 gid=0 mode=0555 size=100 time=1600000000.0 ./bin/tool
+type=link mode=0777 link=tool ./bin/alias
+type=file uid=0 gid=0 mode=0444 size=5 ./bin/with\040space
+type=char device=sunos,3,4 mode=0600 ./tty

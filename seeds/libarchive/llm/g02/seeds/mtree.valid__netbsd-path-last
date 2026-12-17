@@ -1,0 +1,6 @@
+#mtree
+type=dir mode=0755 uid=0 gid=0 time=1715941230.0 .
+type=dir mode=0755 uid=0 gid=0 ./etc
+type=file mode=0600 size=3 inode=77 resdevice=linux,8,1 sha256=abababababababababababababababababababababababababababababababab ./etc/conf
+type=link mode=0777 link=conf ./etc/alias
+type=file mode=0644 size=0 ./etc/with\040space\011tab

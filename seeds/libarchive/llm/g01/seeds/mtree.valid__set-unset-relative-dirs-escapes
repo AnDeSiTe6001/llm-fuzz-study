@@ -1,0 +1,17 @@
+#mtree v2.0
+# comment
+
+/set type=file uid=0 gid=0 mode=0644 nlink=1 flags=none
+.               type=dir mode=0755 time=1700000000.0
+    file\040one  size=12 time=1700000000.500000000 \
+                cksum=1234567 uname=user gname=user
+    sub         type=dir mode=u=rwx,go=rx
+        link    type=link link=../file\040one mode=0777
+        caf\303\251 size=3 optional
+/unset uid flags
+        tab\tname\#x size=1 nochange
+    ..
+    pipe        type=fifo
+    sock        type=socket ignore
+..
+./sub/full-path size=9 inode=44 tags=a,b

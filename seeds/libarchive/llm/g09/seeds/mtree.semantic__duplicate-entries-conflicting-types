@@ -1,0 +1,11 @@
+#mtree
+./a type=file size=10 mode=0644 size=20
+./a type=file uid=7 sha256=00ff
+./b type=dir mode=0755
+./b type=file size=3
+./c type=file link=elsewhere device=linux,1,1
+./d type=link size=99
+./e type=file md5=d41d8cd98f00b204e9800998ecf8427e size=1 md5=ffffffffffffffffffffffffffffffff
+./f type=file contents=./missing-file nochange optional
+..
+..

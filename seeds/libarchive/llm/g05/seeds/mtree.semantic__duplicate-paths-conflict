@@ -1,0 +1,18 @@
+#mtree
+..
+..
+/set type=dir mode=0755
+./same type=file size=10 uid=1
+./same type=dir uid=2
+./same type=link link=same size=99
+./file type=file link=elsewhere device=linux,1,2
+./chr type=char
+./lnk type=link
+sub type=dir
+sub type=file
+..
+..
+..
+./same/child type=file mode=0644 mode=0600 size=1 size=2
+/unset all
+./typeless size=3

@@ -1,0 +1,8 @@
+type=dir mode=0755 uid=0 gid=0 time=1700000000.0 ./dev
+type=char mode=0666 device=native,1,3 uid=0 ./dev/null
+type=block mode=0660 device=linux,8,1 gid=6 ./dev/sda1
+type=char mode=0600 device=netbsd,4,64 ./dev/tty
+type=char mode=0600 device=bsdos,4,6,1 ./dev/unit
+type=char mode=0600 device=0x1234 resdevice=freebsd,0,9 ./dev/raw
+type=file size=5 md5digest=0123456789abcdef0123456789abcdef rmd160digest=0123456789abcdef0123456789abcdef01234567 sha1digest=0123456789abcdef0123456789abcdef01234567 ./bin/a
+type=file size=6 sha256digest=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef sha384digest=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef sha512digest=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef ./bin/b

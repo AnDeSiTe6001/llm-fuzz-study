@@ -1,0 +1,66 @@
+WARC/1.0
+WARC-Type: warcinfo
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Type: application/warc-fields
+Content-Length: 53
+
+software: seedgen/1.0
+format: WARC File Format 1.0
+
+
+WARC/1.0
+WARC-Type: request
+WARC-Target-URI: http://example.com/a/index.html
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 30
+
+GET /a/index.html HTTP/1.1
+
+
+
+WARC/1.0
+WARC-Type: response
+WARC-Target-URI: http://example.com/a/index.html
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Type: application/http; msgtype=response
+Last-Modified: 2020-02-29T12:30:45Z
+Content-Length: 77
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 13
+
+<p>hello</p>
+
+
+WARC/1.0
+WARC-Type: metadata
+WARC-Target-URI: http://example.com/a/
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 11
+
+via: none
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///srv/data/r.txt
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 14
+
+plain resource
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: ftp://example.com/pub/
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 7
+
+listing
+

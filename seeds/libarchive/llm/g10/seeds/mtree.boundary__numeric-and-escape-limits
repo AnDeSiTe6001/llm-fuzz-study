@@ -1,0 +1,9 @@
+#mtree v2.0
+./seed-zero type=file size=0 uid=0 gid=0 mode=0 time=0 nlink=0
+./seed-max type=file size=9223372036854775807 uid=9223372036854775807 mode=07777
+./seed-over type=file size=9223372036854775808 gid=-9223372036854775808 mode=010000
+./seed-time type=file time=9223372036854775807.999999999
+./seed-time2 type=file time=-9223372036854775808.1000000000
+./seed\000nul\377\400\a\b\f\n\r\s\t\v\\end type=file
+./seed-dev type=char device=native,4294967295,4294967295
+./seed-dev2 type=char device=bsdos,255,15,255

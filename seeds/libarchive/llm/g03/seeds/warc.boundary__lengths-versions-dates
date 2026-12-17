@@ -1,0 +1,54 @@
+WARC/0.12
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 1970-01-01T00:00:00Z
+WARC-Target-URI: http://h/zero
+Content-Length: 0
+
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+WARC-Date: 9999-12-31T23:59:60Z
+WARC-Target-URI: http://h/one
+Content-Length: 1
+
+1
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://h/
+Content-Length: 3
+
+dir
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: a://b
+Content-Length: 3
+
+min
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+WARC-Date: 2000-02-29T00:00:00Z
+WARC-Target-URI: http://h/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+Content-Length: 4
+
+long
+
+WARC/1.1
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000006>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://h/v11
+Content-Length: 3
+
+new
+

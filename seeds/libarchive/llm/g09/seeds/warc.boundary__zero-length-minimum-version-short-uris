@@ -1,0 +1,53 @@
+WARC/0.12
+WARC-Type: warcinfo
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 0
+
+
+
+WARC/0.12
+WARC-Type: resource
+WARC-Target-URI: file:///z
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 0
+
+
+
+WARC/0.12
+WARC-Type: resource
+WARC-Target-URI: file://o
+WARC-Date: 1970-01-01T00:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 1
+
+1
+
+WARC/0.12
+WARC-Type: response
+WARC-Target-URI: http://example.com/
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 1
+
+r
+
+WARC/0.12
+WARC-Type: response
+WARC-Target-URI: http://example.com
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+Content-Length: 1
+
+q
+
+WARC/0.12
+WARC-Type: resource
+WARC-Target-URI: file:///pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+WARC-Date: 9999-12-31T23:59:59Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000006>
+Content-Length: 4
+
+last
+

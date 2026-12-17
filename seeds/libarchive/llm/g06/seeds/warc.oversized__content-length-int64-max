@@ -1,0 +1,18 @@
+WARC/1.0
+WARC-Type: metadata
+WARC-Target-URI: file:///m
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 7
+
+skip me
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///huge
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 9223372036854775807
+
+tiny
+

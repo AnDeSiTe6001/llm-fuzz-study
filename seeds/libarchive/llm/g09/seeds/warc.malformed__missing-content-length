@@ -1,0 +1,26 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///good
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 4
+
+good
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: no-scheme uri with spaces
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+
+no length
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///tail
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 4
+
+tail
+

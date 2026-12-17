@@ -1,0 +1,10 @@
+#mtree
+./d31 type=file md5=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+./d32 type=file md5=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+./d33 type=file md5=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+./d0 type=file sha256=
+./t1 type=file time=9223372036854775807.999999999 size=0
+./t2 type=file time=-9223372036854775808.0 size=1
+./t3 type=file time=9223372036854775808.1000000000 mode=07777
+./s1 type=file size=9223372036854775806 uid=4294967295 gid=4294967296
+./s2 type=file size=9223372036854775808 mode=010000 nlink=0

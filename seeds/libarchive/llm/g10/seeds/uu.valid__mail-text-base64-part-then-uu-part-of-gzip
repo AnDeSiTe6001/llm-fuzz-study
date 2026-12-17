@@ -1,0 +1,19 @@
+From: user@example.com
+Subject: two parts
+
+begin-base64 644 part1
+H4sICADxU2UCA3QudGFyAO1T226DMAzlOV/BF0wBBfgeCmGgMZCCu7Z/vxAf
+UIyqvm3TJM4DVn05PrZTsnd6ozslPwjtURqz2qwqdGxXZKU2SWaK3FSVNtr7
+s7zMiyTVyS/gulDtvJTrYt3rvNdxDLPbf4LLODcfKX8Xcrb+TLthJOtSqi+j
+3Xwwt2Fq5xsylJ3IPVDb27r1RUhoeut9zMBxzq1d0w9f9lklu7gEaVvXSKM6
+====
+
+text between the parts
+
+begin 644 part2
+MA(36N>L62WNU<$(R^U@>M*)_,[?':5$ZVNF=>L4JN/2@0@QW(&&CY'X@&P9]
+MY.S<=2OG#B");R8TPA=&"4*5[""N(Y80'V0M5R"$`0U^88EK%P1B8?N)GCT,
+M&!`%"CFP0D;\:N32.,(:0([C;DQ(E+V8*AZ=OVB+#4D3]($&KOBUA$6)]R4%
+;H4-,%O_15/#X09(3)TZ<^`-\`S6+)H\`"@``
+`
+end

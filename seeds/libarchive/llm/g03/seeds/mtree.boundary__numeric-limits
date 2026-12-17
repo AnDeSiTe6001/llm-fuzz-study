@@ -1,0 +1,9 @@
+#mtree
+./zero type=file size=0 mode=0 uid=0 time=0.0
+./one type=file size=1 mode=01 time=1.1
+./max type=file size=9223372036854775807 mode=07777 uid=4294967295 gid=2147483647 time=9223372036854775807.999999999
+./over type=file size=9223372036854775808 mode=010000 uid=18446744073709551616 time=1.1000000000
+./min type=file size=-9223372036854775808 time=-9223372036854775809.0
+./hex type=file size=0x7fffffffffffffff inode=0777
+./dev type=char device=netbsd,4095,1048575
+./dev2 type=char device=netbsd,4096,1048576

@@ -1,0 +1,18 @@
+#mtree
+# comment line
+/set type=file uid=1000 gid=1000 uname=user gname=group mode=0644 nlink=1
+.               type=dir mode=0755 nlink=3 time=1600000000.000000000
+    file\040one  size=10 time=1600000000.123456789 cksum=1234567890 \
+                md5digest=f5e628e060180ed9aff13cefe651d52a \
+                sha1digest=6d1248a47bf9fd3872ed42803409d5074609c3cb \
+                sha256digest=b857276052b981267c79586879a06a2166fdbe4fecef9dc76ee8bddc1a533d04
+    strong      size=10 sha384=3e1a74a15239c8a592ef53cec29f3294637956d4f97f97bfcec992f159c3765ab62528492329b853fa96df47510fffdb \
+                sha512=65958e7558256407a9ad25e4972ad61ad791cbc94a3c741fb1290f5374ac8a88b5e70eaf221bf4eece4cf666386eee0079b90eb493fd30231272e75e785d6ce0 rmd160=0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a
+/unset uid gid
+subdir          type=dir mode=u=rwx,go=rx
+    link        type=link link=../file\040one mode=0777
+    pipe        type=fifo flags=uchg,nodump
+    sock        type=socket optional
+..
+/unset all
+..

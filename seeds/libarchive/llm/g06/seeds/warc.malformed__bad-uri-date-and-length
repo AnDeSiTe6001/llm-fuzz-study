@@ -1,0 +1,62 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///ok
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 2
+
+ok
+
+WARC/1.0
+WARC-Type: mystery
+WARC-Target-URI: file:///mystery
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 12
+
+unknown type
+
+WARC/1.0
+WARC-Target-URI: file:///untyped
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 7
+
+no type
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///has space	and tab
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 6
+
+spaces
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: no-scheme-here
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 9
+
+no scheme
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///d
+WARC-Date: 2020-13-45T99:99:99
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 8
+
+bad date
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///l
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: -12x
+
+bad length
+

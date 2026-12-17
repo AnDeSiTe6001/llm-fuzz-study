@@ -1,0 +1,17 @@
+#mtree v2.0
+# comment line
+
+/set type=file uid=0 gid=0 uname=root gname=wheel mode=0644 nlink=1
+.  type=dir mode=0755 time=1700000000.0
+    file\040one size=12 time=1700000000.123456789 \
+        md5=d41d8cd98f00b204e9800998ecf8427e \
+        sha1=da39a3ee5e6b4b0d3255bfef95601890afd80709
+    sub type=dir mode=u=rwx,go=rx
+        link type=link link=../file\040one
+        pipe type=fifo flags=uchg,nodump
+        sock type=socket
+        sum cksum=4294967295 sha256digest=abababababababababababababababababababababababababababababababab
+    ..
+/unset uid gid uname
+    tail inode=7 optional rmd160=0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f
+..

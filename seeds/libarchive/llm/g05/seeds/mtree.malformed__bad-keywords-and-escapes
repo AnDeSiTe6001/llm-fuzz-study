@@ -1,0 +1,14 @@
+#mtree
+/set type=file mode=0644
+./esc\9\08\xzz\ size=abc
+./digest md5=123 sha1=zzzz sha256=
+./type type=spaceship
+./dev type=char device=linux,1
+./dev2 type=char device=unknown,1,2
+./dev3 type=char device=bsdos,1,2,3,4
+./time time=.5. mode=rwx uid= =value ===
+./unk frobnicate=1 x
+./flags flags=
+	 \
+
+./end type=

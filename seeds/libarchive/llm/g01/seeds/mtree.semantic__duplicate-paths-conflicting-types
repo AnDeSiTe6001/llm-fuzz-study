@@ -1,0 +1,13 @@
+#mtree
+./a type=file size=10 mode=0644
+./a type=dir size=20 mode=0755
+./a uid=5 time=5.5
+./b type=dir link=target size=4096 device=native,1,2
+./c type=link size=3
+./d type=file link=./a contents=./other md5=00ff sha256=ab
+rel type=file size=1
+..
+..
+..
+rel type=dir
+../escape type=file size=2

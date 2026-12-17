@@ -1,0 +1,36 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Target-URI: http://example.com/has space
+Content-Length: 1
+
+a
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Target-URI: no-scheme-at-all
+Content-Length: 1
+
+b
+
+WARC/1.0
+WARC-Type: mystery
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Target-URI: http://example.com/unknown-type
+Content-Length: 1
+
+c
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2024-13-45 25:61
+WARC-Target-URI: http://example.com/date
+Content-Length: -1x
+
+d
+

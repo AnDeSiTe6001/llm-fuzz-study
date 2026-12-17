@@ -1,0 +1,11 @@
+#mtree
+./esc\9\04\x41\#\s\ type=file
+./odd-digest type=file md5=abc sha1=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz sha256=12
+./unknown type=blob frobnicate=1 mode=u+q size= time=.5
+./novalue uid gid= =5 ==
+/unset nosuchkeyword
+/set type=
+./dev type=char device=native,1,2,3,4 
+./dev2 type=char device=martian,1,2
+/bogus directive
+./never type=file

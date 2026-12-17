@@ -1,0 +1,22 @@
+#mtree
+# comment line
+/set type=file uid=1000 gid=1000 uname=user gname=group mode=0644 nlink=1
+.    type=dir mode=0755 nlink=3
+    seed\040file\011x size=5 time=1700000000.123456789 \
+        md5digest=5d41402abc4b2a76b9719d911017c592 \
+        sha1digest=aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d cksum=3287646509
+    seed-sha2 size=0 flags=uchg,nodump optional \
+        sha256=abababababababababababababababababababababababababababababababab sha512=cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd sha384=efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef rmd160=1212121212121212121212121212121212121212
+    seed-link type=link link=seed\040file mode=0777
+/unset uname gname
+    seed-dir type=dir mode=u=rwx,go=rx ignore
+        seed-null type=char device=linux,1,3
+        seed-disk type=block device=freebsd,4,0x10002 resdevice=native,8,1
+        seed-bsdos type=block device=bsdos,1,2,3
+        seed-raw type=char device=0x103 inode=42
+        seed-fifo type=fifo
+        seed-sock type=socket nochange
+    ..
+/unset all
+./seed-dir/seed-full-path type=file mode=0600 contents=seed-no-such-file
+..

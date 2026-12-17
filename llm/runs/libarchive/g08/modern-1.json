@@ -1,0 +1,27 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "turns": 1,
+ "stop_reason": "end_turn",
+ "seconds": 513,
+ "usage": {
+  "input": 2,
+  "cache_write_5m": 0,
+  "cache_write_1h": 2852,
+  "cache_read": 0,
+  "output": 67111,
+  "thinking": 40651
+ },
+ "prompt_sha256": "ba266e457ece9f7716a355254179b3757712f743d7200d92391a22e5bf5fe4d7",
+ "date": "2026-12-17",
+ "wanted": 60,
+ "made": 60,
+ "kept": 59,
+ "dropped": {
+  "執行太久": 1
+ },
+ "missing_classes": [
+  "iso9660.malformed"
+ ],
+ "accepted_by_parser": 27
+}

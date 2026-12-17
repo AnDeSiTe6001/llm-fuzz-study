@@ -1,0 +1,12 @@
+#mtree
+./first type=file size=1
+./type type=bogus mode=9z8 size=abc
+./dev type=char device=martian,1,2
+./dev2 type=char device=native,1
+./dev3 type=block device=native,1,2,3,4,5
+./novalue size= uid gid= time=. mode
+./digest md5=xyz sha1=0g sha512=
+./esc\9\77\400\q\ unknownkey=1 =5 xattr
+/set type= mode
+./last type=file flags=,,
+./cont type=file \

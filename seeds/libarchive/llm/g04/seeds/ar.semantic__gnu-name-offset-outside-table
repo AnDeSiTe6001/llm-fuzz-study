@@ -1,0 +1,11 @@
+!<arch>
+//              1700000000  1000  1000  100644  43        `
+first-long-member.o/
+second-long-member.o/
+
+/6              1700000000  1000  1000  100644  15        `
+mid-name offset
+/42             1700000000  1000  1000  100644  9         `
+last byte
+/43             1700000000  1000  1000  100644  12        `
+past the end

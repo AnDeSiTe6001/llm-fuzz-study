@@ -1,0 +1,7 @@
+#mtree
+./exa type=file size=99999999999999999999999999 mode=0644
+./tera type=file size=0x7fffffffffff nlink=99999999999
+./dev type=block device=linux,99999999999,99999999999
+./ino type=file inode=99999999999999999999 resdevice=native,4294967295,4294967295
+./time type=file time=99999999999999999999.99999999999
+./mode type=file mode=7777777777777777777777

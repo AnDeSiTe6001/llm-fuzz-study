@@ -1,0 +1,15 @@
+#mtree
+/set type=dir link=nowhere size=5
+./same size=10 mode=0644
+./same type=file size=20 mode=0600 uid=1
+./same type=link link=./same size=30 uid=2
+./same type=char device=native,1,2
+./loop type=link link=loop
+./short type=file md5digest=abcd sha256digest=00
+/set type=file
+rel type=dir
+inner type=file size=3 link=target
+..
+..
+..
+outside type=file size=1

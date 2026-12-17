@@ -1,0 +1,54 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: http://h/a
+WARC-Date: 1970-01-01T00:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 0
+
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///
+WARC-Date: 2038-01-19T03:14:08Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 1
+
+1
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: a://
+WARC-Date: 9999-12-31T23:59:60Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 1
+
+1
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: http://h
+WARC-Date: 1900-01-01T00:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 0
+
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: http://h/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+Content-Length: 2
+
+22
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///z
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000006>
+Content-Length: 0000000000
+
+
+

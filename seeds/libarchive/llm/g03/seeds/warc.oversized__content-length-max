@@ -1,0 +1,22 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/s
+Content-Length: 5
+
+small
+
+WARC/1.0
+WARC-Type: response
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/huge
+Content-Length: 9223372036854775807
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 12
+
+<p>hello</p>
+

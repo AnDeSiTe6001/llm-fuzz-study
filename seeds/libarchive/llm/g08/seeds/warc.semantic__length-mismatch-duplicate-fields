@@ -1,0 +1,50 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///good
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 4
+
+good
+
+WARC/1.0
+WARC-Type: warcinfo
+WARC-Target-URI: file:///info-with-uri
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 8
+
+in: fo
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///dates
+WARC-Date: 2024-02-31T25:61:61Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+WARC-Type: request
+WARC-Target-URI: file:///second
+Last-Modified: 1960-01-01T00:00:00Z
+Content-Length: 5
+Content-Length: 5
+
+dates
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///short
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 9
+
+this body is longer than announced
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///after
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+Content-Length: 5
+
+after
+

@@ -1,0 +1,28 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///srv/ok
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 2
+
+ok
+
+WARC/1.0
+WARC-Type: revisit
+WARC-Target-URI: http://example.com/r
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+WARC-Profile: identical-payload-digest
+Content-Length: 0
+
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///srv/huge
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 9223372036854775807
+
+tiny
+

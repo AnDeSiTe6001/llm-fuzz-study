@@ -1,0 +1,45 @@
+WARC/1.0
+WARC-Type: nonsense
+WARC-Target-URI: no-scheme-here
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 7
+
+skip me
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: http://exa mple.com/with space
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 3
+
+abc
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: ://missing/scheme
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 3
+
+abc
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///bad-date
+WARC-Date: 2024-13-45T99:99:99Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 3
+
+abc
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///x
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+Content-Length: 3
+
+abc
+

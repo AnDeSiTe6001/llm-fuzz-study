@@ -1,0 +1,12 @@
+#mtree
+/set type=dir mode=0755
+..
+..
+./seed-x type=file size=10 size=20 link=elsewhere
+./seed-x type=file uid=7 mode=0600
+./seed-x type=dir gid=8
+seed-y type=link
+seed-z type=file device=linux,1,1
+seed-w type=block size=99
+/unset neverset
+./seed-y/../seed-x type=file optional nochange

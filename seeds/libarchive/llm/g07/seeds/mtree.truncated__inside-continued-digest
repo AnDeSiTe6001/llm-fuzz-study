@@ -1,0 +1,5 @@
+#mtree
+./whole type=file size=1 mode=0644
+./cut type=file size=7 \
+    mode=0600 \
+    sha512digest=b2d1d285b5199c85f988d03649c37e44fd3dde01e5d69c50fef90651962

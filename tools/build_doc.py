@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -251,6 +252,13 @@ def render_seeds(root: Path) -> str:
         cells = (data["partitions"][name] for data in report.values())
         rows.append(f"| {name} | " + " | ".join(
             f"{cell['kept']} / {cell['wanted']} | {cell['accepted'] / cell['kept']:.0%}" for cell in cells) + " |")
+    for target, data in report.items():
+        empty = defaultdict(list)
+        for group, _, kind in (entry.partition(" ") for entry in data["missing_classes"]):
+            empty[group].append(f"`{kind}`")
+        if empty:
+            rows += ["", f"{target} 有幾格沒有種子：" + "；".join(
+                f"第 {int(group[1:])} 組的 {'、'.join(kinds)}" for group, kinds in empty.items()) + "。"]
     return markdown("\n".join(rows))
 
 

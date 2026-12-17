@@ -1,0 +1,12 @@
+#mtree
+/set type=dir mode=0755
+..
+..
+./same type=file size=10 mode=0644
+./same type=dir size=20 link=elsewhere
+./same type=link
+file type=file link=not-a-link device=native,1,2 contents=./missing
+    child type=file
+./file/under/file type=file optional nochange
+/unset all
+./same size=30
