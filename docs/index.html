@@ -252,6 +252,10 @@ make doc                                                   # 把結果放進這�
 <p><code>make afl-check</code> 會重跑 AFL++ 這一次，約 6 分鐘。fuzzing 有隨機性，每次的檔案數會不同。</p>
 <h2 id="triage-5">最小化</h2>
 <p><a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/triage/minimize.py">minimize.py</a> 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。</p>
+<h2 id="triage-6">主實驗的 crash</h2>
+<p>主實驗結束後，<code>make crashes PRIVATE=&lt;repo 以外的資料夾&gt;</code> 做兩件事：</p>
+<ol><li>把每次執行存下的 crash 檔各重跑一次並分群。逾時和記憶體超量只算檔案數，因為它們沒有可靠的堆疊。</li><li>用 UBSan 建置重播每次執行的所有輸入，包括種子，檢查整數溢位等未定義行為。OSS-Fuzz 的 UBSan 設定遇到第一個錯誤就停止，這裡改成繼續執行，後面的錯誤才不會被擋住。</li></ol>
+<p>每一群有一個代號，例如 <code>libarchive-1</code>。重現檔和呼叫堆疊只寫進那個私人資料夾；放進 repo 的 <code>results/main/crashes.json</code> 只有代號和次數。</p>
 </section>
 <section id="differences">
 <h1>與提案的差異</h1>
@@ -302,6 +306,11 @@ make doc                                                   # 把結果放進這�
 <p><strong>怎麼驗證</strong>：</p>
 <div class="scroll"><table><thead><tr><th>檢查</th><th>結果</th></tr></thead><tbody><tr><td>20 分鐘試跑，每個目標 8 次</td><td>兩個 block 都一次完成。記憶體最高 289 MB；最後一個 job 超過時間限制 29 到 42 秒；libarchive 的 C3 約 160 秒才載入完</td></tr><tr><td>汙染檢查</td><td>試跑的 16 次執行都只用了自己該有的種子和字典</td></tr><tr><td>執行途中重新啟動 Docker Desktop</td><td>中斷的 block 作廢，自動以第 2 次嘗試完成；下一個 block 不受影響</td></tr><tr><td><code>make smoke</code></td><td>7 分鐘走完，16 次執行全部完成，沒有遺失任何檔案，並產生結果頁</td></tr><tr><td>獨立重算統計</td><td>只看分析計畫另寫一份實作來比對，找到成對比較的問題並修正，見 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a> 的紀錄</td></tr><tr><td>獨立審查</td><td>執行器、量測、種子和實驗設計各由一個 agent 找問題，再由另一個 agent 嘗試反駁。確認成立的問題都已修正，寫在 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/4">#4</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a> 的紀錄</td></tr></tbody></table></div>
 <p>試跑同時確認了兩個設定：cJSON 在 20 分鐘內幾乎飽和，所以每次 30 分鐘足夠；libarchive 在 20 分鐘時還在成長，需要 2 小時。</p></details>
+<details class="change"><summary>主實驗的 crash 分類、UBSan 重播，以及和專家語料庫的比較表<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：新增 <code>triage/after_campaign.py</code> 和 <code>make crashes</code>。主實驗結束後，它會把所有 crash 檔分群，再用 UBSan 重播每次執行的所有輸入。結果頁多了兩張表：C0 到 C2 離專家語料庫 C3 多遠（RQ2），以及每種配置的 crash、逾時和 UBSan 錯誤數。</p>
+<p>UBSan 建置改成遇到錯誤也繼續執行，並拿掉無號整數溢位的檢查。重播 crash 時忽略 SIGPIPE，和主實驗相同。</p>
+<p><strong>為什麼</strong>：測試策略寫明用 UBSan 檢查整數溢位，分析計畫也要回報各配置的 crash 群數。在主實驗跑完之前把工具寫好，分類方法就不會受結果影響。OSS-Fuzz 預設在第一個錯誤停止，只要有一個常見的錯誤，後面的就全部看不到。</p>
+<p>重現檔和呼叫堆疊只寫進 repo 以外的資料夾。放進 repo 的只有代號和次數，單元測試會檢查裡面沒有函式名稱、錯誤類型和檔名。</p>
+<p><strong>怎麼驗證</strong>：新增 10 個單元測試，用真實的 sanitizer 紀錄模擬一批輸入裡同時有正常檔案、未定義行為和逾時。測試先抓到兩個錯誤：沒有報告的輸出會讓程式中斷，以及舊代號不連續時新代號會重複，都已修正。CI 另外擋下一次：版本號的一致性測試把新的編譯旗標也當成版本，已改成排除它。這次沒有動到 <code>experiment/</code>。主實驗還在執行，所以 UBSan 映像檔還沒有建置，也還沒有用真實資料跑過。</p></details>
 <details class="change"><summary>凍結設計，主實驗開始執行<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：在 commit <code>3d57a92</code> 打上 tag <code>campaign-frozen</code>，用同一個 commit 建置映像檔，並在 12 月 17 日 20:41 開始主實驗。libarchive 的 5 個 block 先跑，再跑 cJSON 的 5 個，預計 12 月 18 日上午 9:30 左右結束。</p>
 <p>另外改正兩處文件：設計文件原本寫「納入所有完整的 block」，漏了分析計畫裡 12/20 中午的截止時間；<code>make smoke</code> 實際只要約 8 分鐘，不是 12 分鐘。</p>
 <p><strong>為什麼</strong>：從這個 tag 之後，<code>experiment/</code> 的執行器、旗標、種子和分析計畫都不再更動，別人可以對照 tag 確認分析方法不是看過結果才決定的。</p>

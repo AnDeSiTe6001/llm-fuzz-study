@@ -62,10 +62,14 @@ def curve_chart(results: Results, target: str) -> str:
                          + ("；時間軸是對數" if log else ""), times, bands, log, rows)
 
 
+def auc_digits(settings: dict) -> int:
+    """cJSON 的差距不到 1 個 branch，要多顯示一位小數。"""
+    return 1 if settings["goals"]["100"] < 1000 else 0
+
+
 def metric_chart(results: Results, target: str, name: str) -> str:
     settings = results.stats[target]
-    seconds, late = settings["seconds"], name != "auc"
-    digits = 1 if settings["goals"]["100"] < 1000 else 0  # cJSON 的差距不到 1 個 branch
+    seconds, late, digits = settings["seconds"], name != "auc", auc_digits(settings)
 
     def show(value: float) -> str:
         if not late:
@@ -113,6 +117,42 @@ def test_table(results: Results, target: str) -> str:
             f"每組差距的中位數是 {row['median_change']:+,.1f} 個 branch。</p>")
 
 
+def expert_table(results: Results, target: str) -> str:
+    """RQ2：離 C3 有多遠。只描述，不檢定。"""
+    metrics = results.stats[target]["metrics"]
+    distance = {(row["a"], row["metric"]): row for row in results.stats[target]["versus_c3"]}
+    rows = []
+    for config in metrics["auc"]:
+        cells = ""
+        for name, digits in (("auc", auc_digits(results.stats[target])), ("final", 0)):
+            middle, expert = (metrics[name][which]["median"] for which in (config, "C3"))
+            row = distance.get((config, name))
+            effect_size = f"{row['a12']:.2f}（{row['a12_ci'][0]:.2f}–{row['a12_ci'][1]:.2f}）" if row else "—"
+            cells += "".join(f'<td class="num">{cell}</td>' for cell in (
+                f"{middle:,.{digits}f}", f"{middle / expert:.1%}", effect_size))
+        rows.append(f"<tr><td>{CONFIGS[config]}</td>{cells}"
+                    f'<td class="num">{metrics["final_lines"][config]["median"]:,.0f}</td></tr>')
+    heads = "".join(f'<th class="num">{head}</th>' for head in (
+        "AUC", "相對 C3", "A12 對 C3", "最終 branch", "相對 C3", "A12 對 C3", "最終 line"))
+    return (f'<div class="scroll"><table><thead><tr><th>配置</th>{heads}</tr></thead><tbody>{"".join(rows)}</tbody>'
+            "</table></div><p>都是中位數。和 C3 的差距只描述，不檢定。</p>")
+
+
+def crash_table(folder: Path) -> str:
+    """triage/after_campaign.py 的 summary.json。只有次數；尚未公開的 crash 不寫細節。"""
+    rows = []
+    for target, configs in json.loads((folder / "crashes.json").read_text(encoding="utf-8")).items():
+        for config, row in configs.items():
+            counts = (row["runs"], row["files"].get("crash", 0), len(row["crash"]), row["files"].get("timeout", 0),
+                      row["files"].get("oom", 0), row["not_reproduced"], len(row["ubsan"]))
+            rows.append(f"<tr><td>{target}</td><td>{config}</td>"
+                        + "".join(f'<td class="num">{count:,}</td>' for count in counts) + "</tr>")
+    heads = "".join(f'<th class="num">{head}</th>' for head in (
+        "執行次數", "crash 檔", "crash 群數", "逾時檔", "記憶體超量檔", "沒有重現", "UBSan 群數"))
+    return (f'<div class="scroll"><table><thead><tr><th>目標</th><th>配置</th>{heads}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def module_table(results: Results, root: Path) -> str:
     """每種格式的 branch 覆蓋率，依開跑前的風險分數排列。"""
     table = json.loads((root / "results/risk/risk.json").read_text(encoding="utf-8"))["libarchive"]
@@ -154,6 +194,9 @@ def render(root: Path, folder: Path) -> str:
         parts += [f"<h2>{target}</h2>", curve_chart(results, target), metric_chart(results, target, "auc"),
                   test_table(results, target)]
         parts += [metric_chart(results, target, name) for name in reached(results, target)]
+        parts += ["<h3>和專家語料庫的差距（RQ2）</h3>", expert_table(results, target)]
     if "libarchive" in results.stats:
         parts += ["<h2>libarchive 每種格式的 branch 覆蓋率</h2>", module_table(results, root)]
+    if (folder / "crashes.json").exists():
+        parts += ["<h2>crash、逾時和未定義行為</h2>", crash_table(folder)]
     return "\n".join(parts)

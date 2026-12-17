@@ -16,8 +16,9 @@ def pins(path):
 
 
 def test_experiment_image_matches_targets():
-    assert pins("docker/Dockerfile") == {
-        **COMMITS, "BUILDER": CONFIG["images"]["builder"], "RUNNER": CONFIG["images"]["runner"]}
+    found = pins("docker/Dockerfile")
+    del found["UBSAN"]  # 編譯旗標，不是版本
+    assert found == {**COMMITS, "BUILDER": CONFIG["images"]["builder"], "RUNNER": CONFIG["images"]["runner"]}
 
 
 def test_ci_fuzzers_use_the_same_sources():

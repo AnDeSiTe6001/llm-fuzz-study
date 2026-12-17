@@ -211,14 +211,15 @@ def _collapse_cycles(names: list[str]) -> list[str]:
     return result
 
 
-def run_command(command: list, seconds: float, extra_asan: str = "") -> tuple[int | None, str]:
+def run_command(
+    command: list, seconds: float, extra_asan: str = "", extra_ubsan: str = ""
+) -> tuple[int | None, str]:
     """執行指令，回傳（結束碼，stderr）。超過時限會連同子行程一起終止，結束碼為 None。"""
     _disable_core_dumps()
     env = dict(os.environ)
+    extra = {"ASAN_OPTIONS": extra_asan, "UBSAN_OPTIONS": extra_ubsan}
     for name, options in SANITIZER_OPTIONS.items():
-        env[name] = ":".join(filter(None, [env.get(name), options]))
-    if extra_asan:
-        env["ASAN_OPTIONS"] += ":" + extra_asan
+        env[name] = ":".join(filter(None, [env.get(name), options, extra[name]]))
 
     process = subprocess.Popen(
         [str(part) for part in command],
@@ -227,6 +228,7 @@ def run_command(command: list, seconds: float, extra_asan: str = "") -> tuple[in
         stderr=subprocess.PIPE,
         env=env,
         start_new_session=True,
+        restore_signals=False,  # 繼續忽略 SIGPIPE，和主實驗相同（見 experiment/run_slot.py）
     )
     try:
         stderr = process.communicate(timeout=seconds)[1]

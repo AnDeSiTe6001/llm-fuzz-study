@@ -2,6 +2,9 @@
 # 所有目標的建置與執行環境。基底映像檔和原始碼都固定版本，版本清單在 targets.toml。
 ARG BUILDER=gcr.io/oss-fuzz-base/base-builder@sha256:c9e3165c493e0b43fafd90a46597f518b9f3c62834337e2ba77419c4531c553b
 ARG RUNNER=gcr.io/oss-fuzz-base/base-runner@sha256:9c50281e5b9224698d29247ac4ba6eeb49c52e6919f935b5fc381c8b188ae6b4
+# 和 OSS-Fuzz 的 UBSan 設定差兩點：拿掉無號整數溢位，它在 C 是合法行為；遇到錯誤也繼續執行，
+# 重播整個語料庫時才看得到後面的錯誤
+ARG UBSAN=-fsanitize=array-bounds,bool,builtin,enum,function,integer-divide-by-zero,null,object-size,return,returns-nonnull-attribute,shift,signed-integer-overflow,unreachable,vla-bound,vptr
 
 FROM ${BUILDER} AS builder
 # OSS-Fuzz 的 compile 會先用 sysctl 降低 ASLR 的隨機位元數，docker build 沒有這個權限。
@@ -23,7 +26,8 @@ FROM cjson-src AS cjson-asan
 RUN SANITIZER=address compile
 
 FROM cjson-src AS cjson-ubsan
-RUN SANITIZER=undefined compile
+ARG UBSAN
+RUN SANITIZER=undefined SANITIZER_FLAGS="$UBSAN" compile
 
 # compile 會把整個 /src 複製過來，裡面有 AFL++ 附的專家字典；只留目標的原始碼
 FROM cjson-src AS cjson-coverage
@@ -65,7 +69,8 @@ FROM libarchive-src AS libarchive-asan
 RUN SANITIZER=address compile
 
 FROM libarchive-src AS libarchive-ubsan
-RUN SANITIZER=undefined compile
+ARG UBSAN
+RUN SANITIZER=undefined SANITIZER_FLAGS="$UBSAN" compile
 
 FROM libarchive-src AS libarchive-coverage
 RUN SANITIZER=coverage compile && rm -rf "$OUT/usr" "$OUT/work" \

@@ -12,7 +12,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth afl-check seeds smoke report demo merge prepublish
+.PHONY: help setup doc check test image ground-truth afl-check seeds smoke crashes report demo merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -50,6 +50,13 @@ seeds: ## 把種子裝進 Docker volume；C3 語料庫從 OSS-Fuzz 下載（22 M
 
 smoke: ## 用每次 3 分鐘的小規模走完整個流程，約 8 分鐘
 	$(PY) experiment/smoke.py
+
+crashes: ## 主實驗之後分類所有 crash，並用 UBSan 重播：make crashes PRIVATE=repo以外的資料夾
+	$(if $(PRIVATE),,$(error 請指定 repo 以外的資料夾：make crashes PRIVATE=路徑))
+	docker build -f docker/Dockerfile --target run-ubsan -t llm-fuzz:ubsan .
+	docker run --rm --network none -e PYTHONPATH=/opt/experiment -v llm-fuzz-data:/data:ro \
+		-v llm-fuzz-seeds:/seeds:ro -v "$(PRIVATE):/private" \
+		llm-fuzz:ubsan python3 /opt/triage/after_campaign.py /data/main /private
 
 report: ## 產生英文報告和投影片的 PDF
 	$(PY) tools/build_report.py report
