@@ -9,9 +9,16 @@ h3 { margin: 0.9rem 0 0.3rem; font-size: 10.5pt; break-after: avoid; }
 p { margin: 0.45rem 0; }
 li { margin: 0.15rem 0; }
 .author { margin: 0 0 1rem; color: var(--muted); }
+.cover { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 2rem; margin: 0; font-size: 11.5pt; }
+.cover dt { color: var(--muted); }
+.cover dd { margin: 0; }
+.report h1 { margin: 70mm 0 14mm; font-size: 27pt; }
+.report .cover { break-after: page; }
+.pipeline { display: block; width: 100%; margin: 0.6rem 0; }
 table { font-size: 8.8pt; line-height: 1.4; }
 th, td { padding: 0.28rem 0.7rem 0.28rem 0; }
 td { min-width: 0; }
+td code { overflow-wrap: normal; }
 tr, .chart { break-inside: avoid; }
 thead { display: table-header-group; }
 .scroll { margin: 0.6rem 0; overflow: visible; }
@@ -24,6 +31,7 @@ thead { display: table-header-group; }
 .slide + .slide { margin-top: 0; }
 .slide h1 { margin: 1.7in 0 0.3in; font-size: 46pt; }
 .slide h2 { margin: 0 0 0.35in; font-size: 33pt; }
+.slide .cover { font-size: 20pt; }
 .slide p { margin: 0.6em 0; }
 .slide ul, .slide ol { padding-left: 1.5em; }
 .slide li { margin: 0.35em 0; }

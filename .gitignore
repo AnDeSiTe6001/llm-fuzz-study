@@ -1,5 +1,6 @@
 # 課程教材與含學號的檔案：公開後任何人都看得到，所以永遠不進 repo
 /*.pdf
+/*guidelines*.md
 /make_proposal.py
 /private.toml
 /private/
