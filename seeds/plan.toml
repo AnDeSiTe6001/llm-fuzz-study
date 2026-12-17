@@ -87,6 +87,8 @@ data), or another filter."""
 [targets.libconfuse]
 project = "libconfuse"
 harness = "harness/libconfuse_fuzzer.c"
+system = "system-libconfuse.md"   # 維護者沒有在做 fuzzing，所以拿掉那一句
+sanitizers = ["asan", "ubsan"]    # 通過這兩種檢查的種子才能放進 repo
 example = "hex-and-binary"
 variety = "another value type, escape sequence, list style or kind of section"
 framing = """

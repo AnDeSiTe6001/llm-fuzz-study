@@ -268,7 +268,8 @@ def render_similarity(root: Path) -> str:
     rows = ["| 目標 | 比對的種子 | 內容完全相同 | 相似度 0.8 以上 | 相似度中位數 | 第 95 百分位 |",
             "|---|--:|--:|--:|--:|--:|"]
     for target, data in load_seeds(root).items():
-        found = data["similarity"]
+        if not (found := data.get("similarity")):
+            continue  # 沒有 C3 可以比對
         rows.append(f"| {target} | {found['seeds'] - found['short']:,} | {len(found['identical'])} | "
                     f"{len(found['similar'])} | {found['median']:.3f} | {found['p95']:.3f} |")
     return markdown("\n".join(rows))

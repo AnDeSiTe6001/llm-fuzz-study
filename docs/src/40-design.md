@@ -24,16 +24,18 @@
 
 ## Stage C：不在 OSS-Fuzz 的目標
 
-RQ3 問的是同一套做法用在沒有人 fuzz 過的 parser，能不能找到問題。目標是 libconfuse，一個用 C 寫的設定檔解析函式庫。2026-12-17 查過：OSS-Fuzz 沒有這個專案，它的 repo 裡也沒有 fuzz harness。
+RQ3 問的是同一套做法用在 OSS-Fuzz 沒有涵蓋的 parser，能不能找到問題。目標是 libconfuse，一個用 C 寫的設定檔解析函式庫。2026-12-17 查過：OSS-Fuzz 沒有這個專案，它的 repo 裡也沒有 fuzz harness。
+
+它不是完全沒有人 fuzz 過。[libconfuse #163](https://github.com/libconfuse/libconfuse/issues/163)（2022 年）和 [libconfuse #187](https://github.com/libconfuse/libconfuse/issues/187)（2026 年 7 月）都是別人用 fuzzer 找到的，後者用 AFL 跑了超過 13 億次。兩個問題在我們測試的版本都已經修正，所以容易找到的 bug 可能已經不多。
 
 | 項目 | 設定 |
 |---|---|
 | 版本 | 當天的最新版 `f8993307` |
-| harness | 自己寫。把輸入當成設定檔解析，成功就再印出來；選項表涵蓋各種型別、清單和區段 |
+| harness | 自己寫。把輸入當成設定檔解析，成功就再印出來；選項表涵蓋所有型別、清單和區段 |
 | 排除的功能 | `include()`，因為它會開啟輸入指定的任何檔案 |
 | 配置 | C0 和 C2。沒有專家語料庫，所以沒有 C3；時間只夠比一組，所以不跑 C1 |
 | 次數 | 每種配置 8 次，每次 3 小時，合計約 6 小時 |
-| 結果 | 只描述覆蓋率和 crash 群數，不做檢定 |
+| 結果 | 只描述覆蓋率和 crash 群數，不做檢定。檢查種子時就會觸發 crash 的模型回應不能當種子，另外列出件數，不算進 C0 或 C2 |
 
 Stage C 在主實驗量測完之後才開始，使用另外建置的映像檔。CI 只確認 harness 能建置，不在上面 fuzz，因為找到的 crash 會留在執行紀錄裡。
 

@@ -1,21 +1,29 @@
 // libconfuse 的 fuzz harness：把輸入當成設定檔解析，成功就再印出來。
 //
-// 選項表涵蓋各種型別、清單和區段，解析器的每個狀態才走得到。
+// 選項表涵蓋所有型別、清單和區段，解析器的每個狀態才走得到。
 // 不註冊 include()，因為它會開啟輸入指定的任何檔案。
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "confuse.h"
 
 static const cfg_flag_t STRICT = CFGF_COMMENTS | CFGF_JSON_LISTS;
-static const cfg_flag_t LENIENT = CFGF_IGNORE_UNKNOWN | CFGF_NOCASE;
+static const cfg_flag_t LENIENT = CFGF_IGNORE_UNKNOWN | CFGF_NOCASE | CFGF_NO_MULTILINE;
 
 static int on_call(cfg_t *cfg, cfg_opt_t *opt, int argc, const char **argv)
 {
     (void)cfg, (void)opt, (void)argc, (void)argv;
+    return 0;
+}
+
+static int on_pointer(cfg_t *cfg, cfg_opt_t *opt, const char *value, void *result)
+{
+    (void)cfg, (void)opt;
+    *(void **)result = strdup(value);
     return 0;
 }
 
@@ -46,6 +54,10 @@ static int parse(const uint8_t *data, size_t size, cfg_flag_t flags)
     cfg_opt_t options[] = {
         CFG_INT("number", 0, CFGF_NONE),
         CFG_INT8("small", 0, CFGF_NONE),
+        CFG_INT32("i32", 0, CFGF_NONE),
+        CFG_INT64("i64", 0, CFGF_NONE),
+        CFG_UINT8("u8", 0, CFGF_NONE),
+        CFG_UINT32("u32", 0, CFGF_NONE),
         CFG_UINT64("large", 0, CFGF_NONE),
         CFG_FLOAT("ratio", 0.5, CFGF_NONE),
         CFG_BOOL("enabled", cfg_false, CFGF_NONE),
@@ -54,11 +66,14 @@ static int parse(const uint8_t *data, size_t size, cfg_flag_t flags)
         CFG_INT_LIST("numbers", "{1, 2}", CFGF_NONE),
         CFG_STR_LIST("names", "{a, b}", CFGF_NONE),
         CFG_OCTETS_LIST("keys", NULL, CFGF_NONE),
+        CFG_PTR_CB("pointer", NULL, CFGF_NONE, on_pointer, free),
+        CFG_STR("older", "", CFGF_DEPRECATED),
         CFG_STR("old", "", CFGF_DEPRECATED | CFGF_DROP),
         CFG_SEC("server", server, CFGF_MULTI | CFGF_TITLE),
         CFG_SEC("single", server, CFGF_NONE),
         CFG_SEC("vars", any, CFGF_KEYSTRVAL),
         CFG_RAWSEC("raw", CFGF_MULTI | CFGF_TITLE | CFGF_NO_TITLE_DUPES),
+        CFG_RAWSEC("blob", CFGF_NONE),
         CFG_FUNC("call", on_call),
         CFG_END()
     };
@@ -71,9 +86,6 @@ static int parse(const uint8_t *data, size_t size, cfg_flag_t flags)
     if (!input || !cfg || !output)
         abort();
     cfg_set_error_function(cfg, on_error);
-    // 這兩個區段在 cfg_init 裡就已經建立，不會沿用上一行的設定
-    cfg_set_error_function(cfg_getsec(cfg, "single"), on_error);
-    cfg_set_error_function(cfg_getsec(cfg, "vars"), on_error);
     accepted = cfg_parse_fp(cfg, input) == CFG_SUCCESS;
     if (accepted)
         cfg_print(cfg, output);

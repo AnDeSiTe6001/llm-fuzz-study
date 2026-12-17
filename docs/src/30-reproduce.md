@@ -7,7 +7,7 @@ git clone https://github.com/AnDeSiTe6001/llm-fuzz-study
 cd llm-fuzz-study
 make setup      # 建立虛擬環境、啟用 git hook
 make test       # 單元測試
-make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
+make image      # 建置 cJSON、libarchive、libconfuse 的 ASan 與覆蓋率版本，以及 Fuzzgoat
 make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類
 make seeds      # 把種子裝進 Docker volume，下載 OSS-Fuzz 語料庫（22 MB）
 make smoke      # 每次 3 分鐘的小規模，走完 fuzzing、覆蓋率、統計和 HTML
@@ -23,9 +23,23 @@ python experiment/stats.py results/main                    # 執行檢定
 make doc                                                   # 把結果放進這份文件
 ```
 
+Stage C（libconfuse）約需 6 小時，分類 crash 的指令兩個實驗都適用，結果放在 `<資料夾>/<NAME>`：
+
+```
+python experiment/campaign.py start stage-c experiment/stage_c.json
+python experiment/campaign.py measure stage-c results/stage-c
+make crashes NAME=stage-c PRIVATE=<repo 以外的資料夾>
+```
+
 執行期間電腦不能睡眠：插著電、不闔上螢幕，並暫停 Windows Update。中斷了也不用處理，Docker 重新啟動之後容器會自己接續，中斷的 block 從頭重跑。
 
-種子已經存在 repo 裡，不需要再呼叫模型。要重新產生就執行 `python llm/generate.py`，需要已登入的 `claude` 指令；模型輸出每次不同，結果不會完全一樣。
+種子已經存在 repo 裡，不需要再呼叫模型。要重新產生就執行下面的指令，需要已登入的 `claude`；模型輸出每次不同，結果不會完全一樣。
+
+```
+python llm/generate.py --target cjson --target libarchive
+docker build -f docker/Dockerfile --target run-ubsan -t llm-fuzz:ubsan .
+IMAGE=llm-fuzz:ubsan python llm/generate.py --target libconfuse --groups 1-8    # 種子也要通過 UBSan
+```
 
 ## 固定的版本
 
