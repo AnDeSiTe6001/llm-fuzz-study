@@ -26,7 +26,10 @@ PYTHON = ("python3", "-I")
 
 
 def docker(*args: str, **options) -> subprocess.CompletedProcess:
-    return subprocess.run(["docker", *args], check=True, text=True, encoding="utf-8", **options)
+    result = subprocess.run(["docker", *args], text=True, encoding="utf-8", **options)
+    if result.returncode:
+        sys.exit(f"docker {args[0]} 失敗，結束碼 {result.returncode}")
+    return result
 
 
 def install_seeds(image: str, cache: Path | None) -> None:
@@ -43,20 +46,26 @@ def start(name: str, schedule: Path, image: str) -> None:
     slots = {len(block["slots"]) for block in json.loads(text)["blocks"]}
     if len(slots) != 1:
         sys.exit("每個 block 的 slot 數必須相同")
+    # 容器執行的是映像檔裡的程式。改了程式卻忘記重建映像檔，就會跑到舊的版本
+    compare = "cd /repo && for file in *.py; do cmp $file /opt/experiment/$file || exit 1; done"
+    docker("run", "--rm", "--network", "none", "-v", f"{ROOT / 'experiment'}:/repo:ro", image, "sh", "-c", compare)
+    image_id = docker("image", "inspect", "--format", "{{.Id}}", image, capture_output=True).stdout.strip()
     # 同名的實驗已經有排程時，內容必須相同，不能中途換掉
     save = (f"mkdir -p /data/{name} && cat > /tmp/new.json && cd /data/{name} && "
             "if [ -e schedule.json ]; then cmp schedule.json /tmp/new.json; else cp /tmp/new.json schedule.json; fi")
     docker("run", "-i", "--rm", "-v", f"{DATA}:/data", image, "sh", "-c", save, input=text)
+    inspect(name, image, "ready")  # 少一組種子的 block 永遠不會開始，所以先確認
     for slot in range(slots.pop()):
         docker("run", "-d", "--init", "--restart", "unless-stopped", "--name", f"{name}-{slot}",
-               "--label", f"{LABEL}={name}", *LIMITS, "-v", f"{DATA}:/data", "-v", f"{SEEDS}:/seeds:ro",
+               "--label", f"{LABEL}={name}", "-e", f"IMAGE_ID={image_id}", *LIMITS,
+               "-v", f"{DATA}:/data", "-v", f"{SEEDS}:/seeds:ro",
                image, "python3", "/opt/experiment/run_slot.py", "--slot", str(slot), "--campaign", f"/data/{name}",
                stdout=subprocess.DEVNULL)
     print(f"{name} 已啟動")
 
 
 def inspect(name: str, image: str, action: str) -> None:
-    docker("run", "--rm", "--network", "none", "-v", f"{DATA}:/data:ro", image,
+    docker("run", "--rm", "--network", "none", "-v", f"{DATA}:/data:ro", "-v", f"{SEEDS}:/seeds:ro", image,
            "python3", "/opt/experiment/status.py", action, f"/data/{name}")
 
 

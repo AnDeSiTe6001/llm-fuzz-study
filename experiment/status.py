@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """查看一組實驗。在容器裡執行，由 campaign.py 呼叫。
 
+  status.py ready <資料夾>   確認排程用到的種子和字典都已經安裝
   status.py show <資料夾>    列出每個 block 和 slot 的狀態
-  status.py wait <資料夾>    等到全部做完；有 slot 放棄就失敗
+  status.py wait <資料夾>    等到全部做完；有 block 被跳過就失敗
   status.py check <資料夾>   確認每種配置只用了自己該有的種子和字典
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from run_slot import fuzzer_stats, latest_attempt, read_json
+from run_slot import MAX_ATTEMPTS, fuzzer_stats, latest_attempt, read_json, seed_folder
 
 
 def finished_trials(campaign: Path) -> list[Path]:
@@ -23,6 +24,19 @@ def finished_trials(campaign: Path) -> list[Path]:
         if attempt.all("done"):
             folders += [attempt.slot(slot) for slot in attempt.slots]
     return folders
+
+
+def ready(campaign: Path, seeds: Path = Path("/seeds")) -> bool:
+    needed = set()
+    for block in read_json(campaign / "schedule.json")["blocks"]:
+        for run in block["slots"]:
+            folder = seed_folder(seeds, run)
+            needed.add(folder)
+            if run["config"] == "C2":
+                needed.add(folder.parent / "dict.txt")
+    missing = sorted(path for path in needed if not path.exists())
+    print("".join(f"缺少 {path}\n" for path in missing), end="")
+    return not missing
 
 
 def describe(folder: Path) -> str:
@@ -51,6 +65,8 @@ def show(campaign: Path) -> bool:
         if attempt.all("done"):
             done += 1
             print(f"{block['id']}：完成（第 {attempt.number} 次嘗試）")
+        elif attempt.number == MAX_ATTEMPTS and attempt.any("failed"):
+            print(f"{block['id']}：失敗 {MAX_ATTEMPTS} 次，已跳過")
         elif attempt.folder.exists():
             print(f"{block['id']}：第 {attempt.number} 次嘗試")
             for slot, run in enumerate(block["slots"]):
@@ -58,18 +74,14 @@ def show(campaign: Path) -> bool:
         else:
             print(f"{block['id']}：未開始")
     print(f"完成 {done} / {len(blocks)} 個 block")
-    for path in campaign.glob("stuck-*.json"):
-        print(f"{path.stem}：重試太多次，已停止")
-    return True
+    return done == len(blocks)
 
 
 def wait(campaign: Path) -> bool:
     slots = len(read_json(campaign / "schedule.json")["blocks"][0]["slots"])
     while sum(1 for _ in campaign.glob("finished-*.json")) < slots:
-        if any(campaign.glob("stuck-*.json")):
-            return show(campaign) and False
         time.sleep(2)
-    return True
+    return show(campaign)
 
 
 def check(campaign: Path) -> bool:
@@ -89,12 +101,13 @@ def check(campaign: Path) -> bool:
         problems += [f"{target} {source}：每次執行的種子不一致" for source, found in sources.items() if len(found) > 1]
         if len(set().union(*sources.values())) < len(sources):
             problems.append(f"{target}：不同配置用了內容相同的種子")
-    expert = [str(path) for pattern in ("*.dict", "*.options", "*_corpus.zip") for path in Path("/fuzz").rglob(pattern)]
+    expert = [str(path) for pattern in ("*.dict", "*.options", "*corpus*.zip") for path in Path("/fuzz").rglob(pattern)]
     problems += [f"映像檔含有專家的種子或字典：{path}" for path in expert]
     print("\n".join(problems) or f"{len(trials)} 次執行的種子和字典都正確")
     return bool(trials) and not problems
 
 
 if __name__ == "__main__":
-    action = {"show": show, "wait": wait, "check": check}[sys.argv[1]]
-    sys.exit(0 if action(Path(sys.argv[2])) else 1)
+    action = {"ready": ready, "show": show, "wait": wait, "check": check}[sys.argv[1]]
+    passed = action(Path(sys.argv[2]))
+    sys.exit(0 if passed or action is show else 1)

@@ -48,10 +48,22 @@ def test_dictionary_must_be_loaded_in_c2(tmp_path):
     assert not status.check(tmp_path)
 
 
-def test_wait_ends_when_every_slot_finished_or_one_gave_up(tmp_path):
+def test_missing_seeds_are_found_before_the_start(tmp_path, capsys):
+    make_campaign(tmp_path, GOOD[:3])
+    seeds = tmp_path / "seeds/cjson"
+    (seeds / "C0").mkdir(parents=True)
+    (seeds / "llm/g01/seeds").mkdir(parents=True)
+    assert not status.ready(tmp_path, tmp_path / "seeds")  # C2 的字典還沒有
+    assert capsys.readouterr().out.count("缺少") == 1
+    (seeds / "llm/g01/dict.txt").write_text("")
+    assert status.ready(tmp_path, tmp_path / "seeds")
+
+
+def test_wait_fails_when_a_block_was_skipped(tmp_path, capsys):
     make_campaign(tmp_path, GOOD[:2])
-    (tmp_path / "finished-0.json").write_text("{}")
-    (tmp_path / "finished-1.json").write_text("{}")
+    for slot in (0, 1):
+        (tmp_path / f"finished-{slot}.json").write_text("{}")
     assert status.wait(tmp_path)
-    (tmp_path / "finished-1.json").rename(tmp_path / "stuck-1.json")
+    Attempt(tmp_path / "b", status.MAX_ATTEMPTS, 2).mark(0, "failed", reason="x")
     assert not status.wait(tmp_path)
+    assert "已跳過" in capsys.readouterr().out

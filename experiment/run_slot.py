@@ -45,16 +45,19 @@ HEARTBEAT = float(os.environ.get("SLOT_HEARTBEAT", 10))  # 秒；測試時會縮
 MAX_GAP = 6 * HEARTBEAT      # 心跳中斷超過這個時間就作廢（60 秒）
 # 時間到之後，libFuzzer 會等目前的 job 做完才結束，而 job 最長 300 秒
 MAX_OVERRUN = 40 * HEARTBEAT
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 20            # 睡眠和重新啟動也會用掉一次
 
 
 class Stuck(Exception):
-    """重試也不會成功，需要人處理。"""
+    """同一個 block 失敗太多次，不再重試。"""
 
 
 def write_json(path: Path, data: dict) -> None:
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    with temporary.open("w", encoding="utf-8") as stream:
+        stream.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())  # 先寫進磁碟再換名稱，斷電時才不會留下空的檔案
     temporary.replace(path)
 
 
@@ -216,7 +219,7 @@ def supervise(process: subprocess.Popen, attempt: Attempt, start: float, seconds
 def run_trial(attempt: Attempt, slot: int, run: dict, seconds: int, fuzz: Path, seeds: Path) -> None:
     folder = attempt.slot(slot)
     for name in ("corpus", "crashes"):
-        (folder / name).mkdir()
+        (folder / name).mkdir(exist_ok=True)  # 容器可能在建立資料夾之後、開始執行之前重新啟動
     command = build_command(fuzz, seeds, run, seconds, folder)
     count, digest = folder_digest(seed_folder(seeds, run))
     scratch = tempfile.mkdtemp(prefix="fuzz-")
@@ -224,15 +227,15 @@ def run_trial(attempt: Attempt, slot: int, run: dict, seconds: int, fuzz: Path, 
     options = f"{os.environ.get('ASAN_OPTIONS', '')}:symbolize=0".lstrip(":")
     start = time.time()
     attempt.mark(slot, "started", **run, seconds=seconds, command=command, asan_options=options,
-                 seed_files=count, seed_sha256=digest, dict_sha256=dictionary_digest(seeds, run))
+                 seed_files=count, seed_sha256=digest, dict_sha256=dictionary_digest(seeds, run),
+                 image=os.environ.get("IMAGE_ID"))
     with (folder / "fuzzer.log").open("wb") as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, cwd=scratch, start_new_session=True,
                                    env={**os.environ, "TMPDIR": scratch, "ASAN_OPTIONS": options}, **IGNORE_SIGPIPE)
         problem = supervise(process, attempt, start, seconds, folder)
         stop(process)
     shutil.rmtree(scratch, ignore_errors=True)
-    result = {"elapsed": time.time() - start, "exit_code": process.returncode, **fuzzer_stats(folder / "fuzzer.log"),
-              "memory_peak": cgroup("memory.peak")}
+    result = {"elapsed": time.time() - start, "exit_code": process.returncode, **fuzzer_stats(folder / "fuzzer.log")}
     if problem:
         attempt.mark(slot, "failed", reason=problem, **result)
     else:
@@ -243,9 +246,6 @@ def run_block(block: dict, campaign: Path, slot: int, fuzz: Path, seeds: Path) -
     slots, run = len(block["slots"]), block["slots"][slot]
     while (attempt := open_attempt(campaign / block["id"], slots, slot)) is not None:
         if not attempt.has(slot, "done"):
-            # 種子可能還在產生；安裝程式會整個資料夾一次換上，看得到就代表完整
-            while not seed_folder(seeds, run).is_dir():
-                time.sleep(HEARTBEAT)
             if not wait_for_start(attempt, slot):
                 continue
             run_trial(attempt, slot, run, block["seconds"], fuzz, seeds)
@@ -262,14 +262,12 @@ def main() -> None:
     parser.add_argument("--exit-when-finished", action="store_true", help="測試用；平常會留在原地等待")
     args = parser.parse_args()
 
-    final = "finished"
-    try:
-        for block in read_json(args.campaign / "schedule.json")["blocks"]:
+    for block in read_json(args.campaign / "schedule.json")["blocks"]:
+        try:
             run_block(block, args.campaign, args.slot, args.fuzz, args.seeds)
-    except Stuck as error:
-        final = "stuck"
-        print(error, file=sys.stderr)
-    write_json(args.campaign / f"{final}-{args.slot}.json", {"time": time.time()})
+        except Stuck as error:
+            print(f"{error}，跳過", file=sys.stderr)  # 一個 block 有問題，不影響後面的
+    write_json(args.campaign / f"finished-{args.slot}.json", {"time": time.time()})
     # 容器設定成結束就自動重啟，所以做完之後停在這裡，不能直接結束
     while not args.exit_when_finished:
         time.sleep(3600)
