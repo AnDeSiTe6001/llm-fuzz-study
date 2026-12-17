@@ -150,6 +150,9 @@ make image      # 建置兩個目標的 ASan 與覆蓋率版本</code></pre>
 <h1>變更紀錄</h1>
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-17</h3>
+<details class="change" open><summary>修正合併工具誤判 CI 狀態的問題<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/2">#2</a></summary><p><strong>做了什麼</strong>：<code>tools/merge_pr.py</code> 改成直接查詢遠端分支目前的 commit，再等那個 commit 的 CI 結果，並在 <code>gh</code> 失敗時印出錯誤訊息。</p>
+<p><strong>為什麼</strong>：合併 PR <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/15">#15</a> 時，GitHub API 在剛推送後仍回報舊的 commit，合併被拒絕，而且畫面上看不到原因。當時改用手動合併。</p>
+<p><strong>怎麼驗證</strong>：這個修正所在的 PR 就是用新版工具合併的。</p></details>
 <details class="change" open><summary>建立 repo 骨架、HTML 說明文件和兩道檢查關卡<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：建立 repo 結構和這份 HTML 說明文件。<code>tools/build_doc.py</code> 把 <code>docs/src</code>、<code>docs/changes</code> 組成單一檔案。新增兩道檢查：<code>check_doc.py</code> 要求每次更動都更新文件，<code>check_privacy.py</code> 擋下學號、email、本機路徑和 crash 檔。<code>make merge</code> 等 CI 全過才合併，拒絕來自 fork 的 PR；連線失敗會重試，不會誤報成 CI 失敗。</p>
 <p><strong>為什麼</strong>：每次更動都要留下可追溯的說明。靠人記得會漏，所以由 git hook 和 CI 檢查。repo 之後會公開，而 GitHub 會保留 PR 的歷史，個人資料必須在第一次推送之前就擋下。合併工具會在本機執行 PR 的文件產生器，所以不能處理外部送來的內容。</p>
 <p><strong>怎麼驗證</strong>：單元測試涵蓋缺少變更紀錄、HTML 過期、內容重建後完全相同，以及每一種要擋下的個人資料。</p></details>
