@@ -1,7 +1,14 @@
-"""AFL++ 交叉確認：從 crash 檔名讀出找到的時間。"""
+"""AFL++ 交叉確認：起始種子，以及從 crash 檔名讀出找到的時間。"""
 from pathlib import Path
 
+import afl_check
+import demo
 from afl_check import found_after
+
+
+def test_fuzzgoat_runs_start_from_the_committed_seed():
+    seed = (Path(__file__).parent.parent / "seeds/fuzzgoat/C0/minimal").read_bytes()
+    assert afl_check.SEED == demo.SEED == seed
 
 
 def test_time_comes_from_the_file_name():

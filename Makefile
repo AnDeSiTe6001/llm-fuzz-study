@@ -7,12 +7,13 @@ BOOT ?= python3
 PY := .venv/bin/python
 endif
 IMAGE ?= llm-fuzz:dev
+INPUT ?= ""
 NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth afl-check seeds smoke crashes report demo merge prepublish
+.PHONY: help setup doc check test image ground-truth afl-check seeds smoke crashes report crash demo merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -61,6 +62,11 @@ crashes: ## 主實驗之後分類所有 crash，並用 UBSan 重播：make crash
 report: ## 產生英文報告和投影片的 PDF
 	$(PY) tools/build_report.py report
 	$(PY) tools/build_report.py slides
+
+crash: ## 觸發 Fuzzgoat 的一個 bug：make crash INPUT='[]'
+	@printf '%s' '$(INPUT)' | docker run --rm -i --network none $(IMAGE) sh -c \
+		'cat > /tmp/input; /fuzz/fuzzgoat/all_on/fuzzgoat_fuzzer /tmp/input 2>&1 | \
+		sed -nE "s/(#[0-9]+) 0x[0-9a-f]+ in/\1/; /ERROR/,/LLVMFuzzerTestOneInput/p; /^(SUMMARY|Executed)/p"'
 
 demo: ## 課堂展示：一個 crash 從發現、分群、最小化到迴歸測試，約 1 分鐘
 	docker run --rm --network none $(IMAGE) python3 /opt/triage/demo.py

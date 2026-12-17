@@ -210,7 +210,7 @@ TODO results of stage C.
 To reproduce any of them:
 
 1. Build the image: `make image`.
-2. Run the input from the table, here the empty string `""`: `docker run --rm --network none llm-fuzz:dev sh -c "printf '\"\"' > /tmp/poc; /fuzz/fuzzgoat/all_on/fuzzgoat_fuzzer /tmp/poc"`
+2. Run the input from the table, here the empty string: `make crash INPUT='""'`.
 3. Compare the report. For this input, AddressSanitizer prints `attempting free on address which was not malloc()-ed`, with `default_free` in `fuzzgoat.c:85` just below `free` in the stack.
 
 `make ground-truth` runs these six inputs and four more, and checks every report.
