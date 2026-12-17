@@ -38,7 +38,7 @@ Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回
 
 ## 最小化
 
-[minimize.py](repo:triage/minimize.py) 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。
+[minimize.py](repo:triage/minimize.py) 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端三個函式的名稱，不看錯誤類型，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。
 
 ## 主實驗的 crash
 

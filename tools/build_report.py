@@ -64,7 +64,7 @@ ENGLISH = [
     (r"；越左邊越快；只描述，不檢定", "; further left is faster. Descriptive only"),
     (r"未達到", "not reached"),
     (r"開始時", "at start"),
-    (r"C0 未覆蓋的 branch", "Branches C0 missed"),
+    (r"C0 未覆蓋的 branch", "Branches still uncovered"),
     (r"CVE \+ 其他修正", "CVEs + other fixes"),
     (r"程式行數", "Lines"),
     (r"分支判斷", "Decisions"),

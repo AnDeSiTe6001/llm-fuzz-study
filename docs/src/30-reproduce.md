@@ -1,11 +1,11 @@
 # 重現步驟
 
-需要 Docker、Git、GNU Make 和 Python 3.11 以上。映像檔約 2.5 GB。
+需要 x86-64 的電腦、Docker（至少分配 8 個 CPU）、Git、GNU Make 和 Python 3.11 以上。映像檔約 2.5 GB。
 
 ```
 git clone https://github.com/AnDeSiTe6001/llm-fuzz-study
 cd llm-fuzz-study
-make setup      # 建立虛擬環境、啟用 git hook
+make setup      # 建立虛擬環境、啟用 git hook，並把這個 clone 的 git email 設成作者的 noreply 地址
 make test       # 單元測試
 make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
 make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類
@@ -18,7 +18,8 @@ make smoke      # 每次 3 分鐘的小規模，走完 fuzzing、覆蓋率、統
 ```
 python experiment/campaign.py start main experiment/campaign.json
 python experiment/campaign.py show main                    # 看進度；中斷後再 start 會接著跑
-python experiment/campaign.py measure main results/main    # 全部完成後重播，算出覆蓋率
+python experiment/campaign.py check main                   # 全部完成後檢查：只有 C2 用到字典，同一組的種子完全相同
+python experiment/campaign.py measure main results/main    # 重播，算出覆蓋率
 python experiment/stats.py results/main                    # 執行檢定
 make doc                                                   # 把結果放進這份文件
 ```
@@ -44,4 +45,4 @@ make doc                                                   # 把結果放進這�
 ## 和官方 OSS-Fuzz 流程的差別
 
 - 使用同一個編譯腳本、同一個 harness，但**不打包專家種子和字典**。官方的執行腳本會自動載入它們，C0 和 C1 就不再是乾淨的對照組。
-- 不安裝 `lrzip`、`lzop` 和 `zstd`。libarchive 找得到這些程式時會另外開程序呼叫它們。
+- 不安裝 `lrzip`、`lzop` 和 `zstd`。libarchive 找得到這些程式時會另外開程序呼叫它們。因此這幾種壓縮只測得到辨識，測不到解壓縮。
