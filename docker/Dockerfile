@@ -112,3 +112,14 @@ WORKDIR /tmp
 FROM run AS run-ubsan
 COPY --from=cjson-ubsan /out /fuzz/cjson/ubsan
 COPY --from=libarchive-ubsan /out /fuzz/libarchive/ubsan
+
+# AFL++ 只用來確認 Stage A 的分類流程不依賴 libFuzzer，也不放進主映像檔
+FROM fuzzgoat AS fuzzgoat-afl
+RUN mkdir /afl && cp "$SRC/aflplusplus/afl-fuzz" /afl/ \
+    && AFL_QUIET=1 "$SRC/aflplusplus/afl-clang-fast" -O0 -g -fno-omit-frame-pointer -fsanitize=fuzzer,address \
+        -DBUG_USE_AFTER_FREE=1 -DBUG_OBJECT_OVER_READ=1 -DBUG_INVALID_FREE=1 -DBUG_NULL_READ=1 \
+        -DBUG_ESCAPE_OVER_READ=1 -DBUG_LITERAL_OVER_READ=1 \
+        -I/fuzzgoat/src /build/harness/fuzzgoat_fuzzer.c /fuzzgoat/src/fuzzgoat.c -lm -o /afl/fuzzgoat_fuzzer
+
+FROM run AS run-afl
+COPY --from=fuzzgoat-afl /afl /fuzz/fuzzgoat/afl

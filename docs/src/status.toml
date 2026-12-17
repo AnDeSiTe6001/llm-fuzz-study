@@ -52,7 +52,7 @@ state = "doing"
 stage = "Stage A"
 issue = 9
 name = "Fuzzgoat 正確答案與 crash 分類"
-state = "doing"
+state = "done"
 
 [[task]]
 stage = "CI"

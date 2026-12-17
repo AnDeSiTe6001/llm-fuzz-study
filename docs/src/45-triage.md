@@ -25,6 +25,17 @@ Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回
 
 `make ground-truth` 會重跑全部 10 個固定輸入，確認真正的 bug、分群鍵和行號都和 [ground_truth.json](repo:triage/ground_truth.json) 一致。
 
+## 分類有多準
+
+| 收集 crash 的方法 | 檔案數 | 出現的 bug | 分群鍵 precision / recall | 細分鍵 precision / recall |
+|---|---:|---:|---:|---:|
+| libFuzzer，280 秒 | 1,317 | 5 | 1.000 / 0.999 | 1.000 / 0.976 |
+| AFL++，8 次各 280 秒 | 100 | 6 | 0.887 / 1.000 | 1.000 / 0.967 |
+
+換成 AFL++ 之後，同一套分類仍然有效，所以結果不依賴 fuzzer。AFL++ 還找到 libFuzzer 那次沒碰到的第 6 個 bug。它和另一個上游 bug 都在 `json_parse_ex` 裡越界讀取，分群鍵把兩者併成一群，precision 因此降到 0.887；細分鍵多看行號，就沒有混淆。這是挑檔案要用細分鍵的原因。
+
+`make afl-check` 會重跑 AFL++ 這一次，約 6 分鐘。fuzzing 有隨機性，每次的檔案數會不同。
+
 ## 最小化
 
 [minimize.py](repo:triage/minimize.py) 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。
