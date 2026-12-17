@@ -8,7 +8,6 @@ h2 { margin: 1.3rem 0 0.4rem; font-size: 13pt; break-after: avoid; }
 h3 { margin: 0.9rem 0 0.3rem; font-size: 10.5pt; break-after: avoid; }
 p { margin: 0.45rem 0; }
 li { margin: 0.15rem 0; }
-.author { margin: 0 0 1rem; color: var(--muted); }
 .cover { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 2rem; margin: 0; font-size: 11.5pt; }
 .cover dt { color: var(--muted); }
 .cover dd { margin: 0; }

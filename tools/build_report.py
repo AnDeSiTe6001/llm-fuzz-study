@@ -3,7 +3,6 @@
 
   build_report.py report            report/report.md → report/report.pdf
   build_report.py slides            report/slides.md → report/slides.pdf，用 --- 分隔每一頁
-  build_report.py week15            第 15 週進度報告
   build_report.py report --private  加上 private.toml 裡的姓名和學號，只寫到 out/
 
 圖表和表格沿用說明文件的產生器，再把標籤換成英文，兩份文件的數字才會一致。
@@ -124,15 +123,6 @@ def identity() -> dict:
     return tomllib.loads((ROOT / "private.toml").read_text(encoding="utf-8"))
 
 
-def author(private: bool) -> str:
-    who = ""
-    if private:
-        data = identity()
-        who = f"{html.escape(data['name'])} · {html.escape(data['student_id'])} · "
-    link = f'<a href="{build_doc.REPO_URL}">{build_doc.REPO_URL}</a>'
-    return f'<p class="author">{who}Software Testing 2026 final project · {link}</p>'
-
-
 def cover(private: bool) -> str:
     """課程規定封面要有組員、類別和 repo。公開的版本不寫姓名和學號。"""
     member = "One student; name and student ID are in the submitted version"
@@ -148,7 +138,7 @@ def cover(private: bool) -> str:
 
 def generators(results: Path, private: bool) -> dict:
     """{{名稱}} 對應的內容。曲線和檢定表的名稱後面接目標，例如 {{curve_libarchive}}。"""
-    found = {"author": lambda: author(private), "cover": lambda: cover(private),
+    found = {"cover": lambda: cover(private),
              "pipeline": lambda: (ROOT / "report/pipeline.svg").read_text(encoding="utf-8"),
              "risk": lambda: english(build_doc.render_risk(ROOT)),
              "seeds": lambda: english(build_doc.render_seeds(ROOT)),
@@ -207,31 +197,37 @@ def print_pdf(text: str, out: Path) -> None:
                         source.as_uri()], check=True, timeout=120, capture_output=True)
 
 
+SUBMITTED_NAMES = {"report": "FinalReport", "slides": "Slides"}
+
+
 def destination(kind: str, private: bool, draft: bool) -> Path:
-    """含姓名的版本用課程規定的檔名，例如 Group_ID_FinalReport.pdf。"""
-    submitted = {"report": "FinalReport", "slides": "Slides"}
-    name = f"{identity().get('group_id', 'Group_ID')}_{submitted[kind]}" if private and kind in submitted else kind
-    return ROOT / ("out" if private or draft else "report") / f"{name}.pdf"
+    """含姓名的版本用課程規定的檔名，例如 Group_1_FinalReport.pdf。"""
+    if not private:
+        return ROOT / ("out" if draft else "report") / f"{kind}.pdf"
+    group = identity().get("group_id")
+    if not group:
+        raise DocError("private.toml 沒有 group_id，無法決定檔名")
+    return ROOT / "out" / f"{group}_{SUBMITTED_NAMES[kind]}.pdf"
 
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("kind", choices=("report", "slides", "week15"))
+    parser.add_argument("kind", choices=("report", "slides"))
     parser.add_argument("--private", action="store_true", help="加上姓名和學號，輸出到 out/")
     parser.add_argument("--draft", action="store_true", help="允許還沒寫完的 TODO，輸出到 out/")
     parser.add_argument("--results", type=Path, default=ROOT / "results/main")
     args = parser.parse_args()
     try:
         text = page(args.kind, args.results, args.private)
+        out = destination(args.kind, args.private, args.draft)
     except DocError as error:
         print(f"報告無法產生：{error}", file=sys.stderr)
         return 1
     if "TODO" in text and not args.draft:
         print("報告還有沒寫完的 TODO", file=sys.stderr)
         return 1
-    out = destination(args.kind, args.private, args.draft)
     print_pdf(text, out)
     print(out)
     return 0
