@@ -34,13 +34,13 @@ state = "done"
 stage = "Stage B"
 issue = 6
 name = "覆蓋率重播與量測"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "Stage B"
 issue = 7
 name = "分析計畫與統計檢定"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "Stage B"
