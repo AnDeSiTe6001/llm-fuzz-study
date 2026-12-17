@@ -12,7 +12,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth seeds smoke merge
+.PHONY: help setup doc check test image ground-truth seeds smoke merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -49,3 +49,6 @@ smoke: ## 用每次 3 分鐘的小規模走完整個流程，約 12 分鐘
 
 merge: ## 等 CI 全部通過後合併：make merge PR=3
 	$(PY) tools/merge_pr.py $(PR)
+
+prepublish: ## 公開 repo 之前，檢查歷史、Issue、PR 和 Actions 紀錄
+	$(PY) tools/prepublish.py
