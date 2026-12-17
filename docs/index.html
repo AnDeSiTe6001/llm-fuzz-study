@@ -279,12 +279,15 @@ make doc                                                   # 把結果放進這�
 <ul><li><code>make demo</code> 的起始種子從 <code>{"a":1}</code> 改成 <code>{}</code>，和 Stage A 相同。開始 fuzz 之前先執行一次種子，會當掉就停止。</li><li>新增 <code>make crash INPUT='[]'</code>，一個短指令就能觸發 Fuzzgoat 的任何一個 bug。報告的重現步驟也改用它。</li><li>CI 每次更動分類程式都執行一遍 demo。迴歸測試的結果不符時，demo 會以失敗結束。</li><li>新增 <code>report/demo.md</code>：每頁投影片的講稿重點、demo 步驟、備援方式和可能被問的問題。</li></ul>
 <p><strong>為什麼</strong>：<code>{"a":1}</code> 本身就會觸發其中一個 bug，等於有一個 bug 不是 fuzzer 找到的。課程規定第 2 類專案要現場展示觸發漏洞，原本的指令太長，不適合當場輸入。</p>
 <p><strong>怎麼驗證</strong>：六個輸入各執行一次，錯誤類型和行號都和報告的表格相同；<code>{"a":1}</code> 確實會當掉，<code>{}</code> 不會。單元測試確認 demo 和 AFL++ 用的種子都和 repo 裡的相同。完整的 demo 由 CI 執行，本機正在跑主實驗，之後再確認一次。</p></details>
+<details class="change" open><summary>補上第三方程式的來源和授權<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></summary><p><strong>做了什麼</strong>：新增 <code>THIRD_PARTY.md</code>，列出兩個 harness 和兩支建置腳本的來源與授權，並附上 cJSON 的 MIT 授權全文。</p>
+<p><strong>為什麼</strong>：cJSON 的 harness 是從上游複製的，MIT 授權規定複製時要附上授權聲明，但 repo 裡原本沒有。公開之前要補齊。</p>
+<p><strong>怎麼驗證</strong>：把兩個 harness 和上游逐行比對，內容完全相同：cJSON 對固定的 commit，libarchive 對 OSS-Fuzz 目前的版本。授權全文取自 cJSON 固定的 commit。</p></details>
 <details class="change" open><summary>公開 repo 之前的檢查工具<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></summary><p><strong>做了什麼</strong>：新增 <code>tools/prepublish.py</code>，用 <code>make prepublish</code> 執行。它檢查每個 commit 的內容、訊息和作者 email，包含沒有合併的 PR；再檢查 Issue、PR、留言和 release 的文字；最後列出可能含有 crash 的 Actions 紀錄和 artifact。它只讀取和列出問題，不會刪除任何東西。</p>
 <p>另外修正合併工具：PR 和 main 有衝突時，GitHub 不會執行 CI，工具卻會空等兩分鐘，再說「查不到 CI 狀態」。現在先檢查衝突，直接說明要怎麼處理。</p>
 <p><strong>為什麼</strong>：repo 公開之後，過去的 commit、留言和 Actions 紀錄任何人都看得到，刪除分支也沒有用。先在私有期間查清楚，才決定能不能公開。</p>
 <p>第一版只列出失敗的 Fuzzing 紀錄。ClusterFuzzLite 預設不回報逾時，工作會顯示成功，但 log 裡仍有呼叫堆疊，所以改成讀取每一筆 Fuzzing 紀錄的 log。</p>
 <p><strong>怎麼驗證</strong>：單元測試確認個人資料、失敗的紀錄、log 裡有逾時報告的紀錄、重跑過的紀錄都會被列出。對這個 repo 實際執行一次，所有 commit、Issue 和 PR 都沒有個人資料，唯一列出的是一筆顯示成功、但 log 裡有逾時報告的 Fuzzing 紀錄，公開前會刪除。合併工具的修正用這個 PR 自己測試：它當時和 main 有衝突，工具立刻指出原因。</p></details>
-<details class="change" open><summary>英文報告、投影片的產生器，以及課堂展示<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：</p>
+<details class="change"><summary>英文報告、投影片的產生器，以及課堂展示<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：</p>
 <ul><li><code>tools/build_report.py</code> 把 <code>report/</code> 的 Markdown 轉成 PDF，包括期末報告和投影片。圖表和表格沿用說明文件的產生器，只把標籤換成英文。</li><li>報告初稿已寫好引言、相關研究、Test Strategy、方法、Stage A 和效度威脅。實驗結果等主實驗完成後才填，現在標為 TODO；還有 TODO 時，產生器拒絕輸出正式版。</li><li><code>make demo</code> 用 Fuzzgoat 展示一次完整流程：fuzz 20 秒、分群、最小化、迴歸測試。</li></ul>
 <p><strong>為什麼</strong>：報告和說明文件的數字來自同一份資料，就不會互相矛盾。姓名和學號只存在不進 repo 的 <code>private.toml</code>，用 <code>--private</code> 產生的版本也只寫到不進 repo 的 <code>out/</code>。</p>
 <p><strong>怎麼驗證</strong>：單元測試確認兩份文件都能產生、沒有殘留中文標籤，而且不加 <code>--private</code> 就不含姓名。用試跑的資料實際產生 PDF，逐頁檢查版面。<code>make demo</code> 在沒有網路的容器裡執行一次，25 秒走完。</p></details>
