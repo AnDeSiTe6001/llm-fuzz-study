@@ -159,7 +159,17 @@ cd llm-fuzz-study
 make setup      # 建立虛擬環境、啟用 git hook
 make test       # 單元測試
 make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
-make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pre>
+make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類
+make seeds      # 把種子裝進 Docker volume，下載 OSS-Fuzz 語料庫（22 MB）
+make smoke      # 每次 3 分鐘的小規模，走完 fuzzing、覆蓋率、統計和 HTML</code></pre>
+<p>重跑主實驗約需 13 小時，8 個 CPU 核心和 15 GB 記憶體：</p>
+<pre><code>python experiment/campaign.py start main experiment/campaign.json
+python experiment/campaign.py show main                    # 看進度；中斷後再 start 會接著跑
+python experiment/campaign.py measure main results/main    # 全部完成後重播，算出覆蓋率
+python experiment/stats.py results/main                    # 執行檢定
+make doc                                                   # 把結果放進這份文件</code></pre>
+<p>執行期間電腦不能睡眠：插著電、不闔上螢幕，並暫停 Windows Update。中斷了也不用處理，Docker 重新啟動之後容器會自己接續，中斷的 block 從頭重跑。</p>
+<p>種子已經存在 repo 裡，不需要再呼叫模型。要重新產生就執行 <code>python llm/generate.py</code>，需要已登入的 <code>claude</code> 指令；模型輸出每次不同，結果不會完全一樣。</p>
 <h2 id="reproduce-2">固定的版本</h2>
 <div class="scroll"><table><thead><tr><th>項目</th><th>版本</th></tr></thead><tbody><tr><td>編譯環境</td><td><code>base-builder</code>（Ubuntu 24.04、clang 22），以 sha256 固定</td></tr><tr><td>執行環境</td><td><code>base-runner</code>，以 sha256 固定</td></tr><tr><td>cJSON</td><td><code>6d9f2443</code></td></tr><tr><td>libarchive</td><td><code>aeee79dc</code></td></tr><tr><td>libxml2</td><td><code>7560679d</code></td></tr><tr><td>Fuzzgoat</td><td><code>4a75a74f</code></td></tr><tr><td>C3 語料庫</td><td>OSS-Fuzz 公開備份 <code>2026-09-17.zip</code>，以 SHA-256 核對</td></tr></tbody></table></div>
 <p>完整的 hash 在 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/targets.toml">targets.toml</a>。cJSON、libarchive 和 libxml2 用的是 OSS-Fuzz 最近一次成功建置的版本。</p>
@@ -259,7 +269,12 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change" open><summary>結果頁：覆蓋率曲線、檢定表和各格式的覆蓋率<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：HTML 新增「主實驗結果」一章，由 <code>tools/results_page.py</code> 讀取實驗輸出自動產生。每個目標有覆蓋率曲線、每次執行的主要指標和檢定表，另外列出 libarchive 每種格式的 branch 覆蓋率。圖表是 SVG，只用標準函式庫產生；滑鼠移動或按左右方向鍵會顯示數值，也可以展開成表格。</p>
 <p><strong>為什麼</strong>：結果一算完就能更新到文件，不需要手動畫圖，也不會抄錯數字。在看到真正的結果之前先決定怎麼呈現，可以避免為了好看而換圖。</p>
 <p><strong>怎麼驗證</strong>：用合成資料產生頁面，在淺色和深色模式截圖檢查。單元測試確認刻度、標籤不重疊、沒有達到門檻的執行會寫明「未達到」，以及同樣的資料永遠產生同樣的頁面。現在還沒有主實驗的資料，所以頁面只顯示「還沒有完成」。</p></details>
-<details class="change" open><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
+<details class="change" open><summary>開跑前的最後檢查，以及用一個指令走完整個流程<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：新增兩個指令。<code>make seeds</code> 安裝種子並下載 C3 語料庫；<code>make smoke</code> 用每次 3 分鐘的小規模走完 fuzzing、汙染檢查、覆蓋率重播、統計和 HTML。接著做完下表的檢查，全部通過後打上 tag <code>campaign-frozen</code>，開始主實驗。</p>
+<p><strong>為什麼</strong>：主實驗要跑約 13 小時，而且凍結之後不能再改。流程有問題的話，要在這之前發現。<code>make smoke</code> 也讓別人不必跑 13 小時，就能確認這套流程在自己的電腦上能動。</p>
+<p><strong>怎麼驗證</strong>：</p>
+<div class="scroll"><table><thead><tr><th>檢查</th><th>結果</th></tr></thead><tbody><tr><td>20 分鐘試跑，每個目標 8 次</td><td>兩個 block 都一次完成。記憶體最高 289 MB；最後一個 job 超過時間限制 29 到 42 秒；libarchive 的 C3 約 160 秒才載入完</td></tr><tr><td>汙染檢查</td><td>試跑的 16 次執行都只用了自己該有的種子和字典</td></tr><tr><td>執行途中重新啟動 Docker Desktop</td><td>中斷的 block 作廢，自動以第 2 次嘗試完成；下一個 block 不受影響</td></tr><tr><td><code>make smoke</code></td><td>7 分鐘走完，16 次執行全部完成，沒有遺失任何檔案，並產生結果頁</td></tr><tr><td>獨立審查</td><td>執行器、量測、種子和實驗設計各由一個 agent 找問題，再由另一個 agent 嘗試反駁。確認成立的問題都已修正，寫在 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/4">#4</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a> 的紀錄</td></tr></tbody></table></div>
+<p>試跑同時確認了兩個設定：cJSON 在 20 分鐘內幾乎飽和，所以每次 30 分鐘足夠；libarchive 在 20 分鐘時還在成長，需要 2 小時。</p></details>
+<details class="change"><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
 <details class="change"><summary>獨立審查後，cJSON 的主要指標改回 AUC<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：cJSON 原本打算用「達到門檻覆蓋率的時間」當主要指標，現在改回提案的 AUC，和 libarchive 相同。決定門檻的 <code>baseline.py</code> 因此刪除，統計程式直接從排程檔讀取時間限制。多久達到 C3 種子覆蓋數的 98% 和 100% 仍會列出，但只描述、不檢定。</p>
