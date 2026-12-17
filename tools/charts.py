@@ -180,3 +180,5 @@ def dots(title: str, note: str, rows: list[Row], log: bool, show, marks: list[fl
                     [[row.name, show(row.middle), show(min(v for _, v in row.points)),
                       show(max(v for _, v in row.points))] for row in rows])
     return figure(title, note, legend([(row.key, row.name) for row in rows], "spot"), svg, height, data, listing)
+
+# 關卡測試：只改程式，不寫變更紀錄
