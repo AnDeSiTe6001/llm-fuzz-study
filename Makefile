@@ -12,7 +12,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth afl-check seeds smoke merge prepublish
+.PHONY: help setup doc check test image ground-truth afl-check seeds smoke report demo merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -50,6 +50,13 @@ seeds: ## 把種子裝進 Docker volume；C3 語料庫從 OSS-Fuzz 下載（22 M
 
 smoke: ## 用每次 3 分鐘的小規模走完整個流程，約 12 分鐘
 	$(PY) experiment/smoke.py
+
+report: ## 產生英文報告和投影片的 PDF
+	$(PY) tools/build_report.py report
+	$(PY) tools/build_report.py slides
+
+demo: ## 課堂展示：一個 crash 從發現、分群、最小化到迴歸測試，約 1 分鐘
+	docker run --rm --network none $(IMAGE) python3 /opt/triage/demo.py
 
 merge: ## 等 CI 全部通過後合併：make merge PR=3
 	$(PY) tools/merge_pr.py $(PR)
