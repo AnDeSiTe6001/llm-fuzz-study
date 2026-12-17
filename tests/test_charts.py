@@ -36,7 +36,8 @@ def make_results(folder):
                 for trial in range(1, 9 if target == "libarchive" else 3):
                     for t, gain in ((0, 0), (20, 30 + trial), (70, 40)):
                         table.writerow([target, config, trial, t, 0, base + gain, 0, 1])
-    report = stats.analyse(stats.load_curves(folder / "coverage.csv"), {"libarchive": 60, "cjson": 60})
+    table = folder / "coverage.csv"
+    report = stats.analyse(stats.load_curves(table), {"libarchive": 60, "cjson": 60}, stats.load_curves(table, "lines"))
     (folder / "stats.json").write_text(json.dumps(report), encoding="utf-8")
     names = {path.rsplit("/", 1)[-1] for row in json.loads(
         (build_doc.ROOT / "results/risk/risk_data.json").read_text(encoding="utf-8"))["complexity"]["libarchive"]
@@ -59,6 +60,26 @@ def test_results_page_shows_every_chart_and_stays_the_same(tmp_path):
     # 時間內沒有達到的執行要寫明，不能當成一個普通的秒數
     assert "未達到" in page
     assert page.count("Holm 校正後") == 1 and "只描述，不做檢定" in page
+
+
+def test_distance_to_the_expert_corpus(tmp_path):
+    make_results(tmp_path)
+    rows = re.findall(r"<tr>(.*?)</tr>", results_page.expert_table(results_page.Results(tmp_path), "libarchive"))
+    cells = [re.findall(r"<td[^>]*>(.*?)</td>", row) for row in rows[1:]]
+    # 最終 branch 的中位數是起點加 34.5：第 20 秒找到 30 + 編號個，第 70 秒的超過時間限制
+    assert [row[4] for row in cells] == ["34", "134", "314", "334"]
+    assert cells[0][1] == "23.0"  # AUC：後 40 秒才多出 34.5 個，平均是 23 個；小目標顯示一位小數
+    assert [row[5] for row in cells] == ["10.3%", "40.2%", "94.0%", "100.0%"]
+    # 只有 C1 和 C2 和 C3 比較；C2 最高 318，C3 最低 331，所以 A12 是 0
+    assert [row[6] for row in cells] == ["—", "0.00（0.00–0.00）", "0.00（0.00–0.00）", "—"]
+
+
+def test_crash_table_counts_groups(tmp_path):
+    row = {"runs": 10, "files": {"crash": 7, "timeout": 2}, "not_reproduced": 1,
+           "crash": {"libarchive-1": 3, "libarchive-2": 1}, "ubsan": {"libarchive-3": 10}}
+    (tmp_path / "crashes.json").write_text(json.dumps({"libarchive": {"C0": row}}), encoding="utf-8")
+    cells = re.findall(r'<td class="num">([\d,]+)<', results_page.crash_table(tmp_path))
+    assert cells == ["10", "7", "2", "2", "0", "1", "1"]
 
 
 def test_goals_that_no_run_reached_are_not_drawn(tmp_path):

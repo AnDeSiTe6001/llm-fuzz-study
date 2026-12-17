@@ -34,6 +34,19 @@ ENGLISH = [
     (r"(C\d) 和 (C\d) 每組用相同的種子。(\d+) 組中有 (\d+) 組 C\d 較高，每組差距的中位數是 (\S+) 個 branch。",
      r"\1 and \2 use the same seeds in each pair. \1 is higher in \4 of \3 pairs; "
      r"the median difference is \5 branches."),
+    (r"都是中位數。和 C3 的差距只描述，不檢定。", "All values are medians. The distance to C3 is descriptive only."),
+    (r"相對 C3", "% of C3"),
+    (r"A12 對 C3", "A12 vs C3"),
+    (r"最終 branch", "Final branches"),
+    (r"最終 line", "Final lines"),
+    (r"執行次數", "Runs"),
+    (r"crash 檔", "Crash files"),
+    (r"crash 群數", "Unique crashes"),
+    (r"逾時檔", "Timeouts"),
+    (r"記憶體超量檔", "Out of memory"),
+    (r"沒有重現", "Not reproduced"),
+    (r"UBSan 群數", "Unique UBSan errors"),
+    (r"配置", "Configuration"),
     (r"C0 最小種子", "C0 minimal seed"),
     (r"C1 LLM 種子", "C1 LLM seeds"),
     (r"C2 LLM 種子＋字典", "C2 LLM seeds + dictionary"),
@@ -122,10 +135,12 @@ def generators(results: Path, private: bool) -> dict:
         for target in data.stats:
             found[f"curve_{target}"] = lambda target=target: english(results_page.curve_chart(data, target))
             found[f"tests_{target}"] = lambda target=target: english(results_page.test_table(data, target))
+            found[f"expert_{target}"] = lambda target=target: english(results_page.expert_table(data, target))
             for name in results_page.METRICS:
                 found[f"{name}_{target}"] = lambda target=target, name=name: english(
                     results_page.metric_chart(data, target, name))
         found["modules"] = lambda: english(results_page.module_table(data, ROOT))
+        found["crashes"] = lambda: english(results_page.crash_table(results))
     return found
 
 

@@ -39,3 +39,12 @@ Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回
 ## 最小化
 
 [minimize.py](repo:triage/minimize.py) 先用 libFuzzer 快速縮小，再逐段刪除位元組，每一步都確認分群鍵不變。libFuzzer 只比較堆疊頂端的函式名稱，可能縮成另一個 bug；重算之後發現變了，就丟掉它的結果，從原始檔重來。
+
+## 主實驗的 crash
+
+主實驗結束後，`make crashes PRIVATE=<repo 以外的資料夾>` 做兩件事：
+
+1. 把每次執行存下的 crash 檔各重跑一次並分群。逾時和記憶體超量只算檔案數，因為它們沒有可靠的堆疊。
+2. 用 UBSan 建置重播每次執行的所有輸入，包括種子，檢查整數溢位等未定義行為。OSS-Fuzz 的 UBSan 設定遇到第一個錯誤就停止，這裡改成繼續執行，後面的錯誤才不會被擋住。
+
+每一群有一個代號，例如 `libarchive-1`。重現檔和呼叫堆疊只寫進那個私人資料夾；放進 repo 的 `results/main/crashes.json` 只有代號和次數。
