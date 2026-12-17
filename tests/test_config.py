@@ -13,3 +13,4 @@ def test_dockerfile_pins_match_targets():
     assert args["CJSON_COMMIT"] == config["targets"]["cjson"]["commit"]
     assert args["LIBARCHIVE_COMMIT"] == config["targets"]["libarchive"]["commit"]
     assert args["LIBXML2_COMMIT"] == config["dependencies"]["libxml2"]
+    assert args["FUZZGOAT_COMMIT"] == config["targets"]["fuzzgoat"]["commit"]

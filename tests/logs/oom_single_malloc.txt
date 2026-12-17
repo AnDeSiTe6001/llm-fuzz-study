@@ -1,0 +1,28 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (27 inline 8-bit counters): 27 [0x55b1724ea040, 0x55b1724ea05b), 
+INFO: Loaded 1 PC tables (27 PCs): 27 [0x55b1724ea060,0x55b1724ea210), 
+/tmp/tmp.wP5pyolkIi/sample_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/sample/oom_single_malloc
+==234== ERROR: libFuzzer: out-of-memory (malloc(3221225472))
+   To change the out-of-memory limit use -rss_limit_mb=<N>
+
+    #0 0x55b17244d111 in __sanitizer_print_stack_trace /src/llvm-project/compiler-rt/lib/asan/asan_stack.cpp:87:3
+    #1 0x55b17233dba8 in fuzzer::PrintStackTrace() /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerUtil.cpp:210:5
+    #2 0x55b17231f8ad in fuzzer::Fuzzer::HandleMalloc(unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:131:3
+    #3 0x55b17231f7cb in fuzzer::MallocHook(void const volatile*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:100:6
+    #4 0x55b172454db2 in __sanitizer::RunMallocHooks(void*, unsigned long) /src/llvm-project/compiler-rt/lib/sanitizer_common/sanitizer_common.cpp:346:5
+    #5 0x55b1723a02e7 in __asan::Allocator::Allocate(unsigned long, unsigned long, __sanitizer::BufferedStackTrace*, __asan::AllocType, bool) /src/llvm-project/compiler-rt/lib/asan/asan_allocator.cpp:664:5
+    #6 0x55b17239fc83 in __asan::asan_malloc(unsigned long, __sanitizer::BufferedStackTrace*) /src/llvm-project/compiler-rt/lib/asan/asan_allocator.cpp:1015:34
+    #7 0x55b172441aa4 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:10
+    #8 0x55b1724848f0 in new_item /src/sample/sample_crashes.c:28:11
+    #9 0x55b172484587 in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:91:24
+    #10 0x55b172321ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #11 0x55b17230cb62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #12 0x55b172312a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #13 0x55b17233e552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #14 0x7139b8e0e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #15 0x7139b8e0e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #16 0x55b172305c44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+SUMMARY: libFuzzer: out-of-memory

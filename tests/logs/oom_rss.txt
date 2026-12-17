@@ -1,0 +1,24 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (27 inline 8-bit counters): 27 [0x5d8823ed5040, 0x5d8823ed505b), 
+INFO: Loaded 1 PC tables (27 PCs): 27 [0x5d8823ed5060,0x5d8823ed5210), 
+/tmp/tmp.wP5pyolkIi/sample_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/sample/oom_rss
+==231== ERROR: libFuzzer: out-of-memory (used: 1200Mb; limit: 1024Mb)
+   To change the out-of-memory limit use -rss_limit_mb=<N>
+
+Live Heap Allocations: 1234516141 bytes in 1183 chunks; quarantined: 9248 bytes in 9 chunks; 24566 other chunks; total chunks: 25758; showing top 95% (at most 8 unique contexts)
+1210056704 byte(s) (98%) in 1154 allocation(s)
+    #0 0x5d8823e2ca44 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5d8823e6f8f0 in new_item /src/sample/sample_crashes.c:28:11
+    #2 0x5d8823e6f9a7 in grow_forever /src/sample/sample_crashes.c:71:14
+    #3 0x5d8823e6f5af in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:92:17
+    #4 0x5d8823d0cddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #5 0x5d8823cf7b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #6 0x5d8823cfda30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #7 0x5d8823d29552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #8 0x727b1fd441c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x727b1fd4428a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x5d8823cf0c44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+SUMMARY: libFuzzer: out-of-memory

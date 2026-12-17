@@ -1,0 +1,84 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (280 inline 8-bit counters): 280 [0x5684d4a15318, 0x5684d4a15430), 
+INFO: Loaded 1 PC tables (280 PCs): 280 [0x5684d4a15430,0x5684d4a165b0), 
+/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/asan/use_after_free
+=================================================================
+==195==ERROR: AddressSanitizer: heap-use-after-free on address 0x72c35d4e0218 at pc 0x5684d49ab849 bp 0x7ffc82a6f590 sp 0x7ffc82a6f588
+READ of size 4 at 0x72c35d4e0218 thread T0
+    #0 0x5684d49ab848 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:643:35
+    #1 0x5684d49af759 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #2 0x5684d49a8410 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #3 0x5684d4845ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x5684d4830b72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x5684d4836a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x5684d4862562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x76835e2a51c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x76835e2a528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x5684d4829c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+0x72c35d4e0218 is located 8 bytes inside of 40-byte region [0x72c35d4e0210,0x72c35d4e0238)
+freed by thread T0 here:
+    #0 0x5684d49657b6 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x5684d49aeda4 in new_value /src/fuzzgoat/fuzzgoat.c:137:40
+    #2 0x5684d49abb93 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:697:30
+    #3 0x5684d49af759 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #4 0x5684d49a8410 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #5 0x5684d4845ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #6 0x5684d4830b72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #7 0x5684d4836a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #8 0x5684d4862562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #9 0x76835e2a51c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x76835e2a528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #11 0x5684d4829c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+previously allocated by thread T0 here:
+    #0 0x5684d4965c19 in calloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:74:3
+    #1 0x5684d49ae70d in default_alloc /src/fuzzgoat/fuzzgoat.c:80:18
+    #2 0x5684d49afc4c in json_alloc /src/fuzzgoat/fuzzgoat.c:99:11
+    #3 0x5684d49af330 in new_value /src/fuzzgoat/fuzzgoat.c:188:34
+    #4 0x5684d49abb93 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:697:30
+    #5 0x5684d49af759 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #6 0x5684d49a8410 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #7 0x5684d4845ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #8 0x5684d4830b72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #9 0x5684d4836a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #10 0x5684d4862562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #11 0x76835e2a51c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #12 0x76835e2a528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #13 0x5684d4829c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+SUMMARY: AddressSanitizer: heap-use-after-free /src/fuzzgoat/fuzzgoat.c:643:35 in json_parse_ex
+Shadow bytes around the buggy address:
+  0x72c35d4dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x72c35d4e0000: fa fa 00 00 00 00 00 fa fa fa 00 00 00 00 00 fa
+  0x72c35d4e0080: fa fa 00 00 00 00 00 fa fa fa 00 00 00 00 00 fa
+  0x72c35d4e0100: fa fa 00 00 00 00 00 fa fa fa fd fd fd fd fd fa
+  0x72c35d4e0180: fa fa 00 00 00 00 00 00 fa fa fd fd fd fd fd fa
+=>0x72c35d4e0200: fa fa fd[fd]fd fd fd fa fa fa fa fa fa fa fa fa
+  0x72c35d4e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x72c35d4e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x72c35d4e0380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x72c35d4e0400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x72c35d4e0480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==195==ABORTING

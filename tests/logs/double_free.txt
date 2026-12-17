@@ -1,0 +1,49 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (27 inline 8-bit counters): 27 [0x5f0e4136f040, 0x5f0e4136f05b), 
+INFO: Loaded 1 PC tables (27 PCs): 27 [0x5f0e4136f060,0x5f0e4136f210), 
+/tmp/tmp.wP5pyolkIi/sample_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/sample/double_free
+=================================================================
+==217==ERROR: AddressSanitizer: attempting double-free on 0x7b62e52e00d0 in thread T0:
+    #0 0x5f0e412c67a6 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x5f0e41309950 in free_item /src/sample/sample_crashes.c:33:4
+    #2 0x5f0e4130973b in free_twice /src/sample/sample_crashes.c:46:4
+    #3 0x5f0e413094f6 in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:85:17
+    #4 0x5f0e411a6ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #5 0x5f0e41191b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #6 0x5f0e41197a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #7 0x5f0e411c3552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #8 0x7f42e5fd91c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x7f42e5fd928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x5f0e4118ac44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+0x7b62e52e00d0 is located 0 bytes inside of 8-byte region [0x7b62e52e00d0,0x7b62e52e00d8)
+freed by thread T0 here:
+    #0 0x5f0e412c67a6 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3
+    #1 0x5f0e41309950 in free_item /src/sample/sample_crashes.c:33:4
+    #2 0x5f0e41309732 in free_twice /src/sample/sample_crashes.c:45:4
+    #3 0x5f0e413094f6 in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:85:17
+    #4 0x5f0e411a6ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #5 0x5f0e41191b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #6 0x5f0e41197a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #7 0x5f0e411c3552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #8 0x7f42e5fd91c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x7f42e5fd928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x5f0e4118ac44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+previously allocated by thread T0 here:
+    #0 0x5f0e412c6a44 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x5f0e413098f0 in new_item /src/sample/sample_crashes.c:28:11
+    #2 0x5f0e41309725 in free_twice /src/sample/sample_crashes.c:44:17
+    #3 0x5f0e413094f6 in LLVMFuzzerTestOneInput /src/sample/sample_crashes.c:85:17
+    #4 0x5f0e411a6ddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #5 0x5f0e41191b62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #6 0x5f0e41197a30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #7 0x5f0e411c3552 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #8 0x7f42e5fd91c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x7f42e5fd928a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x5f0e4118ac44 in _start (/tmp/tmp.wP5pyolkIi/sample_fuzzer+0x3cc44)
+
+SUMMARY: AddressSanitizer: double-free /src/sample/sample_crashes.c:33:4 in free_item
+==217==ABORTING

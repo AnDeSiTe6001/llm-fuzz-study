@@ -1,0 +1,19 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (776 inline 8-bit counters): 776 [0x58702f102c38, 0x58702f102f40), 
+INFO: Loaded 1 PC tables (776 PCs): 776 [0x58702f102f40,0x58702f105fc0), 
+/tmp/fuzzgoat/ubsan_all_on/fuzzgoat_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/ubsan/ubsan_integer_overflow
+/tmp/fuzzgoat/src/fuzzgoat.c:880:55: runtime error: signed integer overflow: 999999999999999999 * 10 cannot be represented in type 'int64_t' (aka 'long')
+    #0 0x58702f0ba8f8 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:880:55
+    #1 0x58702f0be730 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #2 0x58702f0b3ea8 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #3 0x58702f00c1cd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x58702eff6f52 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x58702effce20 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x58702f028942 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x774b08ae31c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x774b08ae328a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x58702eff0034 in _start (/tmp/fuzzgoat/ubsan_all_on/fuzzgoat_fuzzer+0x20034)
+
+SUMMARY: UndefinedBehaviorSanitizer: signed-integer-overflow /tmp/fuzzgoat/src/fuzzgoat.c:880:55 

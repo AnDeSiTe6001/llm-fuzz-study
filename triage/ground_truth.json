@@ -1,0 +1,224 @@
+{
+  "source": {
+    "repository": "https://github.com/fuzzstati0n/fuzzgoat",
+    "commit": "4a75a74f239514ffdaec499f00f642fdaf897931"
+  },
+  "labelled_by": "每個輸入在 docker/build_fuzzgoat.sh 的 8 個 ASan 建置各跑一次。關掉哪個 bug 會讓第一份報告消失或改變，label 就是哪個 bug；判定過程不看分群鍵（triage/label.py）。",
+  "bugs": {
+    "use_after_free": {
+      "planted": true,
+      "lines": [
+        137
+      ],
+      "cause": "空陣列的節點在解析途中就被釋放，之後仍被讀取"
+    },
+    "object_over_read": {
+      "planted": true,
+      "lines": [
+        258
+      ],
+      "cause": "釋放物件時先取值才把長度減一，讀到成員陣列後面一格"
+    },
+    "invalid_free": {
+      "planted": true,
+      "lines": [
+        278,
+        279,
+        280
+      ],
+      "cause": "釋放空字串前把指標往前移了一格"
+    },
+    "null_read": {
+      "planted": true,
+      "lines": [
+        296,
+        297,
+        298,
+        299
+      ],
+      "cause": "字串長度為 1 時讀取空指標"
+    },
+    "escape_over_read": {
+      "planted": false,
+      "lines": [
+        421,
+        438
+      ],
+      "cause": "\\u 跳脫字元的長度檢查少算一個位元組",
+      "fixed_by": "https://github.com/json-parser/json-parser/commit/b42439a2927a879f40698e4861e727c4265c13e6"
+    },
+    "literal_over_read": {
+      "planted": false,
+      "lines": [
+        717,
+        733,
+        748
+      ],
+      "cause": "true、false、null 的長度檢查少算一個位元組",
+      "fixed_by": "https://github.com/json-parser/json-parser/pull/72"
+    }
+  },
+  "inputs": [
+    {
+      "name": "empty_array",
+      "input": "[]",
+      "label": "use_after_free",
+      "error": "heap-use-after-free",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:643",
+      "key": "fuzzgoat|heap-use-after-free|READ|json_parse_ex|json_parse|",
+      "bucket": "b4748fb5d503",
+      "fine": "b4748fb5d503@fuzzgoat.c:643",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "empty_key_object",
+      "input": "{\"\":0}",
+      "label": "object_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_value_free_ex",
+        "json_value_free"
+      ],
+      "location": "fuzzgoat.c:258",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_value_free_ex|json_value_free|",
+      "bucket": "66528e8d05a6",
+      "fine": "66528e8d05a6@fuzzgoat.c:258",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "long_key_object",
+      "input": "{\"aaaaaaaaaaaaaaaaaaaaaaa\":0}",
+      "label": "object_over_read",
+      "error": "SEGV-wild",
+      "access": "",
+      "functions": [
+        "json_value_free_ex",
+        "json_value_free"
+      ],
+      "location": "fuzzgoat.c:224",
+      "key": "fuzzgoat|SEGV-wild||json_value_free_ex|json_value_free|",
+      "bucket": "a327effc7189",
+      "fine": "a327effc7189@fuzzgoat.c:224",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "empty_string",
+      "input": "\"\"",
+      "label": "invalid_free",
+      "error": "bad-free",
+      "access": "",
+      "functions": [
+        "default_free",
+        "json_value_free_ex",
+        "json_value_free"
+      ],
+      "location": "fuzzgoat.c:85",
+      "key": "fuzzgoat|bad-free||default_free|json_value_free_ex|json_value_free",
+      "bucket": "1d1c37d5617d",
+      "fine": "1d1c37d5617d@fuzzgoat.c:85",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "one_byte_string",
+      "input": "\"A\"",
+      "label": "null_read",
+      "error": "SEGV-null",
+      "access": "READ",
+      "functions": [
+        "json_value_free_ex",
+        "json_value_free"
+      ],
+      "location": "fuzzgoat.c:298",
+      "key": "fuzzgoat|SEGV-null|READ|json_value_free_ex|json_value_free|",
+      "bucket": "9bc79131ece1",
+      "fine": "9bc79131ece1@fuzzgoat.c:298",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "short_escape",
+      "input": "\"\\u123",
+      "label": "escape_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:425",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_parse_ex|json_parse|",
+      "bucket": "135ad4909510",
+      "fine": "135ad4909510@fuzzgoat.c:425",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "short_surrogate",
+      "input": "\"\\ud800\\udc0",
+      "label": "escape_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:442",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_parse_ex|json_parse|",
+      "bucket": "135ad4909510",
+      "fine": "135ad4909510@fuzzgoat.c:442",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "short_true",
+      "input": "tru",
+      "label": "literal_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:718",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_parse_ex|json_parse|",
+      "bucket": "135ad4909510",
+      "fine": "135ad4909510@fuzzgoat.c:718",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "short_false",
+      "input": "fals",
+      "label": "literal_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:735",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_parse_ex|json_parse|",
+      "bucket": "135ad4909510",
+      "fine": "135ad4909510@fuzzgoat.c:735",
+      "report_without_the_bug": null
+    },
+    {
+      "name": "short_null",
+      "input": "nul",
+      "label": "literal_over_read",
+      "error": "heap-buffer-overflow",
+      "access": "READ",
+      "functions": [
+        "json_parse_ex",
+        "json_parse"
+      ],
+      "location": "fuzzgoat.c:749",
+      "key": "fuzzgoat|heap-buffer-overflow|READ|json_parse_ex|json_parse|",
+      "bucket": "135ad4909510",
+      "fine": "135ad4909510@fuzzgoat.c:749",
+      "report_without_the_bug": null
+    }
+  ]
+}

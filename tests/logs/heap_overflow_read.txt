@@ -1,0 +1,70 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (280 inline 8-bit counters): 280 [0x579ae2ac2318, 0x579ae2ac2430), 
+INFO: Loaded 1 PC tables (280 PCs): 280 [0x579ae2ac2430,0x579ae2ac35b0), 
+/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer: Running 1 inputs 1 time(s) each.
+Running: /tmp/tmp.wP5pyolkIi/asan/heap_overflow_read
+=================================================================
+==176==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x741ed3ae0158 at pc 0x579ae2a559de bp 0x7ffe90c86be0 sp 0x7ffe90c86bd8
+READ of size 8 at 0x741ed3ae0158 thread T0
+    #0 0x579ae2a559dd in json_value_free_ex /src/fuzzgoat/fuzzgoat.c:258:122
+    #1 0x579ae2a5c917 in json_value_free /src/fuzzgoat/fuzzgoat.c:1080:4
+    #2 0x579ae2a5541d in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:16:4
+    #3 0x579ae28f2ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #4 0x579ae28ddb72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #5 0x579ae28e3a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #6 0x579ae290f562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #7 0x77eed48451c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x77eed484528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x579ae28d6c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+0x741ed3ae0158 is located 15 bytes after 25-byte region [0x741ed3ae0130,0x741ed3ae0149)
+allocated by thread T0 here:
+    #0 0x579ae2a12a54 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3
+    #1 0x579ae2a5b72a in default_alloc /src/fuzzgoat/fuzzgoat.c:80:37
+    #2 0x579ae2a5cc4c in json_alloc /src/fuzzgoat/fuzzgoat.c:99:11
+    #3 0x579ae2a5c024 in new_value /src/fuzzgoat/fuzzgoat.c:159:67
+    #4 0x579ae2a58b18 in json_parse_ex /src/fuzzgoat/fuzzgoat.c:690:30
+    #5 0x579ae2a5c759 in json_parse /src/fuzzgoat/fuzzgoat.c:1073:11
+    #6 0x579ae2a55410 in LLVMFuzzerTestOneInput /src/harness/fuzzgoat_fuzzer.c:13:24
+    #7 0x579ae28f2ded in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13
+    #8 0x579ae28ddb72 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6
+    #9 0x579ae28e3a40 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9
+    #10 0x579ae290f562 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10
+    #11 0x77eed48451c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #12 0x77eed484528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #13 0x579ae28d6c54 in _start (/tmp/fuzzgoat/all_on/fuzzgoat_fuzzer+0x3ec54)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /src/fuzzgoat/fuzzgoat.c:258:122 in json_value_free_ex
+Shadow bytes around the buggy address:
+  0x741ed3adfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x741ed3adff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x741ed3adff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x741ed3ae0000: fa fa 00 00 00 fa fa fa 00 00 00 fa fa fa 00 00
+  0x741ed3ae0080: 00 fa fa fa 00 00 00 fa fa fa 00 00 00 fa fa fa
+=>0x741ed3ae0100: 00 00 00 00 fa fa 00 00 00 01 fa[fa]fa fa fa fa
+  0x741ed3ae0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x741ed3ae0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x741ed3ae0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x741ed3ae0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x741ed3ae0380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==176==ABORTING
