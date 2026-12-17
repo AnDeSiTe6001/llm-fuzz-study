@@ -32,8 +32,8 @@ def execute(target: str, path: Path) -> dict:
 
 
 def accepted(target: str, path: Path) -> bool:
-    if target == "cjson":
-        output = subprocess.run([FUZZ / "cjson/plain/cjson_check", path], capture_output=True).stdout
+    if target != "libarchive":
+        output = subprocess.run([FUZZ / target / "plain" / f"{target}_check", path], capture_output=True).stdout
         return output.startswith(b"ok ")
     try:
         # 密碼和 harness 裡設定的相同

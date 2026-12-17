@@ -21,6 +21,12 @@ source = "/src/libarchive/libarchive/"
 corpus_url = "https://storage.googleapis.com/libarchive-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/libarchive_fuzzer/2026-09-17.zip"
 corpus_sha256 = "e219bf947e9386900fe5b758c7e9cd12b14d6ba07559d324c4fccfd4d7c1c4ed"
 
+[targets.libconfuse]
+repo = "https://github.com/libconfuse/libconfuse"
+commit = "f89933071847facbefff5f1768adc7ef736f2e38"
+harness = "libconfuse_fuzzer"
+source = "/src/libconfuse/src/"
+
 [targets.fuzzgoat]
 repo = "https://github.com/fuzzstati0n/fuzzgoat"
 commit = "4a75a74f239514ffdaec499f00f642fdaf897931"

@@ -24,7 +24,8 @@ from run_slot import HARNESS, IGNORE_SIGPIPE, folder_digest, read_json, seed_fol
 from status import finished_trials
 
 # 只計算函式庫本身的原始碼，不含 harness 和系統標頭檔
-SOURCE = {"cjson": "/src/cjson/cJSON.c", "libarchive": "/src/libarchive/libarchive/"}
+SOURCE = {"cjson": "/src/cjson/cJSON.c", "libarchive": "/src/libarchive/libarchive/",
+          "libconfuse": "/src/libconfuse/src/"}
 # 和 fuzzing 時相同的長度與時間限制
 REPLAY_FLAGS = ("-max_len=1048576", "-timeout=10", "-rss_limit_mb=1536")
 BATCH = 500

@@ -37,6 +37,7 @@ make doc                                                   # 把結果放進這�
 | libarchive | `aeee79dc` |
 | libxml2 | `7560679d` |
 | Fuzzgoat | `4a75a74f` |
+| libconfuse | `f8993307` |
 | C3 語料庫 | OSS-Fuzz 公開備份 `2026-09-17.zip`，以 SHA-256 核對 |
 
 完整的 hash 在 [targets.toml](repo:targets.toml)。cJSON、libarchive 和 libxml2 用的是 OSS-Fuzz 最近一次成功建置的版本。

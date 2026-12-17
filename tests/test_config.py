@@ -8,6 +8,7 @@ CONFIG = tomllib.loads((ROOT / "targets.toml").read_text(encoding="utf-8"))
 COMMITS = {"CJSON_COMMIT": CONFIG["targets"]["cjson"]["commit"],
            "LIBARCHIVE_COMMIT": CONFIG["targets"]["libarchive"]["commit"],
            "FUZZGOAT_COMMIT": CONFIG["targets"]["fuzzgoat"]["commit"],
+           "LIBCONFUSE_COMMIT": CONFIG["targets"]["libconfuse"]["commit"],
            "LIBXML2_COMMIT": CONFIG["dependencies"]["libxml2"]}
 
 

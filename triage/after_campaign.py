@@ -27,7 +27,8 @@ from status import finished_trials
 
 from triage import HEADER, STACKLESS_ERRORS, Report, Target, classify, parse_report, run_command, triage_file
 
-SOURCE_ROOTS = {"cjson": "/src/cjson", "libarchive": "/src/libarchive/libarchive"}
+SOURCE_ROOTS = {"cjson": "/src/cjson", "libarchive": "/src/libarchive/libarchive",
+                "libconfuse": "/src/libconfuse/src"}
 RUNNING = re.compile(r"^Running: (.+)$", re.MULTILINE)
 
 

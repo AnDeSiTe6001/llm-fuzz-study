@@ -87,6 +87,35 @@ RUN unset CFLAGS CXXFLAGS && mkdir -p /plain/lib "$WORK/plain" && cd "$WORK/plai
     && LD_LIBRARY_PATH=/usr/local/lib ldd /plain/bsdtar | awk '$3 ~ /lzo2|xml2/ {print $3}' | xargs -I{} cp -L {} /plain/lib/
 
 
+# ==================== libconfuse（Stage C）====================
+FROM builder AS libconfuse-src
+ARG LIBCONFUSE_COMMIT=f89933071847facbefff5f1768adc7ef736f2e38
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        make autoconf automake libtool gettext autopoint flex
+RUN git init -q "$SRC/libconfuse" && cd "$SRC/libconfuse" \
+    && git fetch -q --depth 1 https://github.com/libconfuse/libconfuse.git "$LIBCONFUSE_COMMIT" \
+    && git checkout -q FETCH_HEAD && ./autogen.sh
+COPY docker/build_libconfuse.sh $SRC/build.sh
+COPY harness/libconfuse_fuzzer.c harness/libconfuse_check.c $SRC/
+
+FROM libconfuse-src AS libconfuse-asan
+RUN SANITIZER=address compile
+
+FROM libconfuse-src AS libconfuse-ubsan
+ARG UBSAN
+RUN SANITIZER=undefined SANITIZER_FLAGS="$UBSAN" compile
+
+FROM libconfuse-src AS libconfuse-coverage
+RUN SANITIZER=coverage compile && rm -rf "$OUT/usr" "$OUT/work" \
+    && find "$OUT/src" -mindepth 1 -maxdepth 1 ! -name libconfuse -exec rm -rf {} +
+RUN find "$OUT/src" -type f ! -name '*.[chl]' -delete
+
+FROM libconfuse-src AS libconfuse-plain
+RUN unset CFLAGS CXXFLAGS && cd "$SRC/libconfuse" \
+    && ./configure --disable-nls --disable-shared --disable-examples && make -j8 -C src libconfuse.la \
+    && mkdir /plain && clang -O1 -Isrc "$SRC/libconfuse_check.c" src/.libs/libconfuse.a -o /plain/libconfuse_check
+
+
 # ==================== Fuzzgoat（Stage A）====================
 # 同一份原始碼建出 9 個版本，彼此只差在關掉哪個 bug，用來取得每個 crash 的正確答案
 FROM builder AS fuzzgoat
@@ -107,6 +136,9 @@ COPY --from=cjson-plain /plain /fuzz/cjson/plain
 COPY --from=libarchive-asan /out /fuzz/libarchive/asan
 COPY --from=libarchive-coverage /out /fuzz/libarchive/coverage
 COPY --from=libarchive-plain /plain /fuzz/libarchive/plain
+COPY --from=libconfuse-asan /out /fuzz/libconfuse/asan
+COPY --from=libconfuse-coverage /out /fuzz/libconfuse/coverage
+COPY --from=libconfuse-plain /plain /fuzz/libconfuse/plain
 COPY --from=fuzzgoat /fuzzgoat /fuzz/fuzzgoat
 COPY experiment/ /opt/experiment/
 COPY triage/ /opt/triage/
@@ -117,6 +149,7 @@ WORKDIR /tmp
 FROM run AS run-ubsan
 COPY --from=cjson-ubsan /out /fuzz/cjson/ubsan
 COPY --from=libarchive-ubsan /out /fuzz/libarchive/ubsan
+COPY --from=libconfuse-ubsan /out /fuzz/libconfuse/ubsan
 
 # AFL++ 只用來確認 Stage A 的分類流程不依賴 libFuzzer，也不放進主映像檔
 FROM fuzzgoat AS fuzzgoat-afl

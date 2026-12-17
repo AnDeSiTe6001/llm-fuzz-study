@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import tarfile
@@ -19,7 +20,7 @@ def test_every_format_has_a_known_risk_level_and_every_class_a_meaning():
             assert all(family["risk"] in plan["counts"] for family in families.values())
 
 
-@pytest.mark.parametrize("target", ["cjson", "libarchive"])
+@pytest.mark.parametrize("target", ["cjson", "libarchive", "libconfuse"])
 def test_prompts_have_no_unfilled_fields(target):
     plan = load_plan()
     for call in [*plan["targets"][target]["calls"], "dictionary"]:
@@ -27,6 +28,16 @@ def test_prompts_have_no_unfilled_fields(target):
         assert "LLVMFuzzerTestOneInput" in prompt and "Copyright" not in prompt
         for field in ("project", "harness", "framing", "partitions", "families", "formats", "example", "variety"):
             assert f"{{{field}}}" not in prompt
+
+
+@pytest.mark.parametrize("target", ["cjson", "libarchive"])
+def test_prompts_of_the_main_experiment_did_not_change(target):
+    """種子用的提示詞可以從 repo 重建；新增目標或改範本時，這裡會發現。"""
+    plan, system = load_plan(), (generate.PROMPTS / "system.md").read_text(encoding="utf-8")
+    for call in [*plan["targets"][target]["calls"], "dictionary"]:
+        record = json.loads((generate.RUNS / target / "g01" / f"{call}-1.json").read_text(encoding="utf-8"))
+        text = system + build_prompt(plan, target, call)
+        assert hashlib.sha256(text.encode()).hexdigest() == record["prompt_sha256"]
 
 
 def test_prompts_do_not_mention_the_reference_corpus():

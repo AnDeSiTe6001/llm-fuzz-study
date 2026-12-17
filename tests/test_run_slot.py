@@ -36,6 +36,15 @@ def test_schedule_covers_every_trial_once():
     assert blocks == make_blocks("libarchive", range(1, 11), 7200)
 
 
+def test_committed_schedules_can_be_regenerated():
+    def committed(name):
+        return json.loads(RUNNER.with_name(name).read_text(encoding="utf-8"))["blocks"]
+
+    assert committed("campaign.json") == [*make_blocks("libarchive", range(1, 11), 7200),
+                                          *make_blocks("cjson", range(1, 11), 1800)]
+    assert committed("stage_c.json") == make_blocks("libconfuse", range(1, 9), 10800, ("C0", "C2"))
+
+
 def test_only_seeds_and_dictionary_differ_between_configs():
     def command(config):
         run = {"target": "libarchive", "config": config, "trial": 3}
