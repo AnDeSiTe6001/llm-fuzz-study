@@ -76,7 +76,6 @@ i.spot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; bac
 .plot text { fill: var(--muted); font-variant-numeric: tabular-nums; }
 .plot text.end { fill: var(--ink); font-weight: 600; }
 .plot .grid { stroke: var(--line); } .plot .axis { stroke: var(--rule); }
-.plot .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .plot .leader { stroke: var(--rule); }
 .plot .cross { stroke: var(--muted); visibility: hidden; }
 .plot .median { stroke: var(--ink); stroke-width: 2; }

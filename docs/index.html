@@ -85,7 +85,6 @@ i.spot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; bac
 .plot text { fill: var(--muted); font-variant-numeric: tabular-nums; }
 .plot text.end { fill: var(--ink); font-weight: 600; }
 .plot .grid { stroke: var(--line); } .plot .axis { stroke: var(--rule); }
-.plot .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .plot .leader { stroke: var(--rule); }
 .plot .cross { stroke: var(--muted); visibility: hidden; }
 .plot .median { stroke: var(--ink); stroke-width: 2; }
@@ -160,7 +159,17 @@ cd llm-fuzz-study
 make setup      # 建立虛擬環境、啟用 git hook
 make test       # 單元測試
 make image      # 建置兩個目標的 ASan 與覆蓋率版本，以及 Fuzzgoat
-make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pre>
+make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類
+make seeds      # 把種子裝進 Docker volume，下載 OSS-Fuzz 語料庫（22 MB）
+make smoke      # 每次 3 分鐘的小規模，走完 fuzzing、覆蓋率、統計和 HTML</code></pre>
+<p>重跑主實驗約需 13 小時，8 個 CPU 核心和 15 GB 記憶體：</p>
+<pre><code>python experiment/campaign.py start main experiment/campaign.json
+python experiment/campaign.py show main                    # 看進度；中斷後再 start 會接著跑
+python experiment/campaign.py measure main results/main    # 全部完成後重播，算出覆蓋率
+python experiment/stats.py results/main                    # 執行檢定
+make doc                                                   # 把結果放進這份文件</code></pre>
+<p>執行期間電腦不能睡眠：插著電、不闔上螢幕，並暫停 Windows Update。中斷了也不用處理，Docker 重新啟動之後容器會自己接續，中斷的 block 從頭重跑。</p>
+<p>種子已經存在 repo 裡，不需要再呼叫模型。要重新產生就執行 <code>python llm/generate.py</code>，需要已登入的 <code>claude</code> 指令；模型輸出每次不同，結果不會完全一樣。</p>
 <h2 id="reproduce-2">固定的版本</h2>
 <div class="scroll"><table><thead><tr><th>項目</th><th>版本</th></tr></thead><tbody><tr><td>編譯環境</td><td><code>base-builder</code>（Ubuntu 24.04、clang 22），以 sha256 固定</td></tr><tr><td>執行環境</td><td><code>base-runner</code>，以 sha256 固定</td></tr><tr><td>cJSON</td><td><code>6d9f2443</code></td></tr><tr><td>libarchive</td><td><code>aeee79dc</code></td></tr><tr><td>libxml2</td><td><code>7560679d</code></td></tr><tr><td>Fuzzgoat</td><td><code>4a75a74f</code></td></tr><tr><td>C3 語料庫</td><td>OSS-Fuzz 公開備份 <code>2026-09-17.zip</code>，以 SHA-256 核對</td></tr></tbody></table></div>
 <p>完整的 hash 在 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/targets.toml">targets.toml</a>。cJSON、libarchive 和 libxml2 用的是 OSS-Fuzz 最近一次成功建置的版本。</p>
@@ -194,10 +203,12 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 </section>
 <section id="design">
 <h1>實驗設計</h1>
-<div class="scroll"><table><thead><tr><th>項目</th><th>設定</th></tr></thead><tbody><tr><td>次數</td><td>每種配置 10 次獨立執行</td></tr><tr><td>時間</td><td>每次 2 小時。試跑若顯示 cJSON 在 20 分鐘內就持平，cJSON 改為每次 30 分鐘</td></tr><tr><td>資源</td><td>每次執行限 1 CPU、1.8 GB 記憶體、沒有網路</td></tr><tr><td>分組</td><td>8 次執行組成一個 block 同時跑，每種配置各 2 次，讓溫度和負載的影響平均落在每種配置上</td></tr><tr><td>LLM 種子</td><td>每個目標 10 組獨立結果，第 i 次執行用第 i 組，C1 和 C2 共用同一組種子</td></tr><tr><td>主要指標</td><td>libarchive：branch 覆蓋率對時間的 AUC。cJSON：達到門檻覆蓋率的時間</td></tr><tr><td>檢定</td><td>C1 對 C0、C2 對 C0 用精確 Mann-Whitney；C2 對 C1 用精確配對檢定；每個目標內做 Holm 校正，並報告 A12</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>項目</th><th>設定</th></tr></thead><tbody><tr><td>次數</td><td>每種配置 10 次獨立執行</td></tr><tr><td>時間</td><td>libarchive 每次 2 小時；cJSON 每次 30 分鐘，因為試跑顯示它在 20 分鐘內就幾乎飽和</td></tr><tr><td>引擎</td><td>libFuzzer 的 fork 模式，四種配置的旗標完全相同；遇到 crash、逾時或記憶體超量都繼續</td></tr><tr><td>資源</td><td>每次執行限 1 CPU、1.8 GB 記憶體、沒有網路</td></tr><tr><td>分組</td><td>同一個目標的 8 次執行組成一個 block 同時跑，每種配置各 2 次，讓溫度和負載的影響平均落在每種配置上。libarchive 的 5 個 block 先跑，再跑 cJSON 的 5 個，合計約 13 小時</td></tr><tr><td>LLM 種子</td><td>每個目標 10 組獨立結果，第 i 次執行用第 i 組，C1 和 C2 共用同一組種子</td></tr><tr><td>主要指標</td><td>整段時間內平均覆蓋的 branch 數（AUC）。越早覆蓋，數值越高</td></tr><tr><td>檢定</td><td>C1 對 C0、C2 對 C0 用精確 Mann-Whitney；C2 對 C1 用精確配對檢定；每個目標內做 Holm 校正，並報告 A12</td></tr></tbody></table></div>
 <h2 id="design-2">怎麼處理中斷</h2>
 <p>實驗跑在筆電上，可能遇到睡眠或重開機。每次執行每 10 秒記錄一次心跳。8 次執行都跑滿時間，而且心跳沒有超過 60 秒的缺口，這個 block 才算完成；否則整個 block 重跑。</p>
-<h2 id="design-3">先凍結再開跑</h2>
+<h2 id="design-3">怎麼避免汙染對照組</h2>
+<ul><li>映像檔不含任何專家種子或字典，上游原始碼附的也刪除。官方的執行腳本會自動載入它們，所以不使用。</li><li>每次執行從空的語料庫開始，種子以唯讀方式掛載，並記錄全部種子的 SHA-256。</li><li>每個 block 跑完後檢查紀錄：只有 C2 能出現載入字典的訊息，C1 和 C2 同一次執行的種子必須完全相同。</li><li>libarchive 會呼叫外部解壓縮程式，程式不存在時會收到 SIGPIPE 而整個程序被終止。執行時忽略這個訊號，和 <code>bsdtar</code> 的做法相同，否則會出現假的 crash。</li></ul>
+<h2 id="design-4">先凍結再開跑</h2>
 <p>分析方法在看到任何結果之前就寫好並打上 tag <code>campaign-frozen</code>。檢定只執行一次，納入所有完整的 block，不看結果決定要不要加跑。</p>
 </section>
 <section id="seeds">
@@ -216,7 +227,7 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <p><code>valid</code> 類沒有全部被接受，原因是：</p>
 <ul><li>cJSON 的 13 個在根值之後還有註解，而我們加上的選項剛好要求後面不能有內容。關掉這個選項就全部接受，所以不是模型寫錯。</li><li>libarchive 的 88 個原因不一。有些只是警告，例如 mtree 的 socket 類型；有些是 <code>bsdtar</code> 不支援的功能，例如多磁碟區的 cab；也有模型真的寫錯的，最多的是 rar 的 Huffman 表格（13 個）。</li></ul>
 <p>過程中有兩件事影響了結果：</p>
-<ul><li>輸出上限原本是 64,000 token。libarchive 有 3 次呼叫超過，回應被切成兩段而退回，所以把上限提高到 128,000。其他在舊上限下完成的回應都沒有被切斷，予以保留。</li><li>第 8 組 libarchive 有一個種子會讓 libarchive 陷入無限迴圈，所以剔除。成因和已公開、尚未修復的 <a href="https://github.com/libarchive/libarchive/issues/3789">libarchive <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3789">#3789</a></a> 相同，不是新的漏洞。</li></ul>
+<ul><li>輸出上限原本是 64,000 token。libarchive 有 3 次呼叫超過，回應被切成兩段而退回，所以把上限提高到 128,000。其他在舊上限下完成的回應都沒有被切斷，予以保留。</li><li>第 8 組 libarchive 有一個種子會讓 libarchive 陷入無限迴圈，所以剔除。成因和已公開、尚未修復的 <a href="https://github.com/libarchive/libarchive/issues/3789">libarchive #3789</a> 相同，不是新的漏洞。</li></ul>
 <p>成本依公開定價換算，實際使用的是訂閱額度。</p>
 <h2 id="seeds-4">背誦檢查</h2>
 <p>模型可能在訓練時看過公開的語料庫。我們把每個種子和 C3 的全部檔案比對：內容是否完全相同，以及 5 個位元組一段的片段有多少重疊（Jaccard 相似度）。小於 32 bytes 的種子本來就容易相同，另外統計。</p>
@@ -240,7 +251,7 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 </section>
 <section id="differences">
 <h1>與提案的差異</h1>
-<div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>以覆蓋率 AUC 比較</td><td>libarchive 用 AUC；cJSON 用達到門檻覆蓋率的時間</td><td>cJSON 飽和之後，AUC 看不出早期的差異</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>提案</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>4 小時 × 5 次，算力不足減為 3 次</td><td>2 小時 × 10 次</td><td>5 次只驗得出幾乎完全分開的差異（A12 ≥ 0.96），10 次可到 0.82；3 次不可能顯著</td></tr><tr><td>兩個目標的時間相同</td><td>cJSON 很快飽和時，縮為每次 30 分鐘</td><td>飽和之後繼續跑不會增加資訊，還會增加中斷風險</td></tr><tr><td>每個 API 一個 harness</td><td>每個目標沿用 OSS-Fuzz 原本的一個 harness</td><td>C3 語料庫只和那個 harness 對應</td></tr><tr><td>libFuzzer 和 AFL++</td><td>主實驗只用 libFuzzer，AFL++ 只在 Stage A 交叉確認</td><td>ClusterFuzzLite 只支援 libFuzzer，多一個引擎會讓算力加倍</td></tr><tr><td>Claude API</td><td><code>claude -p</code>（訂閱登入）</td><td>成本改以 token 數乘上公開定價換算</td></tr><tr><td>OSS-Fuzz 的 <code>helper.py</code>、本機 Linux</td><td>自己的 Dockerfile、WSL2</td><td><code>helper.py</code> 每次抓最新版，而且會自動載入專家字典和種子</td></tr><tr><td>每個不重複的 crash 都進 CI</td><td>尚未公開的 bug 不進 repo</td><td>公開重現檔等於提前揭露漏洞</td></tr></tbody></table></div>
 </section>
 <section id="disclosure">
 <h1>隱私與漏洞揭露</h1>
@@ -268,9 +279,20 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change"><summary>結果頁：覆蓋率曲線、檢定表和各格式的覆蓋率<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：HTML 新增「主實驗結果」一章，由 <code>tools/results_page.py</code> 讀取實驗輸出自動產生。每個目標有覆蓋率曲線、每次執行的主要指標和檢定表，另外列出 libarchive 每種格式的 branch 覆蓋率。圖表是 SVG，只用標準函式庫產生；滑鼠移動或按左右方向鍵會顯示數值，也可以展開成表格。</p>
 <p><strong>為什麼</strong>：結果一算完就能更新到文件，不需要手動畫圖，也不會抄錯數字。在看到真正的結果之前先決定怎麼呈現，可以避免為了好看而換圖。</p>
 <p><strong>怎麼驗證</strong>：用合成資料產生頁面，在淺色和深色模式截圖檢查。單元測試確認刻度、標籤不重疊、沒有達到門檻的執行會寫明「未達到」，以及同樣的資料永遠產生同樣的頁面。現在還沒有主實驗的資料，所以頁面只顯示「還沒有完成」。</p></details>
+<details class="change"><summary>開跑前的最後檢查，以及用一個指令走完整個流程<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：新增兩個指令。<code>make seeds</code> 安裝種子並下載 C3 語料庫；<code>make smoke</code> 用每次 3 分鐘的小規模走完 fuzzing、汙染檢查、覆蓋率重播、統計和 HTML。接著做完下表的檢查，全部通過後打上 tag <code>campaign-frozen</code>，開始主實驗。</p>
+<p><strong>為什麼</strong>：主實驗要跑約 13 小時，而且凍結之後不能再改。流程有問題的話，要在這之前發現。<code>make smoke</code> 也讓別人不必跑 13 小時，就能確認這套流程在自己的電腦上能動。</p>
+<p><strong>怎麼驗證</strong>：</p>
+<div class="scroll"><table><thead><tr><th>檢查</th><th>結果</th></tr></thead><tbody><tr><td>20 分鐘試跑，每個目標 8 次</td><td>兩個 block 都一次完成。記憶體最高 289 MB；最後一個 job 超過時間限制 29 到 42 秒；libarchive 的 C3 約 160 秒才載入完</td></tr><tr><td>汙染檢查</td><td>試跑的 16 次執行都只用了自己該有的種子和字典</td></tr><tr><td>執行途中重新啟動 Docker Desktop</td><td>中斷的 block 作廢，自動以第 2 次嘗試完成；下一個 block 不受影響</td></tr><tr><td><code>make smoke</code></td><td>7 分鐘走完，16 次執行全部完成，沒有遺失任何檔案，並產生結果頁</td></tr><tr><td>獨立審查</td><td>執行器、量測、種子和實驗設計各由一個 agent 找問題，再由另一個 agent 嘗試反駁。確認成立的問題都已修正，寫在 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/4">#4</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a> 的紀錄</td></tr></tbody></table></div>
+<p>試跑同時確認了兩個設定：cJSON 在 20 分鐘內幾乎飽和，所以每次 30 分鐘足夠；libarchive 在 20 分鐘時還在成長，需要 2 小時。</p></details>
 <details class="change"><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
+<details class="change"><summary>獨立審查後，cJSON 的主要指標改回 AUC<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：cJSON 原本打算用「達到門檻覆蓋率的時間」當主要指標，現在改回提案的 AUC，和 libarchive 相同。決定門檻的 <code>baseline.py</code> 因此刪除，統計程式直接從排程檔讀取時間限制。多久達到 C3 種子覆蓋數的 98% 和 100% 仍會列出，但只描述、不檢定。</p>
+<p><strong>為什麼</strong>：審查者重播試跑的資料，發現門檻怎麼選都有問題。</p>
+<div class="scroll"><table><thead><tr><th>門檻</th><th>問題</th></tr></thead><tbody><tr><td>C3 種子的 95% 或 98%</td><td>C1 和 C2 大多在前兩個 job、約 5 秒內就達到，幾乎分不出差異</td></tr><tr><td>C3 種子的 100%</td><td>C0、C1、C2 達到的 10 次執行，最後碰到的都是同一個 branch：巢狀已達 1,000 層時又遇到物件。指標等於在量這一件事</td></tr></tbody></table></div>
+<p>用 100% 的話，20 分鐘試跑會得出「LLM 種子沒有幫助」（C1 對 C0 的 A12 是 0.5），但同一批資料裡，C1 在第 2 秒就達到 98%，C0 要 232 秒以上。AUC 會把每個 branch 被覆蓋的早晚都算進去，沒有這個問題。</p>
+<p>做這個決定時已經看過試跑的資料，分析計畫裡有寫明。試跑的資料不納入主實驗。</p>
+<p><strong>怎麼驗證</strong>：審查者提出問題後，由另一個 agent 嘗試反駁。它獨立重播了 18 次 cJSON 執行，得到相同的數字，無法推翻這個結論。</p></details>
 <details class="change"><summary>獨立審查後修正量測與統計<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查量測和統計程式，確認後修正以下問題。</p>
 <div class="scroll"><table><thead><tr><th>問題</th><th>影響</th><th>修正</th></tr></thead><tbody><tr><td>門檻程式只看已安裝的種子</td><td>10 組沒到齊時會選出太低的門檻，C1 和 C2 一開始就達標，比不出差異</td><td>排程需要的種子少一組就停下</td></tr><tr><td>樣本太少時仍輸出檢定</td><td>只完成 3 個 block 時會出現不該有的「顯著」結果</td><td>達不到分析計畫的最低樣本數，就只描述並寫明原因</td></tr><tr><td>各模組覆蓋率算進超時的輸入</td><td>和同一份報告的最終覆蓋率對不上</td><td>只採計時間限制以內的輸入</td></tr><tr><td>量測結果的快取不檢查程式版本</td><td>改了量測程式，重跑仍得到舊數字</td><td>快取資料夾用量測程式和覆蓋率建置的 hash 命名</td></tr><tr><td>最後一個 job 的 crash 沒有計入</td><td>每次執行的 crash、逾時次數可能少 1</td><td>由結束碼補上；crash、逾時和記憶體超量的檔案分開計數</td></tr><tr><td>沒有記錄 C2 用的字典</td><td>字典換過也看不出來</td><td>開始執行時記錄字典的 SHA-256；已安裝的種子和 repo 不同就停下</td></tr></tbody></table></div>
 <p>新增 <code>experiment/baseline.py</code>，依分析計畫的規則計算 cJSON 門檻，過程不經人工判斷。分析計畫也寫清楚最低樣本數的兩個條件都要成立，並補上時間解析度和 C3 載入時間兩項限制。</p>
@@ -280,16 +302,20 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <p><strong>為什麼</strong>：libFuzzer 自己印出的 <code>cov</code> 是帶 sanitizer 的控制流程邊數，不能和其他研究比較，也看不出是哪些程式碼。重播到沒有 sanitizer 的覆蓋率建置，才能得到一般定義的 line 和 branch 覆蓋率。</p>
 <p><strong>怎麼驗證</strong>：重播 10 分鐘的試跑，4 次執行共花 49 秒，沒有捨棄任何檔案。C3 的結果和 OSS-Fuzz 官方報告比對：cJSON 兩邊都是 2,276 行中的 977 行；libarchive 是 29,160 行對 29,058 行，相差 0.35%。單元測試涵蓋時間分組、只採計完整的 block，以及失敗批次的拆分。</p></details>
 <details class="change"><summary>主實驗執行器：同時開始、記錄心跳、中斷後整個 block 重跑<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a></summary><p><strong>做了什麼</strong>：<code>experiment/run_slot.py</code> 在容器裡依排程執行 libFuzzer。一個 block 有 8 次執行，到齊了才一起開始，每 10 秒記錄一次心跳、CPU 和記憶體。<code>experiment/campaign.py</code> 負責安裝種子、啟動、查看和停止。C0 的種子由 <code>seeds/make_c0.py</code> 產生，每個目標只有一個最小的合法輸入。</p>
-<p><strong>為什麼</strong>：實驗在筆電上連續跑十幾個小時，可能遇到睡眠、重開機或容器結束。少了一個競爭 CPU 的程序，其他執行的條件也會改變，所以只要有一次中斷，整個 block 就作廢重跑，不拼湊資料。容器設成自動重啟，重開機後會自己接著跑。</p>
+<p><strong>為什麼</strong>：實驗在筆電上連續跑十幾個小時，可能遇到睡眠、重開機或容器結束。少了一個競爭 CPU 的程序，其他執行的條件也會改變，所以只要有一次中斷，整個 block 就作廢重跑，不拼湊資料。容器設成自動重啟，重開機後只要有人登入 Windows、Docker Desktop 啟動，就會接著跑。</p>
 <p>試跑時找到兩個問題，已經修正：</p>
 <ul><li>libarchive 會把資料寫給外部解壓縮程式。程式不存在時，fuzzer 會收到 SIGPIPE 而整個結束，被誤計成 crash。bsdtar 等使用者都會忽略這個訊號，執行器、重播和種子檢查改成一樣的條件。</li><li>libFuzzer 的 job 會越跑越長，跑 2 小時的最後一個 job 約 120 秒，剛好碰到原本的逾時上限，可能把完好的 block 判定作廢。上限改成 400 秒。</li></ul>
 <p><strong>怎麼驗證</strong>：測試在 Linux 容器裡用假的 fuzzer 開三個程序，途中強制結束其中一個再重新啟動，確認整個 block 在第二次嘗試完成；另外測試睡眠造成的心跳缺口、fuzzer 提早結束和重試次數上限。也用真正的映像檔讓兩個目標的 C0 和 C3 同時執行 10 分鐘，全部跑滿時間，記憶體最高 275 MB。忽略 SIGPIPE 前後各跑 8 組、每組 150 秒，異常終止從 11 次降為 0 次。</p></details>
+<details class="change"><summary>獨立審查後修正執行器<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查執行器，用假的 fuzzer 模擬睡眠、強制結束和重新啟動。確認後修正以下問題。</p>
+<div class="scroll"><table><thead><tr><th>問題</th><th>影響</th><th>修正</th></tr></thead><tbody><tr><td>一個 block 失敗 8 次，整個實驗就停止</td><td>睡眠和重新啟動也算一次，後面的 block 全部不會執行</td><td>只跳過那個 block；上限改成 20 次</td></tr><tr><td>排程需要的種子沒安裝時，會無聲地一直等</td><td>後面的 block 都不會開始</td><td>啟動前先檢查，缺少就列出來並停止</td></tr><tr><td>啟動時不檢查映像檔裡的程式是不是最新的</td><td>改了程式卻忘記重建映像檔，會跑到舊版而不自知</td><td>啟動前逐檔比對；每次執行都記錄映像檔的 ID</td></tr><tr><td>容器在開始執行前的瞬間重新啟動，會一直失敗</td><td>這次嘗試作廢；全部 slot 都遇到時永遠不會恢復</td><td>資料夾已經存在時直接沿用</td></tr><tr><td>斷電可能留下空的狀態檔</td><td>之後整批資料都無法量測</td><td>先寫進磁碟再換檔名</td></tr><tr><td>記憶體峰值取自容器的累計值</td><td>會混進同一個容器先前的執行</td><td>改用每次心跳記錄的最大值</td></tr><tr><td>汙染檢查一定會失敗</td><td>映像檔裡有上游原始碼附的字典和語料庫；沒有被用到，但檢查失去作用</td><td>覆蓋率建置只保留 <code>.c</code> 和 <code>.h</code></td></tr></tbody></table></div>
+<p><strong>為什麼</strong>：主實驗大多在半夜執行，沒有人看著。一個小問題就可能浪費整晚。</p>
+<p><strong>怎麼驗證</strong>：執行器的測試在 Linux 容器裡真的開多個程序，包含「一個 block 一直失敗，下一個仍然完成」和「開始前被中斷」，全部通過。審查時另外模擬了 24 次隨機中斷，被採用的 block 都有 8 次完整的執行。汙染檢查用小規模試跑的 16 次執行確認過，結果是通過。</p></details>
 <details class="change"><summary>產生 10 組 LLM 種子與字典<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/4">#4</a></summary><p><strong>做了什麼</strong>：<code>llm/generate.py</code> 依 <code>seeds/plan.toml</code> 組出提示詞，用 <code>claude -p</code> 呼叫模型，在隔離的容器裡執行模型寫的產生器，逐一檢查後存進 <code>seeds/</code>。兩個目標各 10 組，cJSON 共 340 個種子，libarchive 共 1,674 個。<code>llm/similarity.py</code> 比對種子和 OSS-Fuzz 語料庫的相似度，<code>llm/summarize.py</code> 統計數量、接受率和成本，結果在 HTML 的「LLM 種子」一章。</p>
 <p><strong>為什麼</strong>：每組都用全新的對話產生，統計時才能把它們當成獨立的樣本。模型寫的程式不可信，所以在沒有網路、唯讀、不是 root 的容器裡執行，只取回檔案內容，檔案大小也有上限。</p>
 <p><strong>過程中的調整</strong>：</p>
 <ul><li>輸出上限從 64,000 token 提高到 128,000，並明確退回被切斷的回應。原因和影響寫在「LLM 種子」一章。</li><li>獨立審查指出，被退回或不合規定的回應也可能含有讓目標 crash 的程式。現在回應先存在 repo 以外，所有檔案都檢查過才移進來。已經存在的 4 份也移走了：3 份是被切斷的，1 份會觸發 libarchive 已公開的無限迴圈。</li><li>第 3 組和第 8 組 libarchive 共有 4 格沒有種子。可用的比例仍高於事先規定的八成，所以沒有重做，照實計入。</li></ul>
 <p><strong>怎麼驗證</strong>：</p>
-<ul><li>每個種子都在 ASan 建置上執行過，沒有任何一個造成 crash，也沒有超過一秒的。</li><li>每份字典都用真正的 fuzzer 載入，token 數和檔案相同。</li><li>同一種呼叫在 10 組之間的提示詞 hash 完全相同。</li><li><code>valid</code> 類沒有被接受的 101 個種子，都看過 parser 回報的原因，寫在「LLM 種子」一章。</li><li>單元測試涵蓋檔名規則、旗標組合、字典格式、退回與續跑、個人資料檢查，以及會造成 crash 的程式不會留在 repo。</li></ul></details>
+<ul><li>每個採用的種子都在 ASan 建置上執行過，沒有任何一個造成 crash，也沒有超過一秒的。</li><li>每份字典都用真正的 fuzzer 載入，token 數和檔案相同。</li><li>同一種呼叫在 10 組之間的提示詞 hash 完全相同。</li><li><code>valid</code> 類沒有被接受的 101 個種子，都看過 parser 回報的原因，寫在「LLM 種子」一章。</li><li>單元測試涵蓋檔名規則、旗標組合、字典格式、退回與續跑、個人資料檢查，以及會造成 crash 的程式不會留在 repo。</li></ul></details>
 <details class="change"><summary>測試策略：用固定規則評風險，決定種子放在哪裡<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3">#3</a></summary><p><strong>做了什麼</strong>：新增「測試策略」一章，包含風險評估、等價類別、邊界值和判定標準。<code>tools/risk.py</code> 依複雜度、弱點紀錄和 C0 未覆蓋的 branch 計算 26 種格式的等級，<code>seeds/plan.toml</code> 依等級決定每一類產生幾個種子。</p>
 <p><strong>為什麼</strong>：種子的數量有限，要優先放在最可能出錯、又最難自己走到的地方。等級用固定規則計算，別人才能重算，也避免事後依結果調整。</p>
 <p><strong>怎麼驗證</strong>：風險資料由另一個獨立的流程收集，並用程式檢查每個 CVE 只歸到一個模組、修正的 commit 真的改到那個模組。複雜度在三個 Python 版本上算出相同的數字。單元測試確認 <code>plan.toml</code> 的等級和規則算出來的一致。</p></details>
@@ -302,6 +328,9 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change"><summary>建立 repo 骨架、HTML 說明文件和兩道檢查關卡<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：建立 repo 結構和這份 HTML 說明文件。<code>tools/build_doc.py</code> 把 <code>docs/src</code>、<code>docs/changes</code> 組成單一檔案。新增兩道檢查：<code>check_doc.py</code> 要求每次更動都更新文件，<code>check_privacy.py</code> 擋下學號、email、本機路徑和 crash 檔。<code>make merge</code> 等 CI 全過才合併，拒絕來自 fork 的 PR；連線失敗會重試，不會誤報成 CI 失敗。</p>
 <p><strong>為什麼</strong>：每次更動都要留下可追溯的說明。靠人記得會漏，所以由 git hook 和 CI 檢查。repo 之後會公開，而 GitHub 會保留 PR 的歷史，個人資料必須在第一次推送之前就擋下。合併工具會在本機執行 PR 的文件產生器，所以不能處理外部送來的內容。</p>
 <p><strong>怎麼驗證</strong>：單元測試涵蓋缺少變更紀錄、HTML 過期、內容重建後完全相同，以及每一種要擋下的個人資料。</p></details>
+<details class="change"><summary>修正說明文件裡連錯的 Issue 連結<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：產生 HTML 時，已經是連結的文字不再自動加上 Issue 連結。</p>
+<p><strong>為什麼</strong>：文件裡的 <code>#12</code> 會自動連到這個 repo 的 Issue。「libarchive <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3789">#3789</a>」指的是 libarchive 的 Issue，卻也被連到這個 repo，點下去會找不到頁面。</p>
+<p><strong>怎麼驗證</strong>：新增一個單元測試，並確認重建後的頁面上，這個連結指向 libarchive。</p></details>
 </section>
 </main>
 </div>

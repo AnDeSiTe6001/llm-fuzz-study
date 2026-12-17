@@ -29,6 +29,8 @@ RUN SANITIZER=undefined compile
 FROM cjson-src AS cjson-coverage
 RUN SANITIZER=coverage compile && rm -rf "$OUT/usr" "$OUT/work" \
     && find "$OUT/src" -mindepth 1 -maxdepth 1 ! -name cjson -exec rm -rf {} +
+# 上游的原始碼裡也有專家的種子和字典。覆蓋率工具只需要 .c 和 .h
+RUN find "$OUT/src" -type f ! -name '*.[ch]' -delete
 
 # 沒有 sanitizer、也沒有 fuzzing 專用行為的一般建置，用來判斷種子是否合法
 FROM cjson-src AS cjson-plain
@@ -68,6 +70,7 @@ RUN SANITIZER=undefined compile
 FROM libarchive-src AS libarchive-coverage
 RUN SANITIZER=coverage compile && rm -rf "$OUT/usr" "$OUT/work" \
     && find "$OUT/src" -mindepth 1 -maxdepth 1 ! -name libarchive -exec rm -rf {} +
+RUN find "$OUT/src" -type f ! -name '*.[ch]' -delete
 
 # 一般建置的 bsdtar：會檢查 checksum，能解開才算合法的封存檔
 FROM libarchive-src AS libarchive-plain

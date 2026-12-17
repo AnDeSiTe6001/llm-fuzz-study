@@ -20,8 +20,10 @@ corpus = pathlib.Path([a for a in sys.argv[1:] if not a.startswith("-")][0])
 assert signal.getsignal(signal.SIGPIPE) == signal.SIG_IGN
 (corpus / "new").write_bytes(b"x")
 print("#10: cov: 5 ft: 6 corp: 7 exec/s: 8 oom/timeout/crash: 0/1/2 time: 1s job: 1 dft_time: 0", flush=True)
-time.sleep(EXIT_EARLY or float(options["max_total_time"]) + 0.1)
+seconds = float(options["max_total_time"])
+time.sleep(0.1 if seconds == EXITS_EARLY else seconds + 0.1)
 """
+EXITS_EARLY = 60  # 時間設成這個值時，假的 fuzzer 會提早結束
 
 
 # ---------- 排程與指令 ----------
@@ -80,7 +82,7 @@ def test_finished_slot_waits_in_the_same_attempt(tmp_path):
     assert open_attempt(tmp_path, 2, 0) is None
 
 
-def test_too_many_failures_need_a_person(tmp_path):
+def test_block_is_given_up_after_too_many_failures(tmp_path):
     Attempt(tmp_path, run_slot.MAX_ATTEMPTS, 1).mark(0, "failed", reason="x")
     with pytest.raises(run_slot.Stuck):
         open_attempt(tmp_path, 1, 0)
@@ -118,17 +120,18 @@ posix_only = pytest.mark.skipif(os.name == "nt", reason="執行器只在 Linux �
 
 
 class Campaign:
-    def __init__(self, root: Path, blocks: int, seconds: int, exit_early: float = 0):
+    def __init__(self, root: Path, *seconds: int):
+        """每個 block 的秒數。"""
         self.root, self.folder = root, root / "data"
         fuzzer = root / "fuzz/cjson/asan/cjson_read_fuzzer"
         fuzzer.parent.mkdir(parents=True)
-        fuzzer.write_text(FAKE_FUZZER.replace("EXIT_EARLY", str(exit_early)))
+        fuzzer.write_text(FAKE_FUZZER.replace("EXITS_EARLY", str(EXITS_EARLY)))
         fuzzer.chmod(fuzzer.stat().st_mode | stat.S_IXUSR)
         (root / "seeds/cjson/C0").mkdir(parents=True)
         (root / "seeds/cjson/C0/a").write_bytes(b"0000{}\0")
         self.folder.mkdir()
         slots = [{"target": "cjson", "config": "C0", "trial": trial} for trial in (1, 2, 3)]
-        schedule = {"blocks": [{"id": f"b{n}", "seconds": seconds, "slots": slots} for n in range(blocks)]}
+        schedule = {"blocks": [{"id": f"b{n}", "seconds": limit, "slots": slots} for n, limit in enumerate(seconds)]}
         (self.folder / "schedule.json").write_text(json.dumps(schedule))
 
     def launch(self, slot: int) -> subprocess.Popen:
@@ -151,7 +154,7 @@ def wait_until(condition, seconds=20):
 
 @posix_only
 def test_uninterrupted_campaign_finishes_every_block(tmp_path):
-    campaign = Campaign(tmp_path, blocks=2, seconds=1)
+    campaign = Campaign(tmp_path, 1, 1)
     slots = [campaign.launch(slot) for slot in range(3)]
     assert [slot.wait(30) for slot in slots] == [0, 0, 0]
     for block in ("b0", "b1"):
@@ -162,7 +165,7 @@ def test_uninterrupted_campaign_finishes_every_block(tmp_path):
 
 @posix_only
 def test_killed_slot_makes_the_whole_block_run_again(tmp_path):
-    campaign = Campaign(tmp_path, blocks=1, seconds=6)
+    campaign = Campaign(tmp_path, 6)
     slots = [campaign.launch(slot) for slot in range(3)]
     first = campaign.folder / "b0/attempt-1"
     wait_until(lambda: len(list(first.glob("slot-*/corpus/new"))) == 3)
@@ -176,10 +179,20 @@ def test_killed_slot_makes_the_whole_block_run_again(tmp_path):
 
 
 @posix_only
-def test_fuzzer_that_exits_early_is_never_counted(tmp_path):
-    campaign = Campaign(tmp_path, blocks=1, seconds=60, exit_early=0.1)
+def test_block_that_always_fails_is_skipped(tmp_path):
+    campaign = Campaign(tmp_path, EXITS_EARLY, 1)
     slots = [campaign.launch(slot) for slot in range(3)]
-    for slot in slots:
-        slot.wait(60)
-    assert list(campaign.folder.glob("stuck-*.json"))
+    assert [slot.wait(90) for slot in slots] == [0, 0, 0]
+    assert len(campaign.states("b0")) == run_slot.MAX_ATTEMPTS
     assert not list(campaign.folder.glob("b0/*/*/done.json"))
+    assert campaign.states("b1") == {"attempt-1": ["done"] * 3 + ["started"] * 3}
+
+
+@posix_only
+def test_slot_killed_before_the_start_can_come_back(tmp_path):
+    campaign = Campaign(tmp_path, 1)
+    # 前一個容器已經建好資料夾，但還沒開始執行就結束了
+    (campaign.folder / "b0/attempt-1/slot-0/corpus").mkdir(parents=True)
+    slots = [campaign.launch(slot) for slot in range(3)]
+    assert [slot.wait(30) for slot in slots] == [0, 0, 0]
+    assert campaign.states("b0") == {"attempt-1": ["done"] * 3 + ["started"] * 3}

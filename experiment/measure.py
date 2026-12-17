@@ -116,6 +116,15 @@ def failures(done: dict) -> dict[str, int]:
     return counts
 
 
+def peak_memory(folder: Path) -> int | None:
+    """每次心跳記錄的記憶體用量裡最大的一筆。
+
+    容器的 memory.peak 從容器啟動就開始累計，會混進同一個 slot 先前的執行，所以不用。
+    """
+    with (folder / "heartbeat.csv").open(newline="") as stream:
+        return max((int(row["memory_bytes"]) for row in csv.DictReader(stream) if row["memory_bytes"]), default=None)
+
+
 def measure_trial(folder: Path, fuzz: Path, seeds: Path) -> dict:
     started, done = read_json(folder / "started.json"), read_json(folder / "done.json")
     base = read_json(seeds / "seeds.json")
@@ -132,7 +141,8 @@ def measure_trial(folder: Path, fuzz: Path, seeds: Path) -> dict:
     return {**{key: started[key] for key in ("target", "config", "trial", "seconds", "seed_files", "seed_sha256")},
             "attempt": int(folder.parent.name.split("-")[1]), "block": folder.parent.parent.name,
             "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(done["time"])),
-            **{key: done.get(key) for key in ("elapsed", "execs", "memory_peak")}, **failures(done),
+            "elapsed": done["elapsed"], "execs": done.get("execs"), "memory_peak": peak_memory(folder),
+            **failures(done),
             **{f"{kind}_files": sum(1 for _ in (folder / "crashes").glob(f"{kind}-*"))
                for kind in ("crash", "timeout", "oom")},
             "lost_seeds": len(base["lost"]), "lost_inputs": len(replayer.lost),

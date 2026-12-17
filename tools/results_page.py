@@ -13,9 +13,11 @@ import charts
 import risk
 
 CONFIGS = {"C0": "C0 最小種子", "C1": "C1 LLM 種子", "C2": "C2 LLM 種子＋字典", "C3": "C3 OSS-Fuzz 語料庫"}
-METRICS = {"auc": "平均覆蓋的 branch 數（AUC）", "time_to_threshold": "達到門檻的時間"}
+METRICS = {"auc": "平均覆蓋的 branch 數（AUC）", "time_to_98": "達到 C3 種子覆蓋數 98% 的時間",
+           "time_to_100": "追上 C3 種子覆蓋數的時間"}
 TESTS = {"mann-whitney": "Mann-Whitney", "wilcoxon": "Wilcoxon（成對）"}
 EFFECTS = ((0.71, "大"), (0.64, "中"), (0.56, "小"))  # A12 的慣用分級，和分析計畫相同
+LOG_TIME = {"cjson"}  # 大部分的覆蓋率在前幾分鐘就達到，時間軸要用對數才看得出差別
 POINTS = 90
 
 
@@ -44,9 +46,7 @@ def spread_at(trials: dict[int, list], seconds: float) -> tuple[float, float, fl
 
 
 def curve_chart(results: Results, target: str) -> str:
-    settings, trials = results.stats[target], results.curves[target]
-    seconds, threshold = settings["seconds"], settings["threshold"]
-    log = settings["primary"] == "time_to_threshold"
+    seconds, trials, log = results.stats[target]["seconds"], results.curves[target], target in LOG_TIME
     steps = (index / (POINTS - 1) for index in range(POINTS))
     times = sorted({round(seconds ** step if log else seconds * step) for step in steps})
     configs = [config for config in CONFIGS if config in trials]
@@ -59,18 +59,17 @@ def curve_chart(results: Results, target: str) -> str:
         f"{spread_at(trials[config], t)[1]:,.0f}" for config in configs)] for t in picks])
     count = min(len(trials[config]) for config in configs)
     return charts.curves(f"{target}：覆蓋的 branch 數", f"線是 {count} 次執行的中位數，色帶是第 25 到 75 百分位"
-                         + ("；時間軸是對數" if log else ""), times, bands, log, rows,
-                         ("門檻", threshold) if threshold else None)
+                         + ("；時間軸是對數" if log else ""), times, bands, log, rows)
 
 
-def metric_chart(results: Results, target: str) -> str:
+def metric_chart(results: Results, target: str, name: str) -> str:
     settings = results.stats[target]
-    name, seconds = settings["primary"], settings["seconds"]
-    late = name == "time_to_threshold"
+    seconds, late = settings["seconds"], name != "auc"
+    digits = 1 if settings["goals"]["100"] < 1000 else 0  # cJSON 的差距不到 1 個 branch
 
     def show(value: float) -> str:
         if not late:
-            return f"{value:,.0f}"
+            return f"{value:,.{digits}f}"
         return "未達到" if value > seconds else charts.time_label(value) if value else "開始時"
 
     rows = []
@@ -78,9 +77,17 @@ def metric_chart(results: Results, target: str) -> str:
         labels = [f"{config} 第 {trial} 次" for trial in sorted(results.curves[target][config])]
         rows.append(charts.Row(config.lower(), CONFIGS[config], list(zip(labels, summary["values"], strict=True)),
                                summary["median"]))
-    note = "每個點是一次執行，直線是中位數" + ("；越左邊越快" if late else "")
+    note = "每個點是一次執行，直線是中位數" + ("；越左邊越快；只描述，不檢定" if late else "")
     return charts.dots(f"{target}：{METRICS[name]}", note, rows, late, show,
-                       [1, 10, 60, 600, seconds + 1] if late else None)
+                       [*(t for t in (1, 10, 60, 600) if t < seconds / 2), seconds + 1] if late else None)
+
+
+def reached(results: Results, target: str) -> list[str]:
+    """C0 到 C2 至少有一次執行達到的時間指標；全部沒達到的圖沒有資訊。"""
+    settings = results.stats[target]
+    return [name for name in METRICS if name != "auc" and any(
+        value <= settings["seconds"] for config in ("C0", "C1", "C2")
+        for value in settings["metrics"][name][config]["values"])]
 
 
 def effect(a12: float) -> str:
@@ -140,9 +147,12 @@ def render(root: Path, folder: Path) -> str:
         return "<p>主實驗還沒有完成。完成之後，這裡會列出覆蓋率曲線、檢定結果和每種格式的覆蓋率。</p>"
     results = Results(folder)
     parts = []
+    if folder.name != "main":
+        parts.append(f"<blockquote>這裡顯示的是 {html.escape(folder.name)} 的資料，不是主實驗的結果。</blockquote>")
     for target in results.stats:
-        parts += [f"<h2>{target}</h2>", curve_chart(results, target), metric_chart(results, target),
+        parts += [f"<h2>{target}</h2>", curve_chart(results, target), metric_chart(results, target, "auc"),
                   test_table(results, target)]
+        parts += [metric_chart(results, target, name) for name in reached(results, target)]
     if "libarchive" in results.stats:
         parts += ["<h2>libarchive 每種格式的 branch 覆蓋率</h2>", module_table(results, root)]
     return "\n".join(parts)

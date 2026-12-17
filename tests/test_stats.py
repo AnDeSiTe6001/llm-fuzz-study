@@ -74,9 +74,9 @@ def test_curve_metrics():
     assert [time_to(points, value, 100) for value in (10, 20, 30, 31)] == [0, 50, 100, 101]
 
 
-def test_a12_means_better_even_when_smaller_is_better():
-    fast, slow = {n: float(n) for n in range(5)}, {n: float(n + 10) for n in range(5)}
-    rows = compare({"C0": slow, "C1": fast, "C2": fast}, larger_is_better=False)
+def test_planned_comparisons():
+    low, high = {n: float(n) for n in range(5)}, {n: float(n + 10) for n in range(5)}
+    rows = compare({"C0": low, "C1": high, "C2": high})
     assert [row["a12"] for row in rows] == [1, 1, 0.5]
     assert [row["test"] for row in rows] == ["mann-whitney", "mann-whitney", "wilcoxon"]
 
@@ -86,14 +86,16 @@ def make_curves(trials):
                       for config, base in (("C0", 0), ("C1", 50), ("C2", 50), ("C3", 60))}}
 
 
-PLAN = {"cjson": {"seconds": 100, "threshold": 70}}
+LIMITS = {"cjson": 100}
 
 
 def test_whole_analysis():
     curves = make_curves(range(1, 11))
-    report = analyse(curves, PLAN, curves)["cjson"]
-    assert report["primary"] == "time_to_threshold"
-    assert report["metrics"]["time_to_threshold"]["C0"]["median"] == 101
+    report = analyse(curves, LIMITS, curves)["cjson"]
+    assert report["metrics"]["auc"]["C0"]["median"] == pytest.approx(18.55)
+    # C3 種子覆蓋 61 個：C1 在第 10 秒超過，C0 一直沒有達到
+    assert report["goals"] == {98: 60, 100: 61}
+    assert [report["metrics"]["time_to_100"][config]["median"] for config in ("C0", "C1")] == [101, 10]
     # 時間到之後才寫入的輸入（第 101 秒）不採計
     assert report["metrics"]["final"]["C0"]["median"] == report["metrics"]["final_lines"]["C0"]["median"] == 20
     assert report["tests"][0]["p"] == pytest.approx(2 / math.comb(20, 10))
@@ -102,13 +104,13 @@ def test_whole_analysis():
 
 @pytest.mark.parametrize(("trials", "tested"), [(6, False), (7, True)])
 def test_too_few_runs_are_described_but_not_tested(trials, tested):
-    report = analyse(make_curves(range(1, trials + 1)), PLAN)["cjson"]
+    report = analyse(make_curves(range(1, trials + 1)), LIMITS)["cjson"]
     assert bool(report["tests"]) == tested and bool(report["not_tested"]) != tested
     assert report["metrics"]["final"]["C0"]["n"] == trials
 
 
 def test_target_without_a_finished_block_is_skipped():
-    assert list(analyse(make_curves(range(1, 11)), {"libarchive": {"seconds": 1}, **PLAN})) == ["cjson"]
+    assert list(analyse(make_curves(range(1, 11)), {"libarchive": 1, **LIMITS})) == ["cjson"]
 
 
 def test_duplicated_rows_are_an_error(tmp_path):

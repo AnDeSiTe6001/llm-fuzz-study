@@ -99,8 +99,7 @@ def figure(title: str, note: str, key: str, svg: list[str], height: float, data:
             f'<script type="application/json">{packed}</script>{rows}</figure>')
 
 
-def curves(title: str, note: str, times: list[int], bands: list[Band], log: bool, rows: str,
-           limit: tuple[str, float] | None = None) -> str:
+def curves(title: str, note: str, times: list[int], bands: list[Band], log: bool, rows: str) -> str:
     """時間對覆蓋數的曲線。log 為真時，時間軸用對數，從第 1 秒開始。"""
     right, bottom = WIDTH - RIGHT, HEIGHT - BOTTOM
     ticks = nice_ticks(0, max(max(band.high) for band in bands))
@@ -126,9 +125,6 @@ def curves(title: str, note: str, times: list[int], bands: list[Band], log: bool
     for band in bands:
         line = [(x(t), y(v)) for t, v in zip(times, band.middle, strict=True)]
         svg.append(f'<path class="line {band.key}" d="{_path(line)}"/>')
-    if limit:
-        svg += [_line("limit", LEFT, y(limit[1]), right, y(limit[1])),
-                _text("note", LEFT + 6, y(limit[1]) + 24, f"{limit[0]} {limit[1]:,.0f}")]
     ends = [y(band.middle[-1]) for band in bands]
     labels = spread(ends, LABEL_GAP, bottom)
     # 線的末端幾乎重合時，硬把標籤排開只會看不懂，改由圖例和提示框辨認

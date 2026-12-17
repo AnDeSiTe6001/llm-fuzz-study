@@ -83,8 +83,9 @@ def test_module_coverage_stops_at_the_time_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(measure, "Replayer", FakeReplayer)
     attempt = Attempt(tmp_path / "b", 1, 1)
     attempt.mark(0, "started", target="cjson", config="C0", trial=1, seconds=60, seed_files=1, seed_sha256="x")
-    attempt.mark(0, "done", exit_code=0)
+    attempt.mark(0, "done", exit_code=0, elapsed=61)
     folder, seeds = attempt.slot(0), tmp_path / "seeds"
+    (folder / "heartbeat.csv").write_text("time,memory_bytes\n1,500\n2,900\n3,700\n")
     (folder / "crashes").mkdir()
     for name in ("crash-1", "timeout-1", "timeout-2"):
         (folder / "crashes" / name).write_bytes(b"")
@@ -99,6 +100,7 @@ def test_module_coverage_stops_at_the_time_limit(tmp_path, monkeypatch):
     assert [point["lines"] for point in result["points"]] == [1, 2, 3]
     assert result["files"]["a.c"]["lines"] == [2, 9]
     assert (result["crash_files"], result["timeout_files"], result["oom_files"]) == (1, 2, 0)
+    assert result["memory_peak"] == 900
 
 
 def test_changed_seeds_are_not_replayed(tmp_path):
