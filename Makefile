@@ -12,7 +12,7 @@ NOREPLY := 134591080+AnDeSiTe6001@users.noreply.github.com
 # Git Bash 會把容器裡的路徑改成 Windows 路徑，關掉這個轉換
 export MSYS_NO_PATHCONV := 1
 
-.PHONY: help setup doc check test image ground-truth merge
+.PHONY: help setup doc check test image ground-truth merge prepublish
 
 help: ## 列出所有指令
 	@$(BOOT) -c "import re;[print(f'{m[1]:14}{m[2]}') for l in open('Makefile',encoding='utf-8') if (m:=re.match(r'([a-z-]+):.*## (.+)',l))]"
@@ -43,3 +43,6 @@ ground-truth: ## 用 Fuzzgoat 的 10 個固定輸入驗證 crash 分類
 
 merge: ## 等 CI 全部通過後合併：make merge PR=3
 	$(PY) tools/merge_pr.py $(PR)
+
+prepublish: ## 公開 repo 之前，檢查歷史、Issue、PR 和 Actions 紀錄
+	$(PY) tools/prepublish.py

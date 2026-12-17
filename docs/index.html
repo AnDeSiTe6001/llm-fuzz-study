@@ -251,6 +251,9 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <h1>變更紀錄</h1>
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-17</h3>
+<details class="change" open><summary>公開 repo 之前的檢查工具<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></summary><p><strong>做了什麼</strong>：新增 <code>tools/prepublish.py</code>，用 <code>make prepublish</code> 執行。它檢查每個 commit 的內容、訊息和作者 email，包含沒有合併的 PR；再檢查 Issue、PR、留言和 release 的文字；最後列出可能含有 crash 的 Actions 紀錄和 artifact。它只讀取和列出問題，不會刪除任何東西。</p>
+<p><strong>為什麼</strong>：repo 公開之後，過去的 commit、留言和 Actions 紀錄任何人都看得到，刪除分支也沒有用。先在私有期間查清楚，才決定能不能公開。</p>
+<p><strong>怎麼驗證</strong>：單元測試確認個人資料和失敗的 Fuzzing 紀錄都會被列出。對這個 repo 實際執行一次，所有 commit、Issue 和 PR 都沒有個人資料，唯一列出的是當時還沒跑完的一筆 Fuzzing 紀錄。</p></details>
 <details class="change" open><summary>Crash 分類流程，用 Fuzzgoat 的已知答案驗證<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a></summary><p><strong>做了什麼</strong>：新增 Fuzzgoat 的 harness、8 個「關掉某個 bug」的建置和一個 UBSan 建置，以及分群（<code>triage.py</code>）、標記正確答案（<code>label.py</code>）、評分（<code>score.py</code>）和最小化（<code>minimize.py</code>）。<code>make ground-truth</code> 在映像檔裡重跑 10 個固定輸入。</p>
 <p><strong>為什麼</strong>：主實驗要回報不重複的 crash 數，必須先知道分類流程有多準。官方的 <code>main.c</code> 會先在自己的緩衝區越界，幾乎任何輸入都當掉，所以另外寫 harness。編譯用 <code>-O0</code>，因為開最佳化後 clang 會刪掉讀取空指標的那一行，第四個 bug 就消失了。</p>
 <p><strong>怎麼驗證</strong>：</p>
@@ -258,7 +261,7 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change" open><summary>結果頁：覆蓋率曲線、檢定表和各格式的覆蓋率<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：HTML 新增「主實驗結果」一章，由 <code>tools/results_page.py</code> 讀取實驗輸出自動產生。每個目標有覆蓋率曲線、每次執行的主要指標和檢定表，另外列出 libarchive 每種格式的 branch 覆蓋率。圖表是 SVG，只用標準函式庫產生；滑鼠移動或按左右方向鍵會顯示數值，也可以展開成表格。</p>
 <p><strong>為什麼</strong>：結果一算完就能更新到文件，不需要手動畫圖，也不會抄錯數字。在看到真正的結果之前先決定怎麼呈現，可以避免為了好看而換圖。</p>
 <p><strong>怎麼驗證</strong>：用合成資料產生頁面，在淺色和深色模式截圖檢查。單元測試確認刻度、標籤不重疊、沒有達到門檻的執行會寫明「未達到」，以及同樣的資料永遠產生同樣的頁面。現在還沒有主實驗的資料，所以頁面只顯示「還沒有完成」。</p></details>
-<details class="change" open><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
+<details class="change"><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
 <details class="change"><summary>獨立審查後修正量測與統計<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查量測和統計程式，確認後修正以下問題。</p>
