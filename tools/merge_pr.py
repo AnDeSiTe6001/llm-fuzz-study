@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 
 from check_doc import stale_page
 from gitutil import git, use_utf8_output
@@ -15,6 +16,25 @@ from gitutil import git, use_utf8_output
 
 def gh(*args: str) -> str:
     return subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+def wait_for_checks(number: str, tries: int = 24) -> str | None:
+    """等 CI 結束。全部通過就回傳 None，否則回傳原因。
+
+    連線失敗、或剛推送完還沒有檢查項目時會重試，不能和 CI 失敗混為一談。
+    """
+    while tries:
+        result = subprocess.run(["gh", "pr", "checks", number, "--json", "name,bucket"],
+                                capture_output=True, text=True, encoding="utf-8")
+        checks = json.loads(result.stdout) if result.stdout.strip() else []
+        if failed := [check["name"] for check in checks if check["bucket"] in ("fail", "cancel")]:
+            return f"CI 沒有通過：{'、'.join(failed)}"
+        if checks and all(check["bucket"] != "pending" for check in checks):
+            return None
+        if not checks:
+            tries -= 1
+        time.sleep(5)
+    return f"查不到 CI 狀態：{result.stderr.strip()}"
 
 
 def main(argv: list[str]) -> int:
@@ -31,8 +51,8 @@ def main(argv: list[str]) -> int:
     if pull["isCrossRepository"]:
         print(f"PR #{number} 來自 fork，請先讀過內容，再到 GitHub 網頁合併", file=sys.stderr)
         return 1
-    if subprocess.run(["gh", "pr", "checks", number, "--watch", "--fail-fast", "--interval", "5"]).returncode:
-        print("CI 沒有全部通過，不合併", file=sys.stderr)
+    if problem := wait_for_checks(number):
+        print(f"{problem}，不合併", file=sys.stderr)
         return 1
     # 兩個分支各自的 HTML 都正確，合併之後仍可能過期，所以先在本機算出合併結果再檢查
     git("fetch", "-q", "origin")
