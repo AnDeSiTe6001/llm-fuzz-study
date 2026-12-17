@@ -101,15 +101,16 @@ def test_table(results: Results, target: str) -> str:
     rows = []
     for row in results.stats[target]["tests"]:
         low, high = row["a12_ci"]
-        winner = row["a"] if row["a12"] > 0.5 else row["b"]
-        verdict = f"{winner} 較好" if row["p_holm"] < 0.05 else "沒有顯著差異"
+        verdict = f"{row['better']} 較好" if row["p_holm"] < 0.05 else "沒有顯著差異"
         rows.append(f"<tr><td>{row['a']} 對 {row['b']}</td><td>{TESTS[row['test']]}</td>"
                     f'<td class="num">{row["p"]:.2g}</td><td class="num">{row["p_holm"]:.2g}</td>'
                     f'<td class="num">{row["a12"]:.2f}（{low:.2f}–{high:.2f}）</td>'
                     f"<td>{effect(row['a12'])}</td><td>{verdict}</td></tr>")
     return ('<div class="scroll"><table><thead><tr><th>比較</th><th>檢定</th><th class="num">p</th>'
             '<th class="num">Holm 校正後</th><th class="num">A12（95% 信賴區間）</th><th>效果量</th><th>結論</th></tr>'
-            f'</thead><tbody>{"".join(rows)}</tbody></table></div>')
+            f'</thead><tbody>{"".join(rows)}</tbody></table></div>'
+            f"<p>{row['a']} 和 {row['b']} 每組用相同的種子。{row['pairs']} 組中有 {row['higher']} 組 {row['a']} 較高，"
+            f"每組差距的中位數是 {row['median_change']:+,.1f} 個 branch。</p>")
 
 
 def module_table(results: Results, root: Path) -> str:
