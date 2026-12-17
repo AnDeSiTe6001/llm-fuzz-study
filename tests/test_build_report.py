@@ -22,7 +22,10 @@ def test_name_only_appears_in_the_private_version(monkeypatch, tmp_path):
     (tmp_path / "private.toml").write_text('name = "Test Person"\nstudent_id = "X-1"\n', encoding="utf-8")
     monkeypatch.setattr(build_report, "ROOT", tmp_path)
     assert "Test Person · X-1" in build_report.author(private=True)
-    assert "Test Person" not in build_report.author(private=False)
+    assert "Test Person, X-1" in build_report.cover(private=True)
+    assert "Test Person" not in build_report.author(private=False) + build_report.cover(private=False)
+    assert build_report.destination("report", private=True, draft=False) == tmp_path / "out/Group_ID_FinalReport.pdf"
+    assert build_report.destination("slides", private=False, draft=False) == tmp_path / "report/slides.pdf"
 
 
 @pytest.mark.parametrize("kind", ["report", "slides", "week15"])

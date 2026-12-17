@@ -22,7 +22,7 @@ from gitutil import EMPTY_TREE, commits, git, lines, names, use_utf8_output
 PRIVATE_FILE = Path("private.toml")
 
 BLOCKED_PATHS = [
-    (re.compile(r"[^/]+\.pdf", re.I), "根目錄的 PDF 可能是課程教材或含學號的提案"),
+    (re.compile(r"[^/]+\.pdf|[^/]*guidelines[^/]*\.md", re.I), "根目錄的這類檔案可能是課程教材或含學號的提案"),
     (re.compile(r"make_proposal\.py|private\.toml|private/.*"), "含個人資料的本機檔案"),
     (re.compile(r"(?!regression/)(.*/)?(crash|leak|timeout|oom|slow-unit)-[0-9a-f]{40}.*"),
      "fuzzer 產生的 crash 檔；未公開的漏洞不能進 repo"),

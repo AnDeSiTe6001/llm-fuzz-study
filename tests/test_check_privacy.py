@@ -8,7 +8,8 @@ HOME = "C:" + r"\Users\someone\file"
 
 
 @pytest.mark.parametrize("path", [
-    "Proposal.pdf", "make_proposal.py", "private.toml", "private/notes.md", f"results/crash-{'a' * 40}",
+    "Proposal.pdf", "Final project guidelines .md",
+    "make_proposal.py", "private.toml", "private/notes.md", f"results/crash-{'a' * 40}",
 ])
 def test_blocked_paths(path):
     assert check_file(path, b"", [])

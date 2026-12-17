@@ -1,0 +1,28 @@
+<svg class="pipeline" viewBox="0 0 760 246" role="img" aria-label="The pipeline: a test strategy becomes a prompt, the model writes seeds and a dictionary, four configurations are fuzzed, and coverage and crashes are evaluated">
+<style>
+.pipeline text { font: 12.5px "Segoe UI", sans-serif; fill: var(--ink); }
+.pipeline .head { font-weight: 600; font-size: 13.5px; }
+.pipeline .note { fill: var(--muted); font-size: 11.5px; }
+.pipeline .box { fill: var(--surface); stroke: var(--rule); }
+.pipeline .arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; marker-end: url(#tip); }
+</style>
+<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--muted)"/></marker></defs>
+<text class="head" x="0" y="14">1. Prepare</text>
+<rect class="box" x="0.5" y="26.5" width="224" height="52" rx="4"/><text x="12" y="48">Test strategy</text><text class="note" x="12" y="66">risk levels, partitions, boundaries</text>
+<path class="arrow" d="M112 79V106"/>
+<rect class="box" x="0.5" y="108.5" width="224" height="52" rx="4"/><text x="12" y="130">Language model</text><text class="note" x="12" y="148">writes a generator and a dictionary</text>
+<path class="arrow" d="M112 161V188"/>
+<rect class="box" x="0.5" y="190.5" width="224" height="52" rx="4"/><text x="12" y="212">Sandbox and checks</text><text class="note" x="12" y="230">every seed runs on the ASan build</text>
+<text class="head" x="290" y="14">2. Fuzz: 10 runs each</text>
+<rect class="box" x="290.5" y="26.5" width="196" height="42" rx="4"/><rect x="291" y="27" width="5" height="41" fill="var(--c0)"/><text x="308" y="52">C0 minimal seed</text>
+<rect class="box" x="290.5" y="84.5" width="196" height="42" rx="4"/><rect x="291" y="85" width="5" height="41" fill="var(--c1)"/><text x="308" y="110">C1 LLM seeds</text>
+<rect class="box" x="290.5" y="142.5" width="196" height="42" rx="4"/><rect x="291" y="143" width="5" height="41" fill="var(--c2)"/><text x="308" y="168">C2 LLM seeds + dictionary</text>
+<rect class="box" x="290.5" y="200.5" width="196" height="42" rx="4"/><rect x="291" y="201" width="5" height="41" fill="var(--c3)"/><text x="308" y="226">C3 OSS-Fuzz corpus</text>
+<path class="arrow" d="M225 216H258V105H287"/><path class="arrow" d="M258 163H287"/>
+<text class="head" x="552" y="14">3. Evaluate</text>
+<rect class="box" x="552.5" y="26.5" width="207" height="52" rx="4"/><text x="564" y="48">Coverage replay</text><text class="note" x="564" y="66">on a separate build, over time</text>
+<path class="arrow" d="M656 79V106"/>
+<rect class="box" x="552.5" y="108.5" width="207" height="52" rx="4"/><text x="564" y="130">Exact tests</text><text class="note" x="564" y="148">planned before the runs</text>
+<rect class="box" x="552.5" y="190.5" width="207" height="52" rx="4"/><text x="564" y="212">Crash triage, private report</text><text class="note" x="564" y="230">checked on Fuzzgoat first</text>
+<path d="M487 47H520M487 105H520M487 163H520M487 221H520M520 47V221" fill="none" stroke="var(--muted)" stroke-width="1.4"/><path class="arrow" d="M520 52H549"/><path class="arrow" d="M520 216H549"/>
+</svg>
