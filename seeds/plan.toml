@@ -1,0 +1,83 @@
+# LLM 種子的規格：等價類別、每類的數量、每種格式的風險等級。
+# 等級由 tools/risk.py 的規則算出；提示詞由 llm/generate.py 依這份規格產生。
+
+# 每種格式在每個類別要產生幾個種子
+[counts]
+high = { valid = 4, boundary = 2, semantic = 1, malformed = 1, truncated = 1, oversized = 1 }
+medium = { valid = 2, boundary = 1, semantic = 1, malformed = 1, truncated = 1, oversized = 1 }
+low = { valid = 1, boundary = 1, semantic = 1, malformed = 1, truncated = 1, oversized = 1 }
+
+# ==================== cJSON ====================
+[targets.cjson]
+project = "cJSON"
+harness = "harness/cjson_read_fuzzer.c"
+example = "negative-exponent"
+variety = "another escape, number form, nesting pattern or comment style"
+framing = """
+Write only the JSON text of each seed. The four option bytes in front and the final NUL byte are added \
+afterwards, rotating through all 16 combinations of the options."""
+
+[targets.cjson.partitions]
+valid = "JSON text that the parser accepts, or a feature that `cJSON_Minify` handles"
+boundary = "a number, a string length or a nesting depth at a limit: 0, 1, maximum - 1, maximum, maximum + 1"
+semantic = "follows the JSON grammar, but the meaning is wrong or ambiguous: duplicate names, lone surrogates, numbers outside the range of a double"
+malformed = "breaks the JSON grammar"
+truncated = "valid JSON text cut off in the middle of a token or a container"
+oversized = "a number, string or container that is unusually large for its kind"
+
+[targets.cjson.calls.seeds]
+number = { risk = "medium", about = "numbers with a sign, fraction, exponent or many digits" }
+string = { risk = "high", about = "strings with every kind of escape, surrogate pairs, raw UTF-8 and control characters" }
+container = { risk = "medium", about = "arrays and objects that are empty, nested, mixed or deep" }
+layout = { risk = "high", about = "whitespace, byte order mark, literals, and the comments that cJSON_Minify removes" }
+
+# ==================== libarchive ====================
+[targets.libarchive]
+project = "libarchive"
+harness = "harness/libarchive_fuzzer.cc"
+example = "two-files"
+variety = "another compression method, header version, optional record or extension"
+framing = """
+The fuzzing build ignores checksum errors wherever libarchive can be told to. The formats are detected from the \
+first bytes, and filters can be stacked. These external programs are not available: lrzip, lzop, zstd, grzip."""
+
+[targets.libarchive.partitions]
+valid = "well-formed input that libarchive reads completely"
+boundary = "a length, size, count or nesting field at a limit: 0, 1, maximum - 1, maximum, maximum + 1"
+semantic = "well-formed structure with a wrong meaning: bad checksum, a length that does not match the data, contradictory fields"
+malformed = "broken syntax: wrong signature, illegal field value, missing or misplaced part"
+truncated = "valid input cut off in the middle of a header or of the data"
+oversized = "fields that announce far more data, entries or memory than the input contains"
+
+[targets.libarchive.calls.classic]
+tar = { risk = "high", about = "tar: v7, ustar, GNU and pax, including long names and sparse files" }
+cpio = { risk = "medium", about = "cpio: odc, newc, crc, old binary" }
+ar = { risk = "low", about = "Unix ar: GNU and BSD variants" }
+mtree = { risk = "medium", about = "mtree specifications" }
+warc = { risk = "medium", about = "WARC web archives" }
+lha = { risk = "medium", about = "LHA/LZH: header levels 0 to 3" }
+cab = { risk = "high", about = "Microsoft Cabinet: stored, MSZIP, LZX" }
+
+[targets.libarchive.calls.modern]
+zip = { risk = "high", about = "ZIP: stored and compressed entries, ZIP64, data descriptors, encryption" }
+7zip = { risk = "high", about = "7-Zip: coders, folders, encoded headers, empty files" }
+rar = { risk = "high", about = "RAR 1.5 to 4" }
+rar5 = { risk = "high", about = "RAR 5" }
+xar = { risk = "high", about = "xar: zlib-compressed XML table of contents and heap" }
+iso9660 = { risk = "high", about = "ISO 9660: Rock Ridge, Joliet, zisofs" }
+
+[targets.libarchive.calls.filters]
+gzip = { risk = "low", about = "gzip filter: optional header fields" }
+bzip2 = { risk = "low", about = "bzip2 filter" }
+compress = { risk = "low", about = "Unix compress (.Z, LZW) filter" }
+xz = { risk = "low", about = "xz filter" }
+lzma = { risk = "low", about = "legacy .lzma filter" }
+lzip = { risk = "low", about = "lzip filter" }
+lz4 = { risk = "low", about = "lz4 filter: frame and legacy formats" }
+uu = { risk = "low", about = "uuencode filter, including base64" }
+rpm = { risk = "low", about = "RPM packages: lead, signature and header in front of a compressed cpio" }
+
+[targets.libarchive.notes]
+filters = """
+In this group every row is a filter. The data inside can be a small tar or cpio archive, plain bytes (read as raw \
+data), or another filter."""

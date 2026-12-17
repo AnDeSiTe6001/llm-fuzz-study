@@ -16,7 +16,7 @@ state = "done"
 stage = "測試設計"
 issue = 3
 name = "Test Strategy：風險評估、等價類別、邊界值"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "測試設計"
