@@ -69,12 +69,6 @@ note = "harness 和種子規格已經寫好，主實驗量測完才開始跑，�
 
 [[task]]
 stage = "報告"
-issue = 12
-name = "第 15 週進度報告"
-state = "done"
-
-[[task]]
-stage = "報告"
 issue = 13
 name = "期末報告、投影片、demo"
 state = "doing"

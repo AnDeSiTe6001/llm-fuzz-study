@@ -19,16 +19,19 @@ def test_unknown_chinese_label_is_an_error():
 
 
 def test_name_only_appears_in_the_private_version(monkeypatch, tmp_path):
-    (tmp_path / "private.toml").write_text('name = "Test Person"\nstudent_id = "X-1"\n', encoding="utf-8")
+    private = tmp_path / "private.toml"
+    private.write_text('name = "Test Person"\nstudent_id = "X-1"\n', encoding="utf-8")
     monkeypatch.setattr(build_report, "ROOT", tmp_path)
-    assert "Test Person · X-1" in build_report.author(private=True)
     assert "Test Person, X-1" in build_report.cover(private=True)
-    assert "Test Person" not in build_report.author(private=False) + build_report.cover(private=False)
-    assert build_report.destination("report", private=True, draft=False) == tmp_path / "out/Group_ID_FinalReport.pdf"
+    assert "Test Person" not in build_report.cover(private=False)
     assert build_report.destination("slides", private=False, draft=False) == tmp_path / "report/slides.pdf"
+    with pytest.raises(DocError, match="group_id"):
+        build_report.destination("report", private=True, draft=False)
+    private.write_text('group_id = "Group_7"\n', encoding="utf-8")
+    assert build_report.destination("report", private=True, draft=False) == tmp_path / "out/Group_7_FinalReport.pdf"
 
 
-@pytest.mark.parametrize("kind", ["report", "slides", "week15"])
+@pytest.mark.parametrize("kind", ["report", "slides"])
 def test_every_report_renders_in_english(kind):
     text = build_report.page(kind, ROOT / "results/main", private=False)
     assert not build_report.CHINESE.search(text.split("</style>")[1])

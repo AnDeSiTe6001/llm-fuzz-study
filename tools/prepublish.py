@@ -16,7 +16,7 @@ import check_privacy
 from gitutil import git, use_utf8_output
 
 TEXTS = ("issues?state=all", "issues/comments", "pulls/comments", "comments", "releases")
-SAFE_ARTIFACTS = {"document"}  # CI 產生的說明文件
+SAFE_ARTIFACTS = {"document", "github-pages"}  # CI 產生的說明文件
 
 
 def github(path: str, items: str = ".[]") -> list[dict]:
