@@ -159,7 +159,11 @@ TODO
 
 ## 7. Stage C: a parser outside OSS-Fuzz (RQ3)
 
-TODO
+**Target.** libconfuse is a C library that reads configuration files. Its parser has about 4,500 lines and handles typed values, lists, nested sections, escape sequences and three kinds of comments. When it was chosen, on 17 December 2026, OSS-Fuzz had no such project and the libconfuse repository contained no fuzz harness.
+
+**Setup.** The harness was written for this project. It parses each input twice, once with strict and once with lenient options, and prints the result if parsing succeeded. The `include()` function is left out, because it opens any file that the input names. Without an expert corpus there is no C3, and one night is not enough for a third configuration, so only C0 and C2 are compared: 8 runs each, 3 hours per run. The results are described, not tested.
+
+TODO results of stage C.
 
 ## 8. Testing the project itself
 
@@ -196,7 +200,22 @@ Before the freeze, independent reviewers that had not written the code examined 
 
 ## 10. Project execution
 
-TODO timeline, issues, pull requests, use of AI, cost.
+The proposal spread the work over eight weeks. In fact it was done between 17 and 21 December, and the commit dates show this. Three early decisions made it fit: shorter but more numerous runs, one fuzzing engine for the main experiment, and at most one night for Stage C.
+
+| Date | Work |
+|---|---|
+| 17 December | Pinned builds, test strategy, 20 groups of seeds, experiment runner, measurement, statistics, crash triage, review and rehearsal. Design frozen and main experiment started in the evening |
+| 18 December | Main experiment finished; TODO |
+
+TODO rest of the timeline.
+
+**Tracking.** The work was planned as 14 GitHub issues in 5 milestones. Every change went through a pull request, which a script merges only after CI has passed. A commit that changes anything outside the documentation must also add a note saying what was done, why, and how it was verified; a git hook and CI reject it otherwise. A generator turns these notes, the design and the results into one HTML page, `docs/index.html`, so the documentation is never behind the code.
+
+**Review.** In a one-person project nobody else can approve a pull request. Independent review came from agents that had not written the code (Section 8), and each pull request lists what was checked.
+
+**Use of AI.** Claude Code wrote most of the code and text under the author's direction, and the commit messages say so. The author decided the trade-offs in the design, such as the number and length of the runs, and approved the plan before the implementation started. The seeds came from separate calls to the same model, which had no access to this repository.
+
+**Cost.** Generating the seeds took 63 model calls. At list price they would cost $38.47, of which $35.64 is for libarchive, where the model writes programs for 22 formats. The main experiment used 100 CPU hours on a laptop.
 
 ## 11. Conclusion
 
