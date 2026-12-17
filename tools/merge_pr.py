@@ -61,14 +61,17 @@ def main(argv: list[str]) -> int:
     # 剛推送完時，GitHub API 回報的可能還是上一個 commit，所以直接問遠端分支
     git("fetch", "-q", "origin")
     head = git("rev-parse", f"origin/{pull['headRefName']}").decode().strip()
+    merged = subprocess.run(["git", "merge-tree", "--write-tree", "origin/main", head], capture_output=True, text=True)
+    update = f"請把 main 合併進 {pull['headRefName']}，執行 make doc 再推送"
+    if merged.returncode:  # 有衝突時 GitHub 不會執行 CI，等也沒有用
+        print(f"和 main 有衝突。{update}", file=sys.stderr)
+        return 1
     if problem := wait_for_checks(number, head):
         print(f"{problem}，不合併", file=sys.stderr)
         return 1
     # 兩個分支各自的 HTML 都正確，合併之後仍可能過期，所以先在本機算出合併結果再檢查
-    merged = subprocess.run(["git", "merge-tree", "--write-tree", "origin/main", head], capture_output=True, text=True)
-    error = "和 main 有衝突" if merged.returncode else stale_page(merged.stdout.split()[0])
-    if error:
-        print(f"{error}。請把 main 合併進 {pull['headRefName']}，執行 make doc 再推送", file=sys.stderr)
+    if error := stale_page(merged.stdout.split()[0]):
+        print(f"{error}。{update}", file=sys.stderr)
         return 1
     email = git("config", "user.email").decode().strip()
     gh("pr", "merge", number, "--merge", "--author-email", email, "--match-head-commit", head)

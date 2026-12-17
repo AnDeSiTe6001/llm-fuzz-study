@@ -252,9 +252,10 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-17</h3>
 <details class="change" open><summary>公開 repo 之前的檢查工具<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></summary><p><strong>做了什麼</strong>：新增 <code>tools/prepublish.py</code>，用 <code>make prepublish</code> 執行。它檢查每個 commit 的內容、訊息和作者 email，包含沒有合併的 PR；再檢查 Issue、PR、留言和 release 的文字；最後列出可能含有 crash 的 Actions 紀錄和 artifact。它只讀取和列出問題，不會刪除任何東西。</p>
+<p>另外修正合併工具：PR 和 main 有衝突時，GitHub 不會執行 CI，工具卻會空等兩分鐘，再說「查不到 CI 狀態」。現在先檢查衝突，直接說明要怎麼處理。</p>
 <p><strong>為什麼</strong>：repo 公開之後，過去的 commit、留言和 Actions 紀錄任何人都看得到，刪除分支也沒有用。先在私有期間查清楚，才決定能不能公開。</p>
 <p>第一版只列出失敗的 Fuzzing 紀錄。ClusterFuzzLite 預設不回報逾時，工作會顯示成功，但 log 裡仍有呼叫堆疊，所以改成讀取每一筆 Fuzzing 紀錄的 log。</p>
-<p><strong>怎麼驗證</strong>：單元測試確認個人資料、失敗的紀錄、log 裡有逾時報告的紀錄、重跑過的紀錄都會被列出。對這個 repo 實際執行一次，所有 commit、Issue 和 PR 都沒有個人資料，唯一列出的是一筆顯示成功、但 log 裡有逾時報告的 Fuzzing 紀錄，公開前會刪除。</p></details>
+<p><strong>怎麼驗證</strong>：單元測試確認個人資料、失敗的紀錄、log 裡有逾時報告的紀錄、重跑過的紀錄都會被列出。對這個 repo 實際執行一次，所有 commit、Issue 和 PR 都沒有個人資料，唯一列出的是一筆顯示成功、但 log 裡有逾時報告的 Fuzzing 紀錄，公開前會刪除。合併工具的修正用這個 PR 自己測試：它當時和 main 有衝突，工具立刻指出原因。</p></details>
 <details class="change" open><summary>Crash 分類流程，用 Fuzzgoat 的已知答案驗證<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a></summary><p><strong>做了什麼</strong>：新增 Fuzzgoat 的 harness、8 個「關掉某個 bug」的建置和一個 UBSan 建置，以及分群（<code>triage.py</code>）、標記正確答案（<code>label.py</code>）、評分（<code>score.py</code>）和最小化（<code>minimize.py</code>）。<code>make ground-truth</code> 在映像檔裡重跑 10 個固定輸入。</p>
 <p><strong>為什麼</strong>：主實驗要回報不重複的 crash 數，必須先知道分類流程有多準。官方的 <code>main.c</code> 會先在自己的緩衝區越界，幾乎任何輸入都當掉，所以另外寫 harness。編譯用 <code>-O0</code>，因為開最佳化後 clang 會刪掉讀取空指標的那一行，第四個 bug 就消失了。</p>
 <p><strong>怎麼驗證</strong>：</p>
