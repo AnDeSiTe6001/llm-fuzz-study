@@ -1,0 +1,53 @@
+name: Fuzzing
+
+# 只在會影響 fuzzer 或分類結果的檔案改動時執行，節省 Actions 時間
+on:
+  pull_request:
+    paths:
+      - ".clusterfuzzlite/**"
+      - ".github/workflows/fuzzing.yml"
+      - "docker/**"
+      - "harness/**"
+      - "seeds/**"
+      - "triage/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clusterfuzzlite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: read-all
+    steps:
+      - name: 建置 fuzzer
+        uses: google/clusterfuzzlite/actions/build_fuzzers@v1
+        with:
+          language: c++
+          sanitizer: address
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fuzz 5 分鐘
+        uses: google/clusterfuzzlite/actions/run_fuzzers@v1
+        with:
+          mode: code-change
+          sanitizer: address
+          fuzz-seconds: 300
+          minimize-crashes: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Fuzzgoat 的 bug 是公開的，10 個固定輸入的分類結果必須和已知答案相同
+  triage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: 建置 Fuzzgoat
+        run: docker build -q -f docker/Dockerfile --target fuzzgoat -t fuzzgoat .
+      - name: 核對分類結果
+        run: >
+          docker run --rm --network none -v "$PWD/triage:/opt/triage:ro" fuzzgoat
+          python3 /opt/triage/label.py /fuzzgoat --check /opt/triage/ground_truth.json --jobs 4
