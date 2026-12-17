@@ -121,7 +121,7 @@ th.num, td.heat { padding-right: 0.7rem; }
 <div class="layout">
 <nav aria-label="章節">
 <a href="#overview">專案總覽</a>
-<a href="#results">主實驗結果</a>
+<a href="#results">實驗結果</a>
 <a href="#status">進度</a>
 <a href="#reproduce">重現步驟</a>
 <a href="#test-strategy">測試策略</a>
@@ -144,8 +144,10 @@ th.num, td.heat { padding-right: 0.7rem; }
 <ul><li><strong>Stage A</strong>：Fuzzgoat。四個 bug 是刻意植入的，答案已知，用來驗證 crash 分類流程。</li><li><strong>Stage B</strong>：主實驗，目標是 cJSON（文字格式）和 libarchive（多種二進位格式）。</li><li><strong>Stage C</strong>：用同一套流程測一個不在 OSS-Fuzz 的 parser，最多一個晚上。</li></ul>
 </section>
 <section id="results">
-<h1>主實驗結果</h1>
+<h1>實驗結果</h1>
 <p>主實驗還沒有完成。完成之後，這裡會列出覆蓋率曲線、檢定結果和每種格式的覆蓋率。</p>
+<h2 id="results-2">Stage C：不在 OSS-Fuzz 的目標（RQ3）</h2>
+<p>還沒有執行。主實驗量測完之後才開始。</p>
 </section>
 <section id="status">
 <h1>進度</h1>
@@ -285,6 +287,9 @@ make doc                                                   # 把結果放進這�
 <details class="change"><summary>第 15 週進度報告<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/12">#12</a></summary><p><strong>做了什麼</strong>：寫好一頁的進度報告 <code>report/week15.md</code>，用 <code>tools/build_report.py week15</code> 產生 PDF。內容是目前進度、測試結果、遇到的問題和下一步。</p>
 <p><strong>為什麼</strong>：課程要求進度報告附上 GitHub 連結、測試結果、溝通紀錄和 log。Issue、PR、變更紀錄和 CI 的紀錄就是這個專案的溝通紀錄和 log，所以報告直接連過去。</p>
 <p><strong>怎麼驗證</strong>：每個數字都對照過來源：測試數量取自 CI 的 log，分類分數取自 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a> 的紀錄，試跑數字取自試跑的統計檔。PDF 剛好一頁，不含姓名。試跑的數字標明只用來檢查流程，不是主實驗的結果。</p></details>
+<details class="change"><summary>Stage C 的結果頁<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/11">#11</a></summary><p><strong>做了什麼</strong>：說明文件和英文報告可以顯示 Stage C 的結果：覆蓋率曲線、每種配置的起點與終點，以及 crash 的次數。結果放在 <code>results/stage-c</code>，還沒有資料時只顯示狀態。</p>
+<p><strong>為什麼</strong>：Stage C 沒有專家語料庫，也不做檢定，主實驗的表格不能直接用。先用假資料寫好，跑完之後就不用趕工。</p>
+<p><strong>怎麼驗證</strong>：新增一個單元測試，確認數字正確、超過時間限制的量測不採計、頁面沒有出現 C3，而且英文版沒有殘留中文。主實驗結果頁原有的測試都通過。</p></details>
 <details class="change"><summary>關卡測試：確認沒有變更紀錄的 commit 會被擋下<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/10">#10</a></summary><p><strong>做了什麼</strong>：故意做一個只改程式、不寫變更紀錄的 commit，確認每一道關卡都會擋下它。測試用的 PR <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/25">#25</a> 已關閉，沒有合併。</p>
 <p><strong>為什麼</strong>：這個專案要求每次更動都更新說明文件。檢查程式本身也可能寫錯，所以要實際違反一次規則才知道有沒有用。</p>
 <p><strong>怎麼驗證</strong>：</p>

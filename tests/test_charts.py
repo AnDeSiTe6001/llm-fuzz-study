@@ -3,6 +3,7 @@ import json
 import re
 
 import build_doc
+import build_report
 import charts
 import results_page
 import stats
@@ -80,6 +81,20 @@ def test_crash_table_counts_groups(tmp_path):
     (tmp_path / "crashes.json").write_text(json.dumps({"libarchive": {"C0": row}}), encoding="utf-8")
     cells = re.findall(r'<td class="num">([\d,]+)<', results_page.crash_table(tmp_path))
     assert cells == ["10", "7", "2", "2", "0", "1", "1"]
+
+
+def test_stage_c_needs_neither_tests_nor_an_expert_corpus(tmp_path):
+    (tmp_path / "coverage.csv").write_text("target,config,trial,t,lines,branches,functions,inputs\n" + "".join(
+        f"libconfuse,{config},{trial},{t},0,{base + trial * t},0,1\n"
+        for config, base in (("C0", 100), ("C2", 400)) for trial in (1, 2, 3) for t in (0, 10, 30)), encoding="utf-8")
+    (tmp_path / "trials.csv").write_text("target,seconds\nlibconfuse,20\n", encoding="utf-8")
+    page = results_page.render_stage_c(tmp_path)
+    assert page.count("<figure") == 1 and "C3" not in page
+    cells = re.findall(r'<td class="num">([^<]+)</td>', page[page.rindex("<table>"):])
+    # 起點是種子的覆蓋數；第 30 秒的量測超過時間限制，不採計
+    assert cells == ["3", "100", "120", "110–130", "3", "400", "420", "410–430"]
+    assert not build_report.CHINESE.search(build_report.english(page))
+    assert "還沒有執行" in results_page.render_stage_c(tmp_path / "missing")
 
 
 def test_goals_that_no_run_reached_are_not_drawn(tmp_path):
