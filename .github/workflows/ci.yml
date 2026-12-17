@@ -59,3 +59,23 @@ jobs:
         with:
           name: document
           path: site/
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  # Free 方案的私有 repo 不能用 GitHub Pages，所以公開之後才發布
+  pages:
+    if: ${{ github.event_name == 'push' && !github.event.repository.private }}
+    needs: document
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
