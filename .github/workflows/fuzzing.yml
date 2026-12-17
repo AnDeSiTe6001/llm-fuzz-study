@@ -39,6 +39,21 @@ jobs:
           minimize-crashes: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+  # make crashes 用這兩個版本重播主實驗的所有輸入。這裡只執行最小種子，確認能建置和執行
+  ubsan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: 建置並執行最小種子
+        run: |
+          set -o pipefail
+          for target in cjson libarchive; do
+            docker build -q -f docker/Dockerfile --target "$target-ubsan" -t "$target-ubsan" .
+            docker run --rm --network none -v "$PWD/seeds/$target/C0:/seeds:ro" "$target-ubsan" \
+              sh -c '/out/*_fuzzer /seeds/minimal 2>&1' | grep "^Executed"
+          done
+
   # Fuzzgoat 的 bug 是公開的，10 個固定輸入的分類結果必須和已知答案相同
   triage:
     runs-on: ubuntu-24.04

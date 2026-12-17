@@ -320,6 +320,9 @@ make doc                                                   # 把結果放進這�
 <details class="change"><summary>改用 AFL++ 再確認一次 crash 分類<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a></summary><p><strong>做了什麼</strong>：新增 <code>triage/afl_check.py</code> 和 <code>make afl-check</code>，用 AFL++ 重新 fuzz Fuzzgoat，再用同一套已知答案替分群評分。AFL++ 放在另一個 Docker 階段，不會進入主實驗的映像檔。</p>
 <p><strong>為什麼</strong>：之前的分數只來自 libFuzzer 找到的 crash，而且少了一個 bug，所以 1.000 的 precision 偏樂觀。換一個引擎，可以確認分類流程不依賴 fuzzer。</p>
 <p><strong>怎麼驗證</strong>：AFL++ 跑 8 次、每次 280 秒，存下 100 個 crash 檔，每個檔案都能判定是哪個 bug。8 次合計找到全部 6 個 bug，包括 libFuzzer 那次沒碰到的那一個。分群鍵把兩個上游 bug 併成一群，precision 是 0.887；細分鍵沒有混淆，precision 是 1.000。這證實了先前的判斷：回報數量可以用分群鍵，挑檔案檢查要用細分鍵。</p></details>
+<details class="change"><summary>CI 確認 UBSan 版本能建置<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：CI 多一個工作，建置 cJSON 和 libarchive 的 UBSan 版本，並各執行一次最小種子。</p>
+<p><strong>為什麼</strong>：主實驗結束後，<code>make crashes</code> 要用這兩個版本重播所有輸入，但它們還沒有建置過。主實驗進行中不能在這台電腦上建置，先由 CI 確認，免得到時候才發現問題。</p>
+<p><strong>怎麼驗證</strong>：由這個 PR 的 CI 執行，通過才合併。</p></details>
 <details class="change"><summary>結果頁：覆蓋率曲線、檢定表和各格式的覆蓋率<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：HTML 新增「主實驗結果」一章，由 <code>tools/results_page.py</code> 讀取實驗輸出自動產生。每個目標有覆蓋率曲線、每次執行的主要指標和檢定表，另外列出 libarchive 每種格式的 branch 覆蓋率。圖表是 SVG，只用標準函式庫產生；滑鼠移動或按左右方向鍵會顯示數值，也可以展開成表格。</p>
 <p><strong>為什麼</strong>：結果一算完就能更新到文件，不需要手動畫圖，也不會抄錯數字。在看到真正的結果之前先決定怎麼呈現，可以避免為了好看而換圖。</p>
 <p><strong>怎麼驗證</strong>：用合成資料產生頁面，在淺色和深色模式截圖檢查。單元測試確認刻度、標籤不重疊、沒有達到門檻的執行會寫明「未達到」，以及同樣的資料永遠產生同樣的頁面。現在還沒有主實驗的資料，所以頁面只顯示「還沒有完成」。</p></details>
