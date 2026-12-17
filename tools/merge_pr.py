@@ -23,20 +23,24 @@ def main(argv: list[str]) -> int:
         print("用法：make merge PR=<編號>", file=sys.stderr)
         return 2
     number = argv[0]
-    pull = json.loads(gh("pr", "view", number, "--json", "headRefName,headRefOid,state"))
+    pull = json.loads(gh("pr", "view", number, "--json", "headRefName,headRefOid,state,isCrossRepository"))
     if pull["state"] != "OPEN":
         print(f"PR #{number} 的狀態是 {pull['state']}，不能合併", file=sys.stderr)
         return 1
+    # 下面會在本機執行這個 PR 的文件產生器。fork 的內容來自外部，不能在這裡執行
+    if pull["isCrossRepository"]:
+        print(f"PR #{number} 來自 fork，請先讀過內容，再到 GitHub 網頁合併", file=sys.stderr)
+        return 1
+    if subprocess.run(["gh", "pr", "checks", number, "--watch", "--fail-fast", "--interval", "5"]).returncode:
+        print("CI 沒有全部通過，不合併", file=sys.stderr)
+        return 1
+    # 兩個分支各自的 HTML 都正確，合併之後仍可能過期，所以先在本機算出合併結果再檢查
     git("fetch", "-q", "origin")
     head = pull["headRefOid"]
-    # 兩個分支各自的 HTML 都正確，合併之後仍可能過期，所以先在本機算出合併結果再檢查
     merged = subprocess.run(["git", "merge-tree", "--write-tree", "origin/main", head], capture_output=True, text=True)
     error = "和 main 有衝突" if merged.returncode else stale_page(merged.stdout.split()[0])
     if error:
         print(f"{error}。請把 main 合併進 {pull['headRefName']}，執行 make doc 再推送", file=sys.stderr)
-        return 1
-    if subprocess.run(["gh", "pr", "checks", number, "--watch", "--fail-fast", "--interval", "5"]).returncode:
-        print("CI 沒有全部通過，不合併", file=sys.stderr)
         return 1
     email = git("config", "user.email").decode().strip()
     gh("pr", "merge", number, "--merge", "--author-email", email, "--match-head-commit", head)
