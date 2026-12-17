@@ -1,0 +1,62 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: no-scheme-here
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 1
+
+a
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: x://
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 1
+
+b
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: http://host-only
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 1
+
+c
+
+WARC/1.0
+WARC-Type: nonsense
+WARC-Target-URI: file:///sp ace	name
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 1
+
+d
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///bad-date
+WARC-Date: yesterday
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+Content-Length: 1
+
+e
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///no-length
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000006>
+
+f
+
+WARC/9.x
+WARC-Type: resource
+WARC-Target-URI: file:///bad-version
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000007>
+Content-Length: 1
+
+g
+

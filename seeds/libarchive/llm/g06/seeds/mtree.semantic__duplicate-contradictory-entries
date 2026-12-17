@@ -1,0 +1,13 @@
+#mtree
+./a type=file size=10 mode=0644
+./a type=dir mode=0755
+./a type=file size=20 size=30 uid=1 uid=2
+./b type=file link=elsewhere device=native,1,2
+./c type=link size=99
+./d type=dir size=4096 md5=00000000000000000000000000000000
+./d/../a nochange type=file
+e type=file
+..
+..
+..
+f ignore optional type=dir

@@ -1,0 +1,56 @@
+WARC/1.0
+WARC-Type: warcinfo
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Type: application/warc-fields
+Content-Length: 46
+
+software: seed
+format: WARC File Format 1.0
+
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///seed/dir/file.txt
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Last-Modified: 2020-02-29T12:00:00Z
+Content-Length: 9
+
+file body
+
+WARC/1.0
+WARC-Type: request
+WARC-Target-URI: http://example.com/a
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 18
+
+GET / HTTP/1.1
+
+
+
+WARC/1.0
+WARC-Type: response
+WARC-Target-URI: http://example.com/dir/index.html
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Type: application/http;msgtype=response
+Content-Length: 77
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 13
+
+<html></html>
+
+WARC/1.0
+WARC-Type: metadata
+WARC-Target-URI: http://example.com/a
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 6
+
+k: v
+
+

@@ -1,0 +1,185 @@
+{
+ "cjson": {
+  "groups": 10,
+  "wanted": 340,
+  "kept": 340,
+  "accepted": 243,
+  "missing_classes": [],
+  "partitions": {
+   "valid": {
+    "wanted": 120,
+    "kept": 120,
+    "accepted": 107
+   },
+   "boundary": {
+    "wanted": 60,
+    "kept": 60,
+    "accepted": 57
+   },
+   "semantic": {
+    "wanted": 40,
+    "kept": 40,
+    "accepted": 30
+   },
+   "malformed": {
+    "wanted": 40,
+    "kept": 40,
+    "accepted": 9
+   },
+   "truncated": {
+    "wanted": 40,
+    "kept": 40,
+    "accepted": 0
+   },
+   "oversized": {
+    "wanted": 40,
+    "kept": 40,
+    "accepted": 40
+   }
+  },
+  "median_bytes": 53.0,
+  "dictionary_tokens": [
+   228,
+   233.0,
+   240
+  ],
+  "calls": {
+   "dictionary": {
+    "calls": 10,
+    "rejected": 0,
+    "output_tokens": 41748,
+    "thinking_tokens": 4588,
+    "usd": 0.99,
+    "median_seconds": 29.5
+   },
+   "seeds": {
+    "calls": 10,
+    "rejected": 0,
+    "output_tokens": 81927,
+    "thinking_tokens": 45501,
+    "usd": 1.84,
+    "median_seconds": 69.0
+   }
+  },
+  "similarity": {
+   "seeds": 340,
+   "short": 110,
+   "identical_short": [],
+   "identical": [
+    "g01/container.boundary__array-depth-1000",
+    "g02/container.boundary__nesting-limit-1000",
+    "g03/container.boundary__nesting-limit-1000",
+    "g04/container.boundary__nesting-at-limit",
+    "g07/container.boundary__depth-at-nesting-limit",
+    "g08/container.boundary__nesting-limit-1000",
+    "g09/container.boundary__nesting-limit-1000"
+   ],
+   "similar": {
+    "g01/container.boundary__array-depth-1000": 1.0,
+    "g02/container.boundary__nesting-limit-1000": 1.0,
+    "g03/container.boundary__nesting-limit-1000": 1.0,
+    "g04/container.boundary__nesting-at-limit": 1.0,
+    "g07/container.boundary__depth-at-nesting-limit": 1.0,
+    "g08/container.boundary__nesting-limit-1000": 1.0,
+    "g09/container.boundary__nesting-limit-1000": 1.0
+   },
+   "median": 0.0208,
+   "p95": 0.1538,
+   "max": 1.0
+  }
+ },
+ "libarchive": {
+  "groups": 10,
+  "wanted": 1680,
+  "kept": 1674,
+  "accepted": 628,
+  "missing_classes": [
+   "g03 rar5.semantic",
+   "g03 rar5.truncated",
+   "g03 rar5.oversized",
+   "g08 iso9660.malformed"
+  ],
+  "partitions": {
+   "valid": {
+    "wanted": 500,
+    "kept": 499,
+    "accepted": 411
+   },
+   "boundary": {
+    "wanted": 300,
+    "kept": 299,
+    "accepted": 157
+   },
+   "semantic": {
+    "wanted": 220,
+    "kept": 219,
+    "accepted": 31
+   },
+   "malformed": {
+    "wanted": 220,
+    "kept": 219,
+    "accepted": 8
+   },
+   "truncated": {
+    "wanted": 220,
+    "kept": 219,
+    "accepted": 5
+   },
+   "oversized": {
+    "wanted": 220,
+    "kept": 219,
+    "accepted": 16
+   }
+  },
+  "median_bytes": 460.0,
+  "dictionary_tokens": [
+   245,
+   254.0,
+   266
+  ],
+  "calls": {
+   "classic": {
+    "calls": 10,
+    "rejected": 0,
+    "output_tokens": 414045,
+    "thinking_tokens": 195787,
+    "usd": 8.51,
+    "median_seconds": 313.5
+   },
+   "dictionary": {
+    "calls": 10,
+    "rejected": 0,
+    "output_tokens": 96804,
+    "thinking_tokens": 36122,
+    "usd": 2.13,
+    "median_seconds": 70.0
+   },
+   "filters": {
+    "calls": 10,
+    "rejected": 0,
+    "output_tokens": 294840,
+    "thinking_tokens": 160394,
+    "usd": 6.14,
+    "median_seconds": 224.0
+   },
+   "modern": {
+    "calls": 13,
+    "rejected": 3,
+    "output_tokens": 851012,
+    "thinking_tokens": 478657,
+    "usd": 18.86,
+    "median_seconds": 487
+   }
+  },
+  "similarity": {
+   "seeds": 1674,
+   "short": 3,
+   "identical_short": [],
+   "identical": [],
+   "similar": {},
+   "median": 0.0403,
+   "p95": 0.1463,
+   "max": 0.288
+  }
+ }
+}

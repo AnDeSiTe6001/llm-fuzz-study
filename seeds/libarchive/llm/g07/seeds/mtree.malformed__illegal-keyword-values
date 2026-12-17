@@ -1,0 +1,12 @@
+#mtree
+/set type=bogus mode=99z
+./type type=unknown size=12q
+./device type=char device=plan9,1,2
+./device2 type=char device=linux,1
+./device3 type=char device=native,1,2,3,4
+./digest type=file md5digest=zz112233445566778899aabbccddeeff
+./esc\09\8\777\q type=file mode=+x time=..5
+./empty type= size= mode= link= time= device=
+./noequal size type mode nosuchkeyword=1 =value
+/unset nosuchkeyword type
+./last type=file size=1

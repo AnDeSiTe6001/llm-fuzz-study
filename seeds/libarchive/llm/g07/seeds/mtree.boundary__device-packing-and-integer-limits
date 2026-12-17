@@ -1,0 +1,16 @@
+#mtree
+./t0 type=file size=0 time=0.0 uid=0 gid=0 mode=0
+./t1 type=file size=1 time=9223372036854775807.999999999 mode=07777
+./t2 type=file uid=9223372036854775807 gid=9223372036854775808 mode=010000
+./t3 type=file time=-9223372036854775808.1000000000 uid=-1
+./d0 type=char device=netbsd,4095,1048575
+./d1 type=char device=netbsd,4096,1048576
+./d2 type=char device=freebsd,255,4294902015
+./d3 type=char device=bsdos,255,15,255
+./d4 type=char device=bsdos,4095,4095,255
+./d5 type=block device=386bsd,255,255
+./d6 type=block device=svr4,16383,262143
+./d7 type=block device=svr3,127,255
+./d8 type=block device=solaris,16383,262144
+./d9 type=block device=osf1,4095,1048575
+./da type=block device=hpux,255,16777215

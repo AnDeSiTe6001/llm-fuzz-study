@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """把每次執行留下的輸入依時間順序重播到覆蓋率建置，算出覆蓋率曲線。在容器裡執行。
 
-libFuzzer 的 fork 模式在每個 job 結束時才把新輸入寫進語料庫，檔案時間就是它被找到的時間。
+libFuzzer 的 fork 模式在每個 job 結束時才把新輸入寫進語料庫，所以檔案時間是找到它的那個 job 的結束時間。
 每次執行的起點（t = 0）是種子本身的覆蓋率。
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import itertools
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from run_slot import HARNESS, IGNORE_SIGPIPE, latest_attempt, read_json, seed_folder, write_json
+from run_slot import HARNESS, IGNORE_SIGPIPE, folder_digest, read_json, seed_folder, write_json
+from status import finished_trials
 
 # 只計算函式庫本身的原始碼，不含 harness 和系統標頭檔
 SOURCE = {"cjson": "/src/cjson/cJSON.c", "libarchive": "/src/libarchive/libarchive/"}
@@ -90,12 +94,26 @@ def measure_seeds(target: str, folder: Path, fuzz: Path, cache: Path, digest: st
     """種子的覆蓋率。同一組種子會被多次執行共用，只算一次。"""
     result = cache / f"{target}-{digest[:16]}"
     if not (result / "seeds.json").exists():
+        if folder_digest(folder)[1] != digest:
+            sys.exit(f"{folder} 的內容和執行當時不同，無法算出起點的覆蓋率")
         shutil.rmtree(result, ignore_errors=True)
         result.mkdir(parents=True)
         replayer = Replayer(target, fuzz, result)
         replayer.add(sorted(folder.iterdir()))
         write_json(result / "seeds.json", {"files": replayer.by_file(), "lost": replayer.lost})
     return result
+
+
+def failures(done: dict) -> dict[str, int]:
+    """有幾個 job 以 crash、逾時、記憶體超量結束。
+
+    libFuzzer 先印出累計次數，才加上剛結束的那個 job，所以最後一個 job 要另外補上。
+    它的結果就是整個程序的結束碼：70 是逾時，71 是記憶體超量，其他非 0 的值是 crash。
+    """
+    counts = {kind: done.get(kind, 0) for kind in ("crashes", "timeouts", "ooms")}
+    if code := done["exit_code"]:
+        counts[{70: "timeouts", 71: "ooms"}.get(code, "crashes")] += 1
+    return counts
 
 
 def measure_trial(folder: Path, fuzz: Path, seeds: Path) -> dict:
@@ -107,24 +125,18 @@ def measure_trial(folder: Path, fuzz: Path, seeds: Path) -> dict:
         files = base["files"]
         for second, group in group_by_second(folder / "corpus", started["time"]):
             replayer.add(group)
-            files = replayer.by_file()
-            points.append({"t": second, **covered(files), "inputs": points[-1]["inputs"] + len(group)})
+            found = replayer.by_file()
+            points.append({"t": second, **covered(found), "inputs": points[-1]["inputs"] + len(group)})
+            if second <= started["seconds"]:
+                files = found  # 時間到之後才寫入的輸入不採計，和 stats.py 相同
     return {**{key: started[key] for key in ("target", "config", "trial", "seconds", "seed_files", "seed_sha256")},
             "attempt": int(folder.parent.name.split("-")[1]), "block": folder.parent.parent.name,
-            **{key: done.get(key) for key in ("elapsed", "execs", "crashes", "timeouts", "ooms", "memory_peak")},
-            "crash_files": sum(1 for _ in (folder / "crashes").iterdir()),
+            "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(done["time"])),
+            **{key: done.get(key) for key in ("elapsed", "execs", "memory_peak")}, **failures(done),
+            **{f"{kind}_files": sum(1 for _ in (folder / "crashes").glob(f"{kind}-*"))
+               for kind in ("crash", "timeout", "oom")},
             "lost_seeds": len(base["lost"]), "lost_inputs": len(replayer.lost),
             "points": points, "files": files}
-
-
-def finished_trials(campaign: Path) -> list[Path]:
-    """只取完整 block 的最後一次嘗試。"""
-    folders = []
-    for block in read_json(campaign / "schedule.json")["blocks"]:
-        attempt = latest_attempt(campaign / block["id"], len(block["slots"]))
-        if attempt.all("done"):
-            folders += [attempt.slot(slot) for slot in attempt.slots]
-    return folders
 
 
 def write_tables(results: list[dict], out: Path) -> None:
@@ -137,8 +149,9 @@ def write_tables(results: list[dict], out: Path) -> None:
             for point in run["points"]:
                 table.writerow([run["target"], run["config"], run["trial"],
                                 *(point[key] for key in ("t", *KINDS, "inputs"))])
-    columns = ["target", "config", "trial", "block", "attempt", "seconds", "elapsed", "seed_files", "lost_seeds",
-               "lost_inputs", "execs", "crashes", "timeouts", "ooms", "crash_files", "memory_peak", "seed_sha256"]
+    columns = ["target", "config", "trial", "block", "attempt", "finished", "seconds", "elapsed", "seed_files",
+               "lost_seeds", "lost_inputs", "execs", "crashes", "timeouts", "ooms", "crash_files", "timeout_files",
+               "oom_files", "memory_peak", "seed_sha256"]
     with (out / "trials.csv").open("w", newline="") as stream:
         table = csv.DictWriter(stream, columns, extrasaction="ignore", lineterminator="\n")
         table.writeheader()
@@ -157,10 +170,14 @@ def main() -> None:
     parser.add_argument("--seeds", type=Path, default=Path("/seeds"))
     args = parser.parse_args()
 
-    cache = args.campaign / "coverage"
-    cache.mkdir(exist_ok=True)
     trials = finished_trials(args.campaign)
     info = {folder: read_json(folder / "started.json") for folder in trials}
+    # 量測程式或覆蓋率建置改變之後，舊的結果不能沿用，所以用兩者的 hash 當資料夾名稱
+    version = hashlib.sha256(Path(__file__).read_bytes())
+    for target in sorted({started["target"] for started in info.values()}):
+        version.update((args.fuzz / target / "coverage" / HARNESS[target]).read_bytes())
+    cache = args.campaign / "coverage" / version.hexdigest()[:12]
+    cache.mkdir(parents=True, exist_ok=True)
 
     with ThreadPoolExecutor(args.jobs) as pool:
         seed_jobs = {}

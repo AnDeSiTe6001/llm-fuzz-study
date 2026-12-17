@@ -1,0 +1,54 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///ok
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 2
+
+ok
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///has space	and tab
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 2
+
+sp
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: ://
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 9
+
+no scheme
+
+WARC/1.0
+WARC-Type: nonsense
+WARC-Target-URI: file:///t
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 2
+
+??
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///m
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Last-Modified: yesterday
+Content-Length: 9
+
+bad mtime
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///n
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+
+no length
+

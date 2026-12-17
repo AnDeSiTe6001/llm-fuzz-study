@@ -1,0 +1,10 @@
+From: user@example.com
+Subject: an archive
+
+The file is attached below.
+
+begin-base64 600 hello.tar.gz
+H4sIAADxU2UCA8tIzcnJ1yupKGGgHTAAAjMTExBtaG5qgExDgLEBg6GJqZGJ
+ubmBiQFQ3NDI3NiEQcGAgQ6gtLgksQjolNLi1CL86vDLQ70Cp4cIyADFv0Ja
+UX6uQqICMCQUclNzk1KLuBhGwSgYBaNgFAxrAADQIRlIAAgAAA==
+====

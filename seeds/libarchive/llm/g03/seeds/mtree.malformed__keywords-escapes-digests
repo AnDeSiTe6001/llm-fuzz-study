@@ -1,0 +1,12 @@
+#mtree
+./good type=file mode=0644
+./esc\9\x\04\\\s\#\M-a type=file
+./dig type=file md5=abc sha1=zz00000000000000000000000000000000000000 sha256=
+./key type=banana mode=rwx uid=abc time=. unknown=1 =5 size
+./dev type=char device=plan9,1,2 resdevice=netbsd,1
+./dev2 type=block device=native,1,2,3,4,5
+	type=file
+/set
+/unset all nothing
+./more type=file
+/include other

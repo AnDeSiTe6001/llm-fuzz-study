@@ -1,0 +1,9 @@
+!<arch>
+//              1715941230  1000  1000  100644  39        `
+first_long_name.o/
+second_long_name.o/
+
+/6              1715941230  1000  1000  100644  20        `
+offset inside a name/18             1715941230  1000  1000  100644  22        `
+offset at a terminator/4000           1715941230  1000  1000  100644  21        `
+offset past the table

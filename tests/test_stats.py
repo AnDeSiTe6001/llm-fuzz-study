@@ -3,7 +3,19 @@ import math
 import random
 
 import pytest
-from stats import a12, a12_interval, analyse, auc, compare, doubled_ranks, holm, mann_whitney, time_to, wilcoxon
+from stats import (
+    a12,
+    a12_interval,
+    analyse,
+    auc,
+    compare,
+    doubled_ranks,
+    holm,
+    load_curves,
+    mann_whitney,
+    time_to,
+    wilcoxon,
+)
 
 
 @pytest.mark.parametrize("size", [3, 4, 5, 10])
@@ -69,13 +81,38 @@ def test_a12_means_better_even_when_smaller_is_better():
     assert [row["test"] for row in rows] == ["mann-whitney", "mann-whitney", "wilcoxon"]
 
 
+def make_curves(trials):
+    return {"cjson": {config: {trial: [(0, base + trial), (10, base + 20), (101, 999)] for trial in trials}
+                      for config, base in (("C0", 0), ("C1", 50), ("C2", 50), ("C3", 60))}}
+
+
+PLAN = {"cjson": {"seconds": 100, "threshold": 70}}
+
+
 def test_whole_analysis():
-    curves = {"cjson": {config: {trial: [(0, base + trial), (10, base + 20), (101, 999)] for trial in range(1, 11)}
-                        for config, base in (("C0", 0), ("C1", 50), ("C2", 50), ("C3", 60))}}
-    report = analyse(curves, {"cjson": {"seconds": 100, "threshold": 70}})["cjson"]
+    curves = make_curves(range(1, 11))
+    report = analyse(curves, PLAN, curves)["cjson"]
     assert report["primary"] == "time_to_threshold"
     assert report["metrics"]["time_to_threshold"]["C0"]["median"] == 101
     # 時間到之後才寫入的輸入（第 101 秒）不採計
-    assert report["metrics"]["final"]["C0"]["median"] == 20
+    assert report["metrics"]["final"]["C0"]["median"] == report["metrics"]["final_lines"]["C0"]["median"] == 20
     assert report["tests"][0]["p"] == pytest.approx(2 / math.comb(20, 10))
     assert report["tests"][2]["p"] == 1
+
+
+@pytest.mark.parametrize(("trials", "tested"), [(6, False), (7, True)])
+def test_too_few_runs_are_described_but_not_tested(trials, tested):
+    report = analyse(make_curves(range(1, trials + 1)), PLAN)["cjson"]
+    assert bool(report["tests"]) == tested and bool(report["not_tested"]) != tested
+    assert report["metrics"]["final"]["C0"]["n"] == trials
+
+
+def test_target_without_a_finished_block_is_skipped():
+    assert list(analyse(make_curves(range(1, 11)), {"libarchive": {"seconds": 1}, **PLAN})) == ["cjson"]
+
+
+def test_duplicated_rows_are_an_error(tmp_path):
+    rows = ["target,config,trial,t,branches", "cjson,C0,1,0,5", "cjson,C0,1,3,6"]
+    (tmp_path / "coverage.csv").write_text("\n".join([*rows, *rows[1:]]))
+    with pytest.raises(ValueError, match="重複"):
+        load_curves(tmp_path / "coverage.csv")

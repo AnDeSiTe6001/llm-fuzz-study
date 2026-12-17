@@ -1,0 +1,9 @@
+/set uid=0 gid=0
+type=dir mode=0755 ./
+type=char mode=0666 device=native,1,3 ./dev/null
+type=block mode=0660 device=linux,8,1 ./dev/sda1
+type=char mode=0600 device=freebsd,0x10,0x20 ./dev/fbsd
+type=char mode=0600 device=netbsd,4,5 ./dev/nbsd
+type=block mode=0600 device=bsdos,1,2,3 ./dev/bsdos
+type=char mode=0600 device=0x1234 ./dev/plain
+type=file inode=77 resdevice=native,8,2 size=3 ./etc/file

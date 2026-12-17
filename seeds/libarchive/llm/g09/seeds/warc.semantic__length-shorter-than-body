@@ -1,0 +1,29 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///dup
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Last-Modified: 2031-01-01T00:00:00Z
+WARC-Type: metadata
+Content-Length: 16
+
+duplicate length
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///short
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 9
+
+this body is longer than announced
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///after
+WARC-Date: 2024-05-17T10:20:30Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Content-Length: 12
+
+unreachable?
+

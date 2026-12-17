@@ -9,11 +9,13 @@ import argparse
 import csv
 import json
 import random
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median, quantiles
 
 COMPARISONS = (("C1", "C0"), ("C2", "C0"), ("C2", "C1"))
+MIN_RUNS, MIN_PAIRS = 5, 7  # 低於分析計畫規定的樣本數就只描述，不做檢定
 EPSILON = 1e-9
 
 
@@ -100,6 +102,13 @@ def summary(values: list[float]) -> dict:
     return {"n": len(values), "median": median(values), "q1": low, "q3": high, "values": values}
 
 
+def within(by_config: dict[str, dict[int, list]], seconds: int) -> dict[str, dict[int, list]]:
+    """只留下時間限制以內的點，配置和執行編號依序排列。"""
+    return {config: {trial: [point for point in points if point[0] <= seconds]
+                     for trial, points in sorted(trials.items())}
+            for config, trials in sorted(by_config.items())}
+
+
 def compare(by_config: dict[str, dict[int, float]], larger_is_better: bool) -> list[dict]:
     """三組事先決定的比較。A12 一律表示「前者較好」的機率。"""
     sign = 1 if larger_is_better else -1
@@ -120,36 +129,57 @@ def compare(by_config: dict[str, dict[int, float]], larger_is_better: bool) -> l
     return rows
 
 
-def load_curves(path: Path) -> dict:
-    """{目標: {配置: {trial: [(秒, branch 數), ...]}}}"""
+def shortage(by_config: dict[str, dict[int, float]]) -> str | None:
+    """樣本數不足時回傳說明。兩個條件缺一個，這個目標的三個檢定就都不做。"""
+    runs = min(len(by_config[config]) for config in ("C0", "C1", "C2"))
+    pairs = len(by_config["C1"].keys() & by_config["C2"].keys())
+    if runs >= MIN_RUNS and pairs >= MIN_PAIRS:
+        return None
+    return (f"每種配置 {runs} 次、C1 和 C2 配對 {pairs} 組，"
+            f"少於分析計畫的最低要求（{MIN_RUNS} 次、{MIN_PAIRS} 組），所以只描述，不做檢定")
+
+
+def load_curves(path: Path, kind: str = "branches") -> dict:
+    """{目標: {配置: {trial: [(秒, 覆蓋數), ...]}}}"""
     curves: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     with path.open(newline="") as stream:
         for row in csv.DictReader(stream):
-            curves[row["target"]][row["config"]][int(row["trial"])].append((int(row["t"]), int(row["branches"])))
+            points, second = curves[row["target"]][row["config"]][int(row["trial"])], int(row["t"])
+            if points and second <= points[-1][0]:
+                raise ValueError(f"{row['target']} {row['config']} 第 {row['trial']} 次的時間沒有遞增，資料可能重複")
+            points.append((second, int(row[kind])))
     return curves
 
 
-def analyse(curves: dict, plan: dict) -> dict:
-    """plan 是 {目標: {"seconds": 秒數, "threshold": branch 門檻或 None}}。有門檻就以達到門檻的時間為主要指標。"""
+def analyse(curves: dict, plan: dict, lines: dict | None = None) -> dict:
+    """plan 是 {目標: {"seconds": 秒數, "threshold": branch 門檻或 None}}。有門檻就以達到門檻的時間為主要指標。
+
+    curves 是 branch 的曲線；給了 lines 就多列出最終的 line 覆蓋數。
+    """
     report = {}
     for target, settings in plan.items():
+        if target not in curves:
+            print(f"{target}：沒有完整的 block，略過", file=sys.stderr)
+            continue
         seconds, threshold = settings["seconds"], settings.get("threshold")
         metrics = {"auc": lambda points, s=seconds: auc(points, s), "final": lambda points: points[-1][1]}
         if threshold:
             metrics["time_to_threshold"] = lambda points, s=seconds, g=threshold: time_to(points, g, s)
         # 最後一個 job 會超過時間限制，超過的長短每次不同，所以只採計時間內寫入的輸入
-        inside = {config: {trial: [point for point in points if point[0] <= seconds]
-                           for trial, points in sorted(trials.items())}
-                  for config, trials in sorted(curves[target].items())}
+        inside = within(curves[target], seconds)
         values = {name: {config: {trial: metric(points) for trial, points in trials.items()}
                          for config, trials in inside.items()}
                   for name, metric in metrics.items()}
+        if lines:
+            values["final_lines"] = {config: {trial: points[-1][1] for trial, points in trials.items()}
+                                     for config, trials in within(lines[target], seconds).items()}
         primary = "time_to_threshold" if threshold else "auc"
+        reason = shortage(values[primary])
         report[target] = {
-            **settings, "primary": primary,
+            **settings, "primary": primary, "not_tested": reason,
             "metrics": {name: {config: summary(list(trials.values())) for config, trials in by_config.items()}
                         for name, by_config in values.items()},
-            "tests": compare(values[primary], larger_is_better=primary != "time_to_threshold"),
+            "tests": [] if reason else compare(values[primary], larger_is_better=primary != "time_to_threshold"),
             # RQ2 只描述和 C3 的差距，不做檢定
             "versus_c3": [{"a": config, "b": "C3", "metric": name,
                            "a12": a12(list(values[name][config].values()), list(values[name]["C3"].values())),
@@ -165,7 +195,8 @@ def main() -> None:
     parser.add_argument("folder", type=Path, help="含有 coverage.csv 的資料夾，結果寫到同一處的 stats.json")
     parser.add_argument("--plan", type=Path, default=Path(__file__).with_name("analysis.json"))
     args = parser.parse_args()
-    report = analyse(load_curves(args.folder / "coverage.csv"), json.loads(args.plan.read_text(encoding="utf-8")))
+    table, plan = args.folder / "coverage.csv", json.loads(args.plan.read_text(encoding="utf-8"))
+    report = analyse(load_curves(table), plan, load_curves(table, "lines"))
     (args.folder / "stats.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 

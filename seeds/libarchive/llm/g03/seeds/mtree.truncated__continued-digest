@@ -1,0 +1,6 @@
+#mtree
+/set type=file mode=0644
+./whole size=4
+./cut size=10 \
+   sha256=0123456789abcdef \
+   md5=0123456

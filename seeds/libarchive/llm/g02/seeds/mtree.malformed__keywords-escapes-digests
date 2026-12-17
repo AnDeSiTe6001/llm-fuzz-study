@@ -1,0 +1,10 @@
+#mtree
+./ok type=file size=1
+./esc\9\x\04 type=file
+./badtype type=widget
+./digest type=file md5digest=12zz sha1digest=abc
+./dev type=block device=plan9,1 
+./dev2 type=block device=linux,1,2,3,4
+./noval type= size mode=rwx time=. unknown=1 =x
+/unset type nothing-set
+/frobnicate all

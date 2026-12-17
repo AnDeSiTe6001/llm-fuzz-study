@@ -150,6 +150,12 @@ def folder_digest(folder: Path) -> tuple[int, str]:
     return len(files), digest.hexdigest()
 
 
+def dictionary_digest(seeds: Path, run: dict) -> str | None:
+    if run["config"] != "C2":
+        return None
+    return hashlib.sha256((seed_folder(seeds, run).parent / "dict.txt").read_bytes()).hexdigest()
+
+
 def cgroup(name: str, key: str | None = None) -> int | None:
     """讀容器的資源用量；不在 cgroup v2 裡執行時回傳 None。"""
     try:
@@ -218,7 +224,7 @@ def run_trial(attempt: Attempt, slot: int, run: dict, seconds: int, fuzz: Path, 
     options = f"{os.environ.get('ASAN_OPTIONS', '')}:symbolize=0".lstrip(":")
     start = time.time()
     attempt.mark(slot, "started", **run, seconds=seconds, command=command, asan_options=options,
-                 seed_files=count, seed_sha256=digest)
+                 seed_files=count, seed_sha256=digest, dict_sha256=dictionary_digest(seeds, run))
     with (folder / "fuzzer.log").open("wb") as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, cwd=scratch, start_new_session=True,
                                    env={**os.environ, "TMPDIR": scratch, "ASAN_OPTIONS": options}, **IGNORE_SIGPIPE)

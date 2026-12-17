@@ -1,0 +1,31 @@
+#mtree
+/set type=file uid=1000 gid=1000 mode=0644 nlink=1
+.  type=dir mode=0755
+    sub\040dir type=dir mode=u=rwx,go=rx
+        file.txt size=12 time=1715941230.5 \
+            cksum=1234567 flags=uchg,nodump
+        digests md5digest=0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a sha1digest=1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b rmd160digest=2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c \
+            sha256digest=3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d sha384digest=4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e sha512digest=5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f
+        link type=link link=file.txt
+    ..
+/unset uid gid
+/set uname=user gname=group
+    dev-native type=block device=native,1,2
+    dev-386bsd type=char device=386bsd,1,2
+    dev-4bsd type=block device=4bsd,1,2
+    dev-freebsd type=char device=freebsd,1,2
+    dev-hpux type=block device=hpux,1,2
+    dev-isc type=char device=isc,1,2
+    dev-linux type=block device=linux,1,2
+    dev-netbsd type=char device=netbsd,1,2
+    dev-osf1 type=block device=osf1,1,2
+    dev-sco type=char device=sco,1,2
+    dev-solaris type=block device=solaris,1,2
+    dev-sunos type=char device=sunos,1,2
+    dev-svr3 type=block device=svr3,1,2
+    dev-svr4 type=char device=svr4,1,2
+    dev-ultrix type=block device=ultrix,1,2
+    dev-bsdos type=block device=bsdos,1,2,3
+    pipe type=fifo optional
+    sock type=socket nochange
+..

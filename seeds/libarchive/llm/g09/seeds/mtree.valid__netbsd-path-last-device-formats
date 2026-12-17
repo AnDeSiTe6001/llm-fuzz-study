@@ -1,0 +1,8 @@
+type=dir mode=0755 uid=0 gid=0 ./dev
+type=char mode=0666 device=linux,1,3 uid=0 ./dev/null
+type=block mode=0660 device=netbsd,8,1 gid=5 ./dev/sd0
+type=char mode=0600 device=freebsd,4,64 ./dev/tty
+type=char mode=0600 device=0x1234 ./dev/raw
+type=char mode=0600 device=bsdos,7,1,2 ./dev/unit
+type=file mode=0644 size=12 time=1700000000.5 ./etc/motd
+type=link mode=0777 link=motd ./etc/issue

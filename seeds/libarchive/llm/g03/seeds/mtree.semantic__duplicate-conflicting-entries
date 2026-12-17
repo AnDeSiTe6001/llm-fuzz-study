@@ -1,0 +1,12 @@
+#mtree
+./a type=file size=10 mode=0644
+./a type=file size=20 uid=5 mode=0600
+./a type=dir mode=0755
+./b type=link size=99 device=netbsd,1,2
+./c type=file link=elsewhere nochange optional
+d type=dir
+    ../escape type=file
+..
+..
+..
+after type=file contents=./no-such-file-for-seed size=3

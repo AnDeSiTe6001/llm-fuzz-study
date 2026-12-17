@@ -1,0 +1,15 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///complete
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 8
+
+complete
+
+WARC/1.0
+WARC-Type: response
+WARC-Target-URI: http://example.com/cut
+WARC-Date: 2024-01-02T03:04:06Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Len

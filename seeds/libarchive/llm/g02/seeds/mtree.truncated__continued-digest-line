@@ -1,0 +1,5 @@
+#mtree
+/set type=file mode=0644
+./one size=1
+./two size=2 \
+   sha512digest=c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c

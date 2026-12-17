@@ -1,0 +1,42 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2023-11-14T22:13:20Z
+Content-Length: 6
+
+no uri
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: no-scheme here
+Content-Length: 7
+
+bad uri
+
+WARC/1.0
+WARC-Type: nonsense
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/x
+Content-Length: 12
+
+unknown type
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/good
+Content-Length: 4
+
+good
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+WARC-Target-URI: http://example.com/y
+
+no date or length
+

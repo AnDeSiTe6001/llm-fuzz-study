@@ -1,0 +1,6 @@
+#mtree
+/set type=file uid=0
+./seed-a size=1 mode=0644
+./seed-b size=2 \
+    time=1700000000.0 \
+    sha256digest=e3b0c44298fc1c \

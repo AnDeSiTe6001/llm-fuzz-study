@@ -1,0 +1,40 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///dup
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 4
+WARC-Type: metadata
+WARC-Target-URI: file:///other
+Last-Modified: 2035-01-01T00:00:00Z
+Content-Length: 4
+
+body
+
+WARC/1.0
+WARC-Type: warcinfo
+WARC-Target-URI: file:///info
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 18
+
+info with a target
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///short
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 9
+
+this body is longer than announced
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: file:///tail
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 4
+
+tail
+

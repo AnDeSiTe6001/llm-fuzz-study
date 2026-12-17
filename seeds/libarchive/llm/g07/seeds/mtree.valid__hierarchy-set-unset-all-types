@@ -1,0 +1,17 @@
+#mtree v2.0
+# comment line
+/set type=file uid=0 gid=0 uname=root gname=wheel mode=0644 nlink=1
+.               type=dir mode=0755 nlink=3 time=1700000000.123456789
+    file\040one  size=7 time=1700000000.5 flags=uchg,nodump \
+                cksum=1234567 md5digest=9a0364b9e99bb480dd25e1f0284c8555 \
+                sha1digest=040f06fd774092478d450774f5ba30c5da78acc8
+    link        type=link mode=0777 link=file\040one
+/unset uname gname
+    sub         type=dir mode=u=rwx,go=rx
+        fifo    type=fifo mode=0600
+        sock    type=socket
+        tty     type=char device=linux,4,64
+        disk    type=block device=0x801
+        opt     optional nochange ignore
+    ..
+..

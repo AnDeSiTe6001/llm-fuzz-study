@@ -2,7 +2,8 @@ import csv
 import os
 
 import measure
-from measure import covered, finished_trials, group_by_second, write_tables
+import pytest
+from measure import covered, failures, finished_trials, group_by_second, write_tables
 from run_slot import Attempt, write_json
 
 
@@ -54,3 +55,54 @@ def test_tables(tmp_path):
     with (tmp_path / "coverage.csv").open() as stream:
         assert list(csv.reader(stream))[1] == ["cjson", "C1", "2", "0", "1", "2", "3", "4"]
     assert '"cjson/C1/2":{"cJSON.c":[[1,5],[2,6],[3,7]]}' in (tmp_path / "modules.json").read_text()
+
+
+def test_result_of_the_last_job_is_counted():
+    # 最後一個 job 的結果只出現在結束碼，不在 libFuzzer 印出的累計次數裡
+    counts = {"crashes": 2, "timeouts": 1}
+    assert failures({**counts, "exit_code": 0}) == {"crashes": 2, "timeouts": 1, "ooms": 0}
+    assert failures({**counts, "exit_code": 70})["timeouts"] == 2
+    assert failures({**counts, "exit_code": 71})["ooms"] == 1
+    assert failures({**counts, "exit_code": 1})["crashes"] == 3
+
+
+class FakeReplayer:
+    """重播 n 個檔案就覆蓋 n 行。"""
+
+    def __init__(self, *_):
+        self.files, self.lost = 1, []
+
+    def add(self, files):
+        self.files += len(files)
+
+    def by_file(self):
+        return {"a.c": {kind: [self.files, 9] for kind in measure.KINDS}}
+
+
+def test_module_coverage_stops_at_the_time_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(measure, "Replayer", FakeReplayer)
+    attempt = Attempt(tmp_path / "b", 1, 1)
+    attempt.mark(0, "started", target="cjson", config="C0", trial=1, seconds=60, seed_files=1, seed_sha256="x")
+    attempt.mark(0, "done", exit_code=0)
+    folder, seeds = attempt.slot(0), tmp_path / "seeds"
+    (folder / "crashes").mkdir()
+    for name in ("crash-1", "timeout-1", "timeout-2"):
+        (folder / "crashes" / name).write_bytes(b"")
+    start = measure.read_json(folder / "started.json")["time"]
+    (folder / "corpus").mkdir()
+    for name, second in (("early", 10), ("late", 70)):
+        (folder / "corpus" / name).write_bytes(b"")
+        os.utime(folder / "corpus" / name, (start + second, start + second))
+    seeds.mkdir()
+    write_json(seeds / "seeds.json", {"files": FakeReplayer().by_file(), "lost": []})
+    result = measure.measure_trial(folder, tmp_path, seeds)
+    assert [point["lines"] for point in result["points"]] == [1, 2, 3]
+    assert result["files"]["a.c"]["lines"] == [2, 9]
+    assert (result["crash_files"], result["timeout_files"], result["oom_files"]) == (1, 2, 0)
+
+
+def test_changed_seeds_are_not_replayed(tmp_path):
+    (tmp_path / "seeds").mkdir()
+    (tmp_path / "seeds/a").write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="不同"):
+        measure.measure_seeds("cjson", tmp_path / "seeds", tmp_path, tmp_path / "cache", "0" * 64)

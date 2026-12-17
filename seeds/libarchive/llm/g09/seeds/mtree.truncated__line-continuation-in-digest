@@ -1,0 +1,6 @@
+#mtree
+/set type=file uid=0
+whole size=1 mode=0644
+cut size=2 \
+    mode=0600 \
+    sha256digest=2cf24dba5fb0a30e26e8

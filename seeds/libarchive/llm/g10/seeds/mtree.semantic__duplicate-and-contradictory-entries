@@ -1,0 +1,13 @@
+#mtree
+./seed-dup type=file size=10 mode=0644
+./seed-dup type=dir size=20 mode=0755
+./seed-dup type=file size=30 link=elsewhere
+./seed-hash type=file sha1digest=da39 md5=zz398cd98f00b204e9800998ecf8427e
+./seed-hash2 type=file sha512=00 sha384digest=0011223344
+./seed-dev type=file device=linux,1,3 contents=./seed-dup
+..
+..
+seed-above type=dir
+..
+..
+seed-end type=file size=5 size=6

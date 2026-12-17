@@ -1,0 +1,39 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/dup
+Content-Length: 10
+WARC-Type: request
+Last-Modified: 2099-01-01T00:00:00Z
+Content-Length: 4
+
+0123456789
+
+WARC/1.0
+WARC-Type: response
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+WARC-Date: 2023-02-31T25:61:61Z
+WARC-Target-URI: http://example.com/dup
+Content-Length: 15
+
+not http at all
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/short
+Content-Length: 6
+
+longer than announced
+
+WARC/1.0
+WARC-Type: resource
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+WARC-Date: 2023-11-14T22:13:20Z
+WARC-Target-URI: http://example.com/lost
+Content-Length: 4
+
+lost
+

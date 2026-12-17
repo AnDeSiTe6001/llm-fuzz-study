@@ -1,0 +1,18 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "turns": 2,
+ "stop_reason": "end_turn",
+ "seconds": 546,
+ "usage": {
+  "input": 6,
+  "cache_write_5m": 0,
+  "cache_write_1h": 66931,
+  "cache_read": 2850,
+  "output": 71370,
+  "thinking": 41156
+ },
+ "prompt_sha256": "ba266e457ece9f7716a355254179b3757712f743d7200d92391a22e5bf5fe4d7",
+ "date": "2026-12-17",
+ "rejected": "回應裡有 0 個程式碼區塊，應該只有 1 個"
+}

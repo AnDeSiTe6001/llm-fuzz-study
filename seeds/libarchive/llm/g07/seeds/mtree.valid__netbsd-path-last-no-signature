@@ -1,0 +1,6 @@
+type=dir mode=0755 uid=0 gid=0 time=1700000000.0 ./etc
+type=file mode=0644 size=7 sha256digest=ed7002b439e9ac845f22357d822bac1444730fbdb6016d3ec9432297b9ec9f73 ./etc/passwd
+type=file mode=0600 size=7 sha384digest=5406ebea1618e9b73a7290c5d716f0b47b4f1fbc5d8c5e78c9010a3e01c18d8594aa942e3536f7e01574245d34647523 ./etc/shadow
+type=file mode=0644 size=7 sha512digest=b2d1d285b5199c85f988d03649c37e44fd3dde01e5d69c50fef90651962f48110e9340b60d49a479c4c0b53f5f07d690686dd87d2481937a512e8b85ee7c617f ./etc/group
+type=link mode=0777 link=passwd ./etc/alias
+type=file inode=42 resdevice=native,8,1 nlink=2 ./etc/hosts

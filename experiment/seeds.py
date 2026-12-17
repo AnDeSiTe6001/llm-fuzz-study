@@ -23,13 +23,22 @@ def swap_in(staging: Path, final: Path) -> None:
     print(f"{final}：{sum(1 for _ in final.rglob('*'))} 個檔案")
 
 
+def contents(folder: Path) -> dict[str, bytes]:
+    return {path.relative_to(folder).as_posix(): hashlib.sha256(path.read_bytes()).digest()
+            for path in folder.rglob("*") if path.is_file()}
+
+
 def install(repo: Path, volume: Path) -> None:
     for target in sorted(path for path in repo.iterdir() if path.is_dir()):
-        groups = [target / "C0", *sorted(target.glob("llm/g[0-9][0-9]"))]
+        # manifest.csv 最後才寫入，有它才代表這一組已經完整
+        groups = [target / "C0", *(path.parent for path in sorted(target.glob("llm/g[0-9][0-9]/manifest.csv")))]
         for group in (path for path in groups if path.is_dir()):
             final = volume / group.relative_to(repo)
             if final.exists():
-                continue  # 已經裝過的種子不覆蓋，避免執行途中被換掉
+                # 已經裝過的種子不覆蓋，避免執行途中被換掉；內容不同就要先弄清楚原因
+                if contents(final) != contents(group):
+                    sys.exit(f"{final} 的內容和 repo 不同，沒有覆蓋")
+                continue
             staging = volume / ".staging"
             shutil.rmtree(staging, ignore_errors=True)
             shutil.copytree(group, staging)

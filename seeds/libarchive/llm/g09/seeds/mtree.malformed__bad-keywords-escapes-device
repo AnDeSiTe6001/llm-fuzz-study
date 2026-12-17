@@ -1,0 +1,12 @@
+#mtree
+/set type=file mode=0644
+bad\9escape\ size=1
+a type=gadget mode=rw-r--r--
+b size= time=.5 uid=abc
+c =value unknownkey=1 type
+d type=char device=linux,1
+e type=char device=martian,1,2,3,4
+f md5=xyz sha1=0123
+/unset nosuchkey
+/bogus type=file
+g type=file

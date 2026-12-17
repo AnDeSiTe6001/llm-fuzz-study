@@ -1,0 +1,7 @@
+type=dir mode=0755 uid=0 gid=0 ./dev
+type=char mode=0666 device=native,1,3 uid=0 gid=0 ./dev/null
+type=block mode=0660 device=linux,8,1 inode=77 ./dev/sda1
+type=char mode=0600 device=freebsd,12,34 resdevice=netbsd,1,2 ./dev/cua
+type=char mode=0600 device=0x1234 ./dev/raw
+type=socket mode=0600 time=1704164646.0 ./dev/log
+type=file mode=0644 size=12 nochange ./etc/conf

@@ -1,0 +1,57 @@
+WARC/1.0
+WARC-Type: resource
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: http://example.com/with space	and tab
+Content-Length: 3
+
+one
+
+WARC/1.0
+WARC-Type: resource
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: no-scheme-here
+Content-Length: 3
+
+two
+
+WARC/1.0
+WARC-Type: resource
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: ://x
+Content-Length: 5
+
+three
+
+WARC/1.0
+WARC-Type: unknown-type
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: file:///four
+Content-Length: 4
+
+four
+
+WARC/1.0
+WARC-Type: resource
+WARC-Date: 2020-09-13T12:26:40Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: file:///five
+Last-Modified: yesterday
+NoColonHere
+: empty
+Content-Length: 4
+
+five
+
+WARC/1.0
+WARC-Type: resource
+WARC-Date: 2020-13-45T99:00:00
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+WARC-Target-URI: file:///six
+Content-Length: 3
+
+six
+

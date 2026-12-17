@@ -18,7 +18,7 @@ def smallest_tar() -> bytes:
 
 
 # cjson_read_fuzzer 的格式：4 個旗標位元組、JSON 文字、結尾 NUL
-SEEDS = {"cjson": b"0000{}\0", "libarchive": smallest_tar()}
+SEEDS = {"cjson": b"0000{}\0", "libarchive": smallest_tar(), "fuzzgoat": b"{}"}
 
 if __name__ == "__main__":
     for target, data in SEEDS.items():

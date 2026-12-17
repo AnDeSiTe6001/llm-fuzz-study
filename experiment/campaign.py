@@ -3,7 +3,9 @@
 
   campaign.py seeds                     把種子裝進 Docker volume
   campaign.py start <名稱> <排程.json>   啟動容器，每個 slot 一個
-  campaign.py status <名稱>
+  campaign.py show <名稱>                每個 block 的狀態
+  campaign.py wait <名稱>                等到全部做完
+  campaign.py check <名稱>               確認每種配置只用了自己該有的種子和字典
   campaign.py stop <名稱>                移除容器；資料留在 volume，再次 start 會接著跑
   campaign.py measure <名稱> <資料夾>     重播所有輸入，算出覆蓋率；要等執行全部結束
 """
@@ -53,9 +55,9 @@ def start(name: str, schedule: Path, image: str) -> None:
     print(f"{name} 已啟動")
 
 
-def status(name: str, image: str) -> None:
+def inspect(name: str, image: str, action: str) -> None:
     docker("run", "--rm", "--network", "none", "-v", f"{DATA}:/data:ro", image,
-           "python3", "/opt/experiment/status.py", f"/data/{name}")
+           "python3", "/opt/experiment/status.py", action, f"/data/{name}")
 
 
 def stop(name: str) -> None:
@@ -81,7 +83,7 @@ def main() -> None:
     begin = actions.add_parser("start")
     begin.add_argument("name")
     begin.add_argument("schedule", type=Path)
-    for action in ("status", "stop"):
+    for action in ("show", "wait", "check", "stop"):
         actions.add_parser(action).add_argument("name")
     replay = actions.add_parser("measure")
     replay.add_argument("name")
@@ -92,12 +94,12 @@ def main() -> None:
         install_seeds(args.image, args.cache)
     elif args.action == "start":
         start(args.name, args.schedule, args.image)
-    elif args.action == "status":
-        status(args.name, args.image)
     elif args.action == "measure":
         measure(args.name, args.out, args.image, args.jobs)
-    else:
+    elif args.action == "stop":
         stop(args.name)
+    else:
+        inspect(args.name, args.image, args.action)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,58 @@
+WARC/0.18
+WARC-Type: resource
+WARC-Target-URI: file:///srv/data/one.txt
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000001>
+Content-Length: 10
+
+local file
+
+WARC/0.18
+WARC-Type: metadata
+WARC-Target-URI: file:///srv/data/one.txt
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000002>
+Content-Length: 11
+
+via: none
+
+
+WARC/0.17
+WARC-Type: resource
+WARC-Target-URI: ftp://example.com/pub/two.txt
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000003>
+Last-Modified: 2020-02-29T23:59:59Z
+Content-Length: 147
+
+The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. The quick brown cat jumps over the lazy fox again and again.
+
+
+WARC/1.0
+WARC-Type: conversion
+WARC-Target-URI: http://example.com/c
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000004>
+Content-Length: 9
+
+converted
+
+WARC/1.0
+WARC-Type: continuation
+WARC-Target-URI: http://example.com/c
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000005>
+WARC-Segment-Number: 2
+Content-Length: 4
+
+more
+
+WARC/1.0
+WARC-Type: resource
+WARC-Target-URI: urn://host/three
+WARC-Date: 2024-01-15T12:00:00Z
+WARC-Record-ID: <urn:uuid:00000000-0000-4000-8000-000000000006>
+Content-Length: 4
+
+last
+

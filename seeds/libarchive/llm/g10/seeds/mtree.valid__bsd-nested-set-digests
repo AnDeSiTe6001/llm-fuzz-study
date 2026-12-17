@@ -1,0 +1,19 @@
+#mtree
+# comment line
+/set type=file uid=0 gid=0 mode=0644 nlink=1 uname=user gname=user
+.               type=dir mode=0755 time=1700000000.5
+    seed\040space  size=3 time=1700000000.123456789 \
+                cksum=1234 flags=nodump \
+                md5digest=d41d8cd98f00b204e9800998ecf8427e
+    seed-hash   size=0 sha1digest=da39a3ee5e6b4b0d3255bfef95601890afd80709 \
+                sha256digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \
+                rmd160digest=9c1185a5c5e9fc54612808977ee8f548b2258d31
+    seed-link   type=link link=seed\040space mode=0777
+    sub         type=dir mode=u=rwx,go=rx
+        seed-fifo   type=fifo optional
+        seed-chr    type=char device=linux,1,3
+        seed-blk    type=block device=0x801
+    ..
+/unset uid gid
+    seed-last   nochange contents=seed-missing-contents
+..

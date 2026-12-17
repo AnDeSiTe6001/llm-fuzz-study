@@ -1,0 +1,10 @@
+#mtree
+..
+..
+./a/b type=file size=10 mode=0644
+./a/b type=dir link=elsewhere mode=0700 size=99
+./a/b uid=5 md5=00000000000000000000000000000000 md5=ffffffffffffffffffffffffffffffff
+./a type=file size=4
+./dev type=file device=linux,1,3
+./ln type=link
+./plain type=file link=not-a-link contents=./missing-content

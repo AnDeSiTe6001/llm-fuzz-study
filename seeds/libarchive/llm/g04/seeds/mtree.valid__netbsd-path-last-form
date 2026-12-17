@@ -1,0 +1,6 @@
+type=dir mode=0755 uid=0 gid=0 ./
+type=dir mode=0755 time=1700000000.0 ./seedtree
+type=file mode=0644 size=12 time=1700000000.5 ./seedtree/one
+type=link mode=0777 link=one ./seedtree/two
+type=char mode=0600 device=netbsd,2,300 ./seedtree/dev
+type=file mode=0644 size=3 ./seedtree/sp\040ace

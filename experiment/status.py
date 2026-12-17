@@ -1,12 +1,28 @@
 #!/usr/bin/env python3
-"""列出每個 block 和 slot 的狀態。在容器裡執行，由 campaign.py status 呼叫。"""
+"""查看一組實驗。在容器裡執行，由 campaign.py 呼叫。
+
+  status.py show <資料夾>    列出每個 block 和 slot 的狀態
+  status.py wait <資料夾>    等到全部做完；有 slot 放棄就失敗
+  status.py check <資料夾>   確認每種配置只用了自己該有的種子和字典
+"""
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
 
 from run_slot import fuzzer_stats, latest_attempt, read_json
+
+
+def finished_trials(campaign: Path) -> list[Path]:
+    """只取完整 block 的最後一次嘗試。"""
+    folders = []
+    for block in read_json(campaign / "schedule.json")["blocks"]:
+        attempt = latest_attempt(campaign / block["id"], len(block["slots"]))
+        if attempt.all("done"):
+            folders += [attempt.slot(slot) for slot in attempt.slots]
+    return folders
 
 
 def describe(folder: Path) -> str:
@@ -27,7 +43,7 @@ def describe(folder: Path) -> str:
             f"{stats.get('crashes', 0)}/{stats.get('timeouts', 0)}/{stats.get('ooms', 0)}")
 
 
-def main(campaign: Path) -> None:
+def show(campaign: Path) -> bool:
     done = 0
     blocks = read_json(campaign / "schedule.json")["blocks"]
     for block in blocks:
@@ -44,7 +60,41 @@ def main(campaign: Path) -> None:
     print(f"完成 {done} / {len(blocks)} 個 block")
     for path in campaign.glob("stuck-*.json"):
         print(f"{path.stem}：重試太多次，已停止")
+    return True
+
+
+def wait(campaign: Path) -> bool:
+    slots = len(read_json(campaign / "schedule.json")["blocks"][0]["slots"])
+    while sum(1 for _ in campaign.glob("finished-*.json")) < slots:
+        if any(campaign.glob("stuck-*.json")):
+            return show(campaign) and False
+        time.sleep(2)
+    return True
+
+
+def check(campaign: Path) -> bool:
+    """字典只能出現在 C2；同一組種子的內容必須相同，不同組必須不同。"""
+    problems, digests = [], {}
+    trials = finished_trials(campaign)
+    for folder in trials:
+        run = read_json(folder / "started.json")
+        label = f"{run['target']} {run['config']} #{run['trial']}"
+        log = (folder / "fuzzer.log").read_bytes()
+        loaded = re.search(rb"Dictionary: (\d+) entries", log)
+        if bool(loaded) != (run["config"] == "C2") or any("-dict=" in a for a in run["command"]) != bool(loaded):
+            problems.append(f"{label}：字典的載入情況不對")
+        source = {"C0": "C0", "C3": "C3"}.get(run["config"], f"g{run['trial']:02d}")
+        digests.setdefault(run["target"], {}).setdefault(source, set()).add(run["seed_sha256"])
+    for target, sources in digests.items():
+        problems += [f"{target} {source}：每次執行的種子不一致" for source, found in sources.items() if len(found) > 1]
+        if len(set().union(*sources.values())) < len(sources):
+            problems.append(f"{target}：不同配置用了內容相同的種子")
+    expert = [str(path) for pattern in ("*.dict", "*.options", "*_corpus.zip") for path in Path("/fuzz").rglob(pattern)]
+    problems += [f"映像檔含有專家的種子或字典：{path}" for path in expert]
+    print("\n".join(problems) or f"{len(trials)} 次執行的種子和字典都正確")
+    return bool(trials) and not problems
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    action = {"show": show, "wait": wait, "check": check}[sys.argv[1]]
+    sys.exit(0 if action(Path(sys.argv[2])) else 1)

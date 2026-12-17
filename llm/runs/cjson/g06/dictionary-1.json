@@ -1,0 +1,21 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "turns": 1,
+ "stop_reason": "end_turn",
+ "seconds": 29,
+ "usage": {
+  "input": 2,
+  "cache_write_5m": 0,
+  "cache_write_1h": 1961,
+  "cache_read": 0,
+  "output": 4037,
+  "thinking": 451
+ },
+ "prompt_sha256": "a7eeb70fd80eeea4ba22a73ea7ba6ebac1a5a988a2da14a352c2f4ee971905bb",
+ "date": "2026-12-17",
+ "tokens": 228,
+ "dropped": {
+  "重複": 1
+ }
+}

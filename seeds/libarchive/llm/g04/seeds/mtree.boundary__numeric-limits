@@ -1,0 +1,10 @@
+#mtree v2.0
+seed-a type=file size=9223372036854775807 uid=0 gid=0 mode=0
+seed-b type=file size=9223372036854775808 uid=9223372036854775807 mode=07777
+seed-c type=file size=-1 gid=-1 nlink=4294967295 mode=010000
+seed-d type=file time=9223372036854775807.999999999
+seed-e type=file time=-9223372036854775808.0 inode=18446744073709551615
+seed-f type=file time=1.1000000000 size=0x7fffffffffffffff
+seed-g type=char device=linux,4294967295,4294967295
+\000\377\400 type=file size=0
+s type=file size=01

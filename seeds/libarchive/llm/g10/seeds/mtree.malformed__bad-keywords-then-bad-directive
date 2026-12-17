@@ -1,0 +1,10 @@
+#mtree
+/set type=file =novalue mode=
+./seed-a type=banana mode=99x uid=abc
+./seed-b unknownkey=1 size time=.5.5 link
+./seed-c type=char device=linux,1 resdevice=nosuch,1,2
+./seed-d type=block device=sunos,,,
+./seed\9bad\x type=file mode=u+q flags=
+/unset
+/bogus type=file
+./seed-e type=file

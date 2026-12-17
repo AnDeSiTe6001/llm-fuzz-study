@@ -13,9 +13,14 @@ def test_installed_seeds_are_never_replaced(tmp_path):
     (repo / "cjson/C0/a").write_bytes(b"1")
     (repo / "cjson/llm/g01/seeds/b").write_bytes(b"2")
     seeds.install(repo, volume)
-    assert (volume / "cjson/llm/g01/seeds/b").read_bytes() == b"2"
-    (repo / "cjson/C0/a").write_bytes(b"changed")
+    assert not (volume / "cjson/llm").exists()  # 還沒寫完的一組不安裝
+    (repo / "cjson/llm/g01/manifest.csv").write_bytes(b"")
     seeds.install(repo, volume)
+    assert (volume / "cjson/llm/g01/seeds/b").read_bytes() == b"2"
+    seeds.install(repo, volume)  # 內容相同，可以重複執行
+    (repo / "cjson/C0/a").write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="不同"):
+        seeds.install(repo, volume)
     assert (volume / "cjson/C0/a").read_bytes() == b"1"
 
 

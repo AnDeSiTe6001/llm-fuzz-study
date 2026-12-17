@@ -1,0 +1,8 @@
+#mtree
+/set type=file uid=0 mode=0644
+seed-a size=1 \
+   gid=0 \
+   time=1.0
+seed-b size=2 \
+   sha256digest=0123456789abcdef \
+  link=\04

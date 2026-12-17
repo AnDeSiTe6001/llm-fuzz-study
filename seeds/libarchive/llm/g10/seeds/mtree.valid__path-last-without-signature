@@ -1,0 +1,7 @@
+type=dir mode=0755 uid=0 gid=0 ./seed-root
+type=file mode=0644 size=12 time=1700000000.0 ./seed-root/file-a
+type=link mode=0777 link=file-a ./seed-root/link-b
+type=char mode=0600 device=netbsd,4,64 ./seed-root/tty
+type=block mode=0600 device=freebsd,13,65538 ./seed-root/disk
+type=file inode=42 resdevice=native,8,1 nlink=2 ./seed-root/hard
+type=socket mode=0700 ./seed-root/sock

@@ -1,0 +1,9 @@
+!<arch>
+//              1700000000  1000  1000  100644  54        `
+a_very_long_member_name.o/
+another_quite_long_name.o/
+/5              1700000000  1000  1000  100644  20        `
+offset inside a name/53             1700000000  1000  1000  100644  19        `
+offset of last byte
+/4000           1700000000  1000  1000  100644  21        `
+offset past the table

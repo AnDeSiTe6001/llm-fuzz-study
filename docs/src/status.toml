@@ -22,7 +22,7 @@ state = "done"
 stage = "測試設計"
 issue = 4
 name = "LLM 種子與字典：產生、驗證、背誦檢查"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "Stage B"
@@ -46,7 +46,7 @@ state = "done"
 stage = "Stage B"
 issue = 8
 name = "凍結設計，執行主實驗"
-state = "todo"
+state = "doing"
 
 [[task]]
 stage = "Stage A"

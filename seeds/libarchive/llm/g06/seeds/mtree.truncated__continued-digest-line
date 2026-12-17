@@ -1,0 +1,6 @@
+#mtree
+/set type=file mode=0644
+./whole size=4
+./cut size=12 time=1600000000.5 \
+    uname=user \
+    sha256digest=378bfce5cda2599a6cda399f1cac
