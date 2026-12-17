@@ -19,13 +19,13 @@ def test_unknown_chinese_label_is_an_error():
 
 
 def test_name_only_appears_in_the_private_version(monkeypatch, tmp_path):
-    (tmp_path / "private.toml").write_text('[author]\nname = "Test Person"\nid = "X-1"\n', encoding="utf-8")
+    (tmp_path / "private.toml").write_text('name = "Test Person"\nstudent_id = "X-1"\n', encoding="utf-8")
     monkeypatch.setattr(build_report, "ROOT", tmp_path)
     assert "Test Person · X-1" in build_report.author(private=True)
     assert "Test Person" not in build_report.author(private=False)
 
 
-@pytest.mark.parametrize("kind", ["report", "slides"])
+@pytest.mark.parametrize("kind", ["report", "slides", "week15"])
 def test_every_report_renders_in_english(kind):
     text = build_report.page(kind, ROOT / "results/main", private=False)
     assert not build_report.CHINESE.search(text.split("</style>")[1])

@@ -71,13 +71,13 @@ note = "主實驗完成後才開始，最多一個晚上"
 stage = "報告"
 issue = 12
 name = "第 15 週進度報告"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "報告"
 issue = 13
 name = "期末報告、投影片、demo"
-state = "todo"
+state = "doing"
 
 [[task]]
 stage = "報告"

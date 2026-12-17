@@ -3,6 +3,7 @@
 
   build_report.py report            report/report.md → report/report.pdf
   build_report.py slides            report/slides.md → report/slides.pdf，用 --- 分隔每一頁
+  build_report.py week15            第 15 週進度報告
   build_report.py report --private  加上 private.toml 裡的姓名和學號，只寫到 out/
 
 圖表和表格沿用說明文件的產生器，再把標籤換成英文，兩份文件的數字才會一致。
@@ -105,8 +106,8 @@ def english(text: str) -> str:
 def author(private: bool) -> str:
     who = ""
     if private:
-        data = tomllib.loads((ROOT / "private.toml").read_text(encoding="utf-8"))["author"]
-        who = f"{html.escape(data['name'])} · {html.escape(data['id'])} · "
+        data = tomllib.loads((ROOT / "private.toml").read_text(encoding="utf-8"))
+        who = f"{html.escape(data['name'])} · {html.escape(data['student_id'])} · "
     link = f'<a href="{build_doc.REPO_URL}">{build_doc.REPO_URL}</a>'
     return f'<p class="author">{who}Software Testing 2026 final project · {link}</p>'
 
@@ -165,7 +166,7 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("kind", choices=("report", "slides"))
+    parser.add_argument("kind", choices=("report", "slides", "week15"))
     parser.add_argument("--private", action="store_true", help="加上姓名和學號，輸出到 out/")
     parser.add_argument("--draft", action="store_true", help="允許還沒寫完的 TODO，輸出到 out/")
     parser.add_argument("--results", type=Path, default=ROOT / "results/main")
