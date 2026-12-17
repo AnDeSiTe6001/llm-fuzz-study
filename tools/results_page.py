@@ -26,7 +26,12 @@ class Results:
 
     def __init__(self, folder: Path):
         self.folder = folder
-        self.stats = json.loads((folder / "stats.json").read_text(encoding="utf-8"))
+        if (folder / "stats.json").exists():
+            self.stats = json.loads((folder / "stats.json").read_text(encoding="utf-8"))
+            self.seconds = {target: settings["seconds"] for target, settings in self.stats.items()}
+        else:  # Stage C 不做檢定
+            with (folder / "trials.csv").open(newline="") as stream:
+                self.seconds = {row["target"]: int(row["seconds"]) for row in csv.DictReader(stream)}
         self.curves: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
         with (folder / "coverage.csv").open(newline="") as stream:
             for row in csv.DictReader(stream):
@@ -46,7 +51,7 @@ def spread_at(trials: dict[int, list], seconds: float) -> tuple[float, float, fl
 
 
 def curve_chart(results: Results, target: str) -> str:
-    seconds, trials, log = results.stats[target]["seconds"], results.curves[target], target in LOG_TIME
+    seconds, trials, log = results.seconds[target], results.curves[target], target in LOG_TIME
     steps = (index / (POINTS - 1) for index in range(POINTS))
     times = sorted({round(seconds ** step if log else seconds * step) for step in steps})
     configs = [config for config in CONFIGS if config in trials]
@@ -138,6 +143,21 @@ def expert_table(results: Results, target: str) -> str:
             "</table></div><p>都是中位數。和 C3 的差距只描述，不檢定。</p>")
 
 
+def coverage_table(results: Results, target: str) -> str:
+    """每種配置的起點和終點，給沒有專家語料庫可以比較的目標用。"""
+    rows = []
+    for config, trials in results.curves[target].items():
+        final = [value_at(points, results.seconds[target]) for points in trials.values()]
+        cells = (len(trials), f"{median(points[0][1] for points in trials.values()):,.0f}",
+                 f"{median(final):,.0f}", f"{min(final):,}–{max(final):,}")
+        rows.append(f"<tr><td>{CONFIGS[config]}</td>"
+                    + "".join(f'<td class="num">{cell}</td>' for cell in cells) + "</tr>")
+    heads = "".join(f'<th class="num">{head}</th>' for head in (
+        "執行次數", "種子的 branch", "最終 branch", "最低–最高"))
+    return (f'<div class="scroll"><table><thead><tr><th>配置</th>{heads}</tr></thead><tbody>{"".join(rows)}</tbody>'
+            "</table></div><p>種子和最終的 branch 數都是中位數。只描述，不檢定。</p>")
+
+
 def crash_table(folder: Path) -> str:
     """triage/after_campaign.py 的 summary.json。只有次數；尚未公開的 crash 不寫細節。"""
     rows = []
@@ -199,4 +219,15 @@ def render(root: Path, folder: Path) -> str:
         parts += ["<h2>libarchive 每種格式的 branch 覆蓋率</h2>", module_table(results, root)]
     if (folder / "crashes.json").exists():
         parts += ["<h2>crash、逾時和未定義行為</h2>", crash_table(folder)]
+    return "\n".join(parts)
+
+
+def render_stage_c(folder: Path) -> str:
+    if not (folder / "coverage.csv").exists():
+        return "<p>還沒有執行。主實驗量測完之後才開始。</p>"
+    results = Results(folder)
+    parts = [part for target in results.curves
+             for part in (curve_chart(results, target), coverage_table(results, target))]
+    if (folder / "crashes.json").exists():
+        parts.append(crash_table(folder))
     return "\n".join(parts)

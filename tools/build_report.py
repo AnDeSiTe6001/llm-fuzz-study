@@ -35,6 +35,9 @@ ENGLISH = [
      r"\1 and \2 use the same seeds in each pair. \1 is higher in \4 of \3 pairs; "
      r"the median difference is \5 branches."),
     (r"都是中位數。和 C3 的差距只描述，不檢定。", "All values are medians. The distance to C3 is descriptive only."),
+    (r"種子和最終的 branch 數都是中位數。只描述，不檢定。", "Seed and final branches are medians. Descriptive only."),
+    (r"種子的 branch", "Seed branches"),
+    (r"最低–最高", "Min–max"),
     (r"相對 C3", "% of C3"),
     (r"A12 對 C3", "A12 vs C3"),
     (r"最終 branch", "Final branches"),
@@ -141,6 +144,13 @@ def generators(results: Path, private: bool) -> dict:
                     results_page.metric_chart(data, target, name))
         found["modules"] = lambda: english(results_page.module_table(data, ROOT))
         found["crashes"] = lambda: english(results_page.crash_table(results))
+    stage_c = ROOT / "results/stage-c"
+    if (stage_c / "coverage.csv").exists():
+        night = results_page.Results(stage_c)
+        for target in night.curves:
+            found[f"curve_{target}"] = lambda target=target: english(results_page.curve_chart(night, target))
+            found[f"coverage_{target}"] = lambda target=target: english(results_page.coverage_table(night, target))
+        found["crashes_stage_c"] = lambda: english(results_page.crash_table(stage_c))
     return found
 
 
