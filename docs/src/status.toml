@@ -10,7 +10,7 @@ state = "done"
 stage = "基礎建設"
 issue = 2
 name = "固定版本的建置與執行映像檔"
-state = "doing"
+state = "done"
 
 [[task]]
 stage = "測試設計"
