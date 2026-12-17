@@ -121,7 +121,7 @@ th.num, td.heat { padding-right: 0.7rem; }
 <div class="layout">
 <nav aria-label="章節">
 <a href="#overview">專案總覽</a>
-<a href="#results">主實驗結果</a>
+<a href="#results">實驗結果</a>
 <a href="#status">進度</a>
 <a href="#reproduce">重現步驟</a>
 <a href="#test-strategy">測試策略</a>
@@ -144,8 +144,10 @@ th.num, td.heat { padding-right: 0.7rem; }
 <ul><li><strong>Stage A</strong>：Fuzzgoat。四個 bug 是刻意植入的，答案已知，用來驗證 crash 分類流程。</li><li><strong>Stage B</strong>：主實驗，目標是 cJSON（文字格式）和 libarchive（多種二進位格式）。</li><li><strong>Stage C</strong>：用同一套流程測一個不在 OSS-Fuzz 的 parser，最多一個晚上。</li></ul>
 </section>
 <section id="results">
-<h1>主實驗結果</h1>
+<h1>實驗結果</h1>
 <p>主實驗還沒有完成。完成之後，這裡會列出覆蓋率曲線、檢定結果和每種格式的覆蓋率。</p>
+<h2 id="results-2">Stage C：不在 OSS-Fuzz 的目標（RQ3）</h2>
+<p>還沒有執行。主實驗量測完之後才開始。</p>
 </section>
 <section id="status">
 <h1>進度</h1>
@@ -179,7 +181,12 @@ make doc                                                   # 把結果放進這�
 <section id="test-strategy">
 <h1>測試策略</h1>
 <p>先決定哪裡最可能出錯，再決定測試資料放在哪裡。這一頁的等級和分類直接變成產生種子的規格：<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/seeds/plan.toml">seeds/plan.toml</a>。</p>
-<h2 id="test-strategy-2">風險評估</h2>
+<h2 id="test-strategy-2">測試範圍</h2>
+<div class="scroll"><table><thead><tr><th>目標</th><th>測試</th><th>不測試</th></tr></thead><tbody><tr><td>cJSON</td><td>解析、三個輸出函式和 <code>cJSON_Minify</code>，使用 OSS-Fuzz 的 harness</td><td><code>cJSON_Utils</code>，以及建立或編輯物件的函式</td></tr><tr><td>libarchive</td><td>從記憶體讀取所有格式和壓縮層的標頭與內容，使用 OSS-Fuzz 的 harness</td><td>寫入封存檔、解壓縮到磁碟、命令列工具</td></tr><tr><td>libconfuse</td><td>解析設定檔並把結果印出來，使用自己寫的 harness</td><td><code>include()</code>，以及由程式設定數值的函式</td></tr></tbody></table></div>
+<h2 id="test-strategy-3">失效模式</h2>
+<p>Fuzzing 的每個輸入都是一個測試案例，所以每種失效都需要自動判定的方法。</p>
+<div class="scroll"><table><thead><tr><th>失效</th><th>後果</th><th>等級</th><th>判定方法</th></tr></thead><tbody><tr><td>越界寫入、釋放後使用、重複釋放</td><td>惡意檔案可能執行攻擊者的程式</td><td>嚴重</td><td>AddressSanitizer</td></tr><tr><td>越界讀取</td><td>程式中斷，或記憶體內容外洩</td><td>高</td><td>AddressSanitizer</td></tr><tr><td>大小計算時整數溢位</td><td>常是前兩項的起因</td><td>高</td><td>UBSan，在主實驗之後重播所有保留下來的輸入</td></tr><tr><td>無限迴圈、過度配置記憶體</td><td>阻斷服務</td><td>中</td><td>單一輸入超過 10 秒、單一程序超過 1.5 GB</td></tr><tr><td>讀取空指標</td><td>阻斷服務</td><td>中</td><td>AddressSanitizer</td></tr><tr><td>沒有 crash 但結果錯誤</td><td>資料悄悄出錯</td><td>不測試</td><td>沒有第二份實作可以比對</td></tr></tbody></table></div>
+<h2 id="test-strategy-4">風險評估</h2>
 <p>每種格式依三個數字各給 1 到 3 分，等級由 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/tools/risk.py">tools/risk.py</a> 計算，不靠主觀判斷。</p>
 <div class="scroll"><table><thead><tr><th>因素</th><th>資料來源</th><th>libarchive：3 分 / 2 分</th><th>cJSON：3 分 / 2 分</th></tr></thead><tbody><tr><td>複雜度</td><td>原始碼裡分支判斷的數量</td><td>500 / 100 以上</td><td>40 / 20 以上</td></tr><tr><td>弱點紀錄</td><td>歷年 CVE，加上近兩年沒有 CVE 編號的錯誤修正</td><td>10 / 3 以上</td><td>3 / 2 以上</td></tr><tr><td>難以到達</td><td>C0 試跑 10 分鐘後仍未覆蓋的 branch</td><td>800 / 200 以上</td><td>不採用</td></tr></tbody></table></div>
 <p>libarchive 總分 8 分以上是高風險，5 分以上是中風險。cJSON 只用前兩項，5 分以上是高，3 分以上是中：它的 C0 在 10 分鐘內就覆蓋了 C3 能覆蓋的所有 branch，第三項分不出高低。</p>
@@ -187,18 +194,16 @@ make doc                                                   # 把結果放進這�
 <p><code>xz</code>、<code>lzma</code>、<code>lzip</code> 共用同一個原始碼檔案，所以數字相同。cJSON 的 <code>layout</code> 是空白、BOM、literal 和註解的處理。</p>
 <p>CVE 逐一查證過屬於哪個模組，完整清單和出處在 <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/blob/main/results/risk/risk_data.json">risk_data.json</a>。有兩點會影響怎麼解讀：</p>
 <ul><li>cJSON 的 20 個 CVE 有 11 個在這個 harness 不會呼叫的函式裡，全部算進來會高估風險。</li><li>執行這個 harness 會走到的 libarchive 弱點共 74 個，其中 40 個是越界讀寫，10 個是整數溢位。所以主要偵測工具是 ASan。</li></ul>
-<h2 id="test-strategy-3">等價類別</h2>
+<h2 id="test-strategy-5">等價類別</h2>
 <p>輸入空間切成「格式 × 類別」。同一格裡的輸入預期會走類似的路徑，規格要求每一格至少一個種子，風險高的格式分到比較多。</p>
 <div class="scroll"><table><thead><tr><th>類別</th><th>意思</th><th>高</th><th>中</th><th>低</th></tr></thead><tbody><tr><td>valid</td><td>格式正確，parser 能完整讀完</td><td>4</td><td>2</td><td>1</td></tr><tr><td>boundary</td><td>長度、大小、數量或巢狀欄位在邊界值</td><td>2</td><td>1</td><td>1</td></tr><tr><td>semantic</td><td>結構正確但意義錯誤：checksum 錯、長度和資料不符、欄位互相矛盾</td><td>1</td><td>1</td><td>1</td></tr><tr><td>malformed</td><td>語法錯誤：signature 錯、不合法的欄位值、缺少區塊</td><td>1</td><td>1</td><td>1</td></tr><tr><td>truncated</td><td>在標頭或資料中間截斷</td><td>1</td><td>1</td><td>1</td></tr><tr><td>oversized</td><td>宣告的資料量、項目數或記憶體遠大於實際內容</td><td>1</td><td>1</td><td>1</td></tr><tr><td>每種格式合計</td><td></td><td>10</td><td>7</td><td>6</td></tr></tbody></table></div>
 <p>libarchive 有 13 種封存格式和 9 種壓縮層，每組要求 168 個種子；cJSON 每組 34 個。種子的檔名就是它的類別，例如 <code>tar.valid__gnu-long-name</code>，所以每一類有幾個、parser 接不接受都能統計。</p>
-<h2 id="test-strategy-4">邊界值</h2>
+<h2 id="test-strategy-6">邊界值</h2>
 <div class="scroll"><table><thead><tr><th>對象</th><th>邊界</th></tr></thead><tbody><tr><td>長度、大小、數量欄位</td><td>0、1、最大值 − 1、最大值、最大值 + 1，依欄位的寬度和位元組順序</td></tr><tr><td>cJSON 巢狀深度</td><td>剛好等於上限 1,000 層</td></tr><tr><td>cJSON 數字</td><td>double 的上下限、超長位數、極大的指數</td></tr><tr><td>封存檔的標頭欄位</td><td>八進位和 base-256 數字、負的時間、名稱長度剛好等於欄位大小</td></tr></tbody></table></div>
 <p>邊界值放進兩個地方：<code>boundary</code> 類的種子，以及字典裡的數值 token。</p>
-<h2 id="test-strategy-5">測試案例與判定標準</h2>
-<p>Fuzzing 的每個輸入都是一個測試案例，需要自動判定對錯：</p>
-<div class="scroll"><table><thead><tr><th>判定</th><th>工具</th></tr></thead><tbody><tr><td>越界讀寫、釋放後使用、重複釋放</td><td>AddressSanitizer</td></tr><tr><td>整數溢位、未定義行為</td><td>UBSan，在主實驗之後重播語料庫</td></tr><tr><td>無限迴圈或過慢</td><td>單一輸入超過 10 秒</td></tr><tr><td>過度配置記憶體</td><td>單一程序超過 1.5 GB</td></tr></tbody></table></div>
-<p>每個不重複的 crash 會最小化成一個重現檔，加進迴歸測試，之後每個 PR 都執行。重複與否由呼叫堆疊的分群鍵判定，分群的準確度用 Fuzzgoat 的已知答案檢驗。</p>
-<h2 id="test-strategy-6">專案本身的測試</h2>
+<h2 id="test-strategy-7">迴歸測試</h2>
+<p>每個 PR 都重跑 Fuzzgoat 的 10 個固定輸入，確認 crash 分類的結果沒有改變。真實軟體的 crash 要等專案修復並公開之後才會加進來，在那之前只留在私人資料夾。</p>
+<h2 id="test-strategy-8">專案本身的測試</h2>
 <div class="scroll"><table><thead><tr><th>層級</th><th>內容</th></tr></thead><tbody><tr><td>單元測試</td><td>統計檢定、字典格式、分群規則、文件產生器，都用已知答案</td></tr><tr><td>整合測試</td><td>在 Linux 容器裡開多個執行器，強制結束其中一個，確認整個 block 重跑</td></tr><tr><td>系統測試</td><td>用小規模的排程走完 fuzzing → 覆蓋率 → 統計 → HTML</td></tr></tbody></table></div>
 </section>
 <section id="design">
@@ -274,6 +279,10 @@ make doc                                                   # 把結果放進這�
 <h1>變更紀錄</h1>
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-17</h3>
+<details class="change" open><summary>修正 demo 的起始種子，並準備講稿<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/37">#37</a></summary><p><strong>做了什麼</strong>：</p>
+<ul><li><code>make demo</code> 的起始種子從 <code>{"a":1}</code> 改成 <code>{}</code>，和 Stage A 相同。開始 fuzz 之前先執行一次種子，會當掉就停止。</li><li>新增 <code>make crash INPUT='[]'</code>，一個短指令就能觸發 Fuzzgoat 的任何一個 bug。報告的重現步驟也改用它。</li><li>CI 每次更動分類程式都執行一遍 demo。迴歸測試的結果不符時，demo 會以失敗結束。</li><li>新增 <code>report/demo.md</code>：每頁投影片的講稿重點、demo 步驟、備援方式和可能被問的問題。</li></ul>
+<p><strong>為什麼</strong>：<code>{"a":1}</code> 本身就會觸發其中一個 bug，等於有一個 bug 不是 fuzzer 找到的。課程規定第 2 類專案要現場展示觸發漏洞，原本的指令太長，不適合當場輸入。</p>
+<p><strong>怎麼驗證</strong>：六個輸入各執行一次，錯誤類型和行號都和報告的表格相同；<code>{"a":1}</code> 確實會當掉，<code>{}</code> 不會。單元測試確認 demo 和 AFL++ 用的種子都和 repo 裡的相同。完整的 demo 由 CI 執行，本機正在跑主實驗，之後再確認一次。</p></details>
 <details class="change" open><summary>公開 repo 之前的檢查工具<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/14">#14</a></summary><p><strong>做了什麼</strong>：新增 <code>tools/prepublish.py</code>，用 <code>make prepublish</code> 執行。它檢查每個 commit 的內容、訊息和作者 email，包含沒有合併的 PR；再檢查 Issue、PR、留言和 release 的文字；最後列出可能含有 crash 的 Actions 紀錄和 artifact。它只讀取和列出問題，不會刪除任何東西。</p>
 <p>另外修正合併工具：PR 和 main 有衝突時，GitHub 不會執行 CI，工具卻會空等兩分鐘，再說「查不到 CI 狀態」。現在先檢查衝突，直接說明要怎麼處理。</p>
 <p><strong>為什麼</strong>：repo 公開之後，過去的 commit、留言和 Actions 紀錄任何人都看得到，刪除分支也沒有用。先在私有期間查清楚，才決定能不能公開。</p>
@@ -283,9 +292,19 @@ make doc                                                   # 把結果放進這�
 <ul><li><code>tools/build_report.py</code> 把 <code>report/</code> 的 Markdown 轉成 PDF，包括期末報告和投影片。圖表和表格沿用說明文件的產生器，只把標籤換成英文。</li><li>報告初稿已寫好引言、相關研究、Test Strategy、方法、Stage A 和效度威脅。實驗結果等主實驗完成後才填，現在標為 TODO；還有 TODO 時，產生器拒絕輸出正式版。</li><li><code>make demo</code> 用 Fuzzgoat 展示一次完整流程：fuzz 20 秒、分群、最小化、迴歸測試。</li></ul>
 <p><strong>為什麼</strong>：報告和說明文件的數字來自同一份資料，就不會互相矛盾。姓名和學號只存在不進 repo 的 <code>private.toml</code>，用 <code>--private</code> 產生的版本也只寫到不進 repo 的 <code>out/</code>。</p>
 <p><strong>怎麼驗證</strong>：單元測試確認兩份文件都能產生、沒有殘留中文標籤，而且不加 <code>--private</code> 就不含姓名。用試跑的資料實際產生 PDF，逐頁檢查版面。<code>make demo</code> 在沒有網路的容器裡執行一次，25 秒走完。</p></details>
-<details class="change" open><summary>第 15 週進度報告<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/12">#12</a></summary><p><strong>做了什麼</strong>：寫好一頁的進度報告 <code>report/week15.md</code>，用 <code>tools/build_report.py week15</code> 產生 PDF。內容是目前進度、測試結果、遇到的問題和下一步。</p>
+<details class="change"><summary>報告：Stage C 的設定與專案執行<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：寫好英文報告第 7 節的目標與設定，以及第 10 節的專案執行：時程、追蹤方式、審查、AI 的使用和成本。</p>
+<p><strong>為什麼</strong>：這些內容不需要實驗結果，可以在主實驗執行時先寫。</p>
+<p><strong>怎麼驗證</strong>：種子的呼叫次數和成本與 <code>results/seeds/summary.json</code> 核對，Issue 和 milestone 的數量與 GitHub 核對。需要結果的段落仍標為 TODO，產生器在 TODO 清空之前拒絕輸出正式版。</p></details>
+<details class="change"><summary>依課程規定調整報告、投影片和 README<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：</p>
+<ul><li>報告改成課程規定的結構：封面、摘要、問題說明、Test Strategy Document、技術內容、漏洞報告與通報時程、AI 使用說明、結論與反思。專案管理移到附錄。</li><li>新增測試範圍、失效模式表、流程圖，以及 Fuzzgoat 六個 bug 的 CWE、嚴重度和重現步驟。中文說明文件同步加上測試範圍和失效模式。</li><li>投影片從 13 頁改成 10 頁，配合 12 分鐘的報告時間，demo 放進其中一頁。</li><li>README 加上完整的安裝和執行步驟。</li><li>含姓名的版本自動使用課程規定的檔名。課程教材加入 <code>.gitignore</code> 和隱私檢查。</li></ul>
+<p><strong>為什麼</strong>：拿到課程的報告與展示規定之後，對照發現草稿缺少封面、測試範圍、漏洞報告、AI 使用說明和反思，投影片也太多頁。</p>
+<p><strong>怎麼驗證</strong>：產生兩份 PDF，逐頁檢查版面；報告目前 11 頁，加上實驗結果後預計在規定的 10 到 15 頁以內。重現 Fuzzgoat bug 的指令實際執行過一次。單元測試確認公開的版本不含姓名，課程教材會被隱私檢查擋下。審查發現數和處理結果與 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/5">#5</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a>、<a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a> 的紀錄核對。</p></details>
+<details class="change"><summary>第 15 週進度報告<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/12">#12</a></summary><p><strong>做了什麼</strong>：寫好一頁的進度報告 <code>report/week15.md</code>，用 <code>tools/build_report.py week15</code> 產生 PDF。內容是目前進度、測試結果、遇到的問題和下一步。</p>
 <p><strong>為什麼</strong>：課程要求進度報告附上 GitHub 連結、測試結果、溝通紀錄和 log。Issue、PR、變更紀錄和 CI 的紀錄就是這個專案的溝通紀錄和 log，所以報告直接連過去。</p>
 <p><strong>怎麼驗證</strong>：每個數字都對照過來源：測試數量取自 CI 的 log，分類分數取自 Issue <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/9">#9</a> 的紀錄，試跑數字取自試跑的統計檔。PDF 剛好一頁，不含姓名。試跑的數字標明只用來檢查流程，不是主實驗的結果。</p></details>
+<details class="change"><summary>Stage C 的結果頁<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/11">#11</a></summary><p><strong>做了什麼</strong>：說明文件和英文報告可以顯示 Stage C 的結果：覆蓋率曲線、每種配置的起點與終點，以及 crash 的次數。結果放在 <code>results/stage-c</code>，還沒有資料時只顯示狀態。</p>
+<p><strong>為什麼</strong>：Stage C 沒有專家語料庫，也不做檢定，主實驗的表格不能直接用。先用假資料寫好，跑完之後就不用趕工。</p>
+<p><strong>怎麼驗證</strong>：新增一個單元測試，確認數字正確、超過時間限制的量測不採計、頁面沒有出現 C3，而且英文版沒有殘留中文。主實驗結果頁原有的測試都通過。</p></details>
 <details class="change"><summary>Stage C 的目標 libconfuse：harness、建置和種子規格<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/11">#11</a></summary><p><strong>做了什麼</strong>：新增 <code>libconfuse</code> 的 harness、建置腳本、種子規格，以及兩個 block 的排程。CI 多一個工作，建置 ASan、UBSan、覆蓋率和一般版本，並確認每一種都能執行最小種子。<code>make crashes</code> 可以用 <code>NAME</code> 指定要分類哪一次實驗。</p>
 <p><strong>為什麼</strong>：RQ3 要測試一個不在 OSS-Fuzz 的 parser。趁主實驗還在跑，先寫好不需要算力的部分。建置交給 CI，這台電腦就不會多出負載而影響主實驗。</p>
 <p>這次動到凍結過的 <code>experiment/</code>：執行器、量測和種子檢查各多登記一個目標名稱，排程工具多一個選擇配置的參數。主實驗在凍結的映像檔裡執行，量測也用同一個映像檔，所以結果不受影響。這個 PR 等主實驗量測完才合併。</p>

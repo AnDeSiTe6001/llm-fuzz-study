@@ -35,6 +35,9 @@ ENGLISH = [
      r"\1 and \2 use the same seeds in each pair. \1 is higher in \4 of \3 pairs; "
      r"the median difference is \5 branches."),
     (r"都是中位數。和 C3 的差距只描述，不檢定。", "All values are medians. The distance to C3 is descriptive only."),
+    (r"種子和最終的 branch 數都是中位數。只描述，不檢定。", "Seed and final branches are medians. Descriptive only."),
+    (r"種子的 branch", "Seed branches"),
+    (r"最低–最高", "Min–max"),
     (r"相對 C3", "% of C3"),
     (r"A12 對 C3", "A12 vs C3"),
     (r"最終 branch", "Final branches"),
@@ -116,18 +119,38 @@ def english(text: str) -> str:
     return text
 
 
+def identity() -> dict:
+    """private.toml 的 name、student_id，以及課程分配的 group_id。"""
+    return tomllib.loads((ROOT / "private.toml").read_text(encoding="utf-8"))
+
+
 def author(private: bool) -> str:
     who = ""
     if private:
-        data = tomllib.loads((ROOT / "private.toml").read_text(encoding="utf-8"))
+        data = identity()
         who = f"{html.escape(data['name'])} · {html.escape(data['student_id'])} · "
     link = f'<a href="{build_doc.REPO_URL}">{build_doc.REPO_URL}</a>'
     return f'<p class="author">{who}Software Testing 2026 final project · {link}</p>'
 
 
+def cover(private: bool) -> str:
+    """課程規定封面要有組員、類別和 repo。公開的版本不寫姓名和學號。"""
+    member = "One student; name and student ID are in the submitted version"
+    if private:
+        data = identity()
+        member = f"{html.escape(data['name'])}, {html.escape(data['student_id'])}"
+    rows = (("Team", member), ("Category", "2: Security testing and vulnerability discovery, "
+                                           "with the optional theme AI-assisted software testing"),
+            ("Repository", f'<a href="{build_doc.REPO_URL}">{build_doc.REPO_URL}</a>'),
+            ("Course", "Software Testing, 2026"))
+    return '<dl class="cover">' + "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in rows) + "</dl>"
+
+
 def generators(results: Path, private: bool) -> dict:
     """{{名稱}} 對應的內容。曲線和檢定表的名稱後面接目標，例如 {{curve_libarchive}}。"""
-    found = {"author": lambda: author(private), "risk": lambda: english(build_doc.render_risk(ROOT)),
+    found = {"author": lambda: author(private), "cover": lambda: cover(private),
+             "pipeline": lambda: (ROOT / "report/pipeline.svg").read_text(encoding="utf-8"),
+             "risk": lambda: english(build_doc.render_risk(ROOT)),
              "seeds": lambda: english(build_doc.render_seeds(ROOT)),
              "similarity": lambda: english(build_doc.render_similarity(ROOT))}
     if (results / "stats.json").exists():
@@ -141,6 +164,13 @@ def generators(results: Path, private: bool) -> dict:
                     results_page.metric_chart(data, target, name))
         found["modules"] = lambda: english(results_page.module_table(data, ROOT))
         found["crashes"] = lambda: english(results_page.crash_table(results))
+    stage_c = ROOT / "results/stage-c"
+    if (stage_c / "coverage.csv").exists():
+        night = results_page.Results(stage_c)
+        for target in night.curves:
+            found[f"curve_{target}"] = lambda target=target: english(results_page.curve_chart(night, target))
+            found[f"coverage_{target}"] = lambda target=target: english(results_page.coverage_table(night, target))
+        found["crashes_stage_c"] = lambda: english(results_page.crash_table(stage_c))
     return found
 
 
@@ -177,6 +207,13 @@ def print_pdf(text: str, out: Path) -> None:
                         source.as_uri()], check=True, timeout=120, capture_output=True)
 
 
+def destination(kind: str, private: bool, draft: bool) -> Path:
+    """含姓名的版本用課程規定的檔名，例如 Group_ID_FinalReport.pdf。"""
+    submitted = {"report": "FinalReport", "slides": "Slides"}
+    name = f"{identity().get('group_id', 'Group_ID')}_{submitted[kind]}" if private and kind in submitted else kind
+    return ROOT / ("out" if private or draft else "report") / f"{name}.pdf"
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
@@ -194,7 +231,7 @@ def main() -> int:
     if "TODO" in text and not args.draft:
         print("報告還有沒寫完的 TODO", file=sys.stderr)
         return 1
-    out = ROOT / ("out" if args.private or args.draft else "report") / f"{args.kind}.pdf"
+    out = destination(args.kind, args.private, args.draft)
     print_pdf(text, out)
     print(out)
     return 0

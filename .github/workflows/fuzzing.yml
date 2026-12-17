@@ -51,6 +51,11 @@ jobs:
         run: >
           docker run --rm --network none -v "$PWD/triage:/opt/triage:ro" fuzzgoat
           python3 /opt/triage/label.py /fuzzgoat --check /opt/triage/ground_truth.json --jobs 4
+      - name: 執行課堂展示的流程
+        run: >
+          docker run --rm --network none
+          -v "$PWD/triage:/opt/triage:ro" -v "$PWD/experiment:/opt/experiment:ro" fuzzgoat
+          sh -c 'mkdir -p /fuzz && ln -s /fuzzgoat /fuzz/fuzzgoat && python3 /opt/triage/demo.py'
 
   # Stage C 的目標只確認能建置、最小種子能通過 parser。不在這裡 fuzz：
   # 找到的 crash 會留在執行紀錄裡，repo 公開後等於提前揭露

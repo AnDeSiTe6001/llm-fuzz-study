@@ -1,69 +1,38 @@
 # LLM-Assisted Fuzzing of Real-World C Parsers
 
-{{author}}
-
-Can a language model write the seeds and dictionary that a fuzzer needs, and how close does that come to years of expert work?
+{{cover}}
 
 ---
 
-## A fuzzer is only as fast as its starting point
+## TODO hook: what C0 still has not reached after 2 hours
 
-- A coverage-guided fuzzer mutates inputs and keeps those that reach new code.
-- From a minimal file, it has to rediscover the format byte by byte.
-- Mature projects have large corpora. New projects have nothing.
+A fuzzer mutates files and keeps those that reach new code. From one minimal file, it has to rediscover every format byte by byte.
 
-- **RQ1** Do LLM seeds and dictionaries reach more coverage, sooner?
-- **RQ2** How far are they from the OSS-Fuzz corpus?
-- **RQ3** Do they find anything in a parser outside OSS-Fuzz?
+- Mature projects have files collected over years
+- New projects have nothing, and binary seeds are slow to write by hand
+
+**Can a language model write the starting files, and how close does that come to years of expert work?**
 
 ---
 
-## Four configurations, differing only in what they start with
+## The approach
 
-| | Seeds | Dictionary | Role |
-|---|---|---|---|
-| **C0** | One minimal valid file | none | Baseline |
-| **C1** | Written by the LLM | none | Effect of seeds |
-| **C2** | Same as C1 | Written by the LLM | Added effect of the dictionary |
-| **C3** | OSS-Fuzz corpus | none | Expert reference |
+{{pipeline}}
 
-10 runs each: 2 hours on libarchive, 30 minutes on cJSON. Eight runs execute together, two of each configuration, so heat and load affect all of them equally.
+Eight runs execute together, two of each configuration, so heat and load affect all of them equally.
 
 ---
 
 ## The test strategy is the prompt
 
-| Step | Result |
+| Step | In this project |
 |---|---|
-| Risk assessment | Complexity, 122 CVEs traced to their module, code C0 could not reach |
-| Equivalence partitions | Format × valid, boundary, semantic, malformed, truncated, oversized |
-| Boundary values | 0, 1, max − 1, max, max + 1 for each field width |
-| Seeds per group | 168 for libarchive, 34 for cJSON; more for risky formats |
+| Risk assessment | 22 formats scored by complexity, past CVEs, and code the minimal seed could not reach |
+| Equivalence partitioning | Format × valid, boundary, semantic, malformed, truncated, oversized |
+| Boundary values | 0, 1, max − 1, max, max + 1 for every field width |
+| Test data | 168 seeds per group for libarchive, 34 for cJSON; more for risky formats |
 
-Each seed is named after its class, so partition coverage is counted, not assumed.
-
----
-
-## The model writes a program, not the files
-
-1. Prompt: harness source, partition table, number of seeds per class
-2. The model writes a Python generator, which can compute lengths and checksums
-3. The generator runs in a container without network
-4. Every file runs once on the ASan build before it is accepted
-
-10 independent groups per target. 2,014 of 2,020 requested seeds were usable. At list price, all calls together cost $38.
-
----
-
-## Stage A: can we trust the crash counts?
-
-Fuzzgoat has 4 planted bugs and 2 of its own. Switching one off shows which bug caused a crash, without looking at the triage key.
-
-- 5 minutes of fuzzing: all 4 planted bugs, 1,317 crash files
-- Precision 1.000, recall 0.999 on those files
-- AFL++ found all 6 bugs: precision 0.887, because two share a function and an error type
-
-Different bugs in the same function are merged, so we inspect one file per source line.
+Each file is named after its partition, so coverage of the partitions is counted, not assumed.
 
 ---
 
@@ -73,43 +42,48 @@ TODO curve_libarchive
 
 ---
 
-## TODO cJSON: result in one sentence
+## TODO cJSON and the distance from the experts
 
-TODO time_to_98_cjson
-
----
-
-## TODO Distance from the expert corpus, and crashes
+TODO
 
 ---
 
-## TODO Stage C: libconfuse
+## Demo: 1,000 crash files, how many bugs?
+
+Fuzzgoat is a parser with 6 known bugs, so every answer can be checked.
+
+| | Crash files | Bugs found | Precision | Recall |
+|---|--:|--:|--:|--:|
+| libFuzzer, 5 minutes | 1,317 | 5 of 6 | 1.000 | 0.999 |
+| AFL++, 8 runs | 100 | 6 of 6 | 0.887 | 1.000 |
+
+`make demo`: fuzz for 20 seconds, group the crashes, shrink one, run the regression test.
 
 ---
 
-## Testing the experiment found real mistakes
+## TODO Crashes in real software, and a parser outside OSS-Fuzz
 
-Reviewers who had not written the code looked for problems before the experiment started.
+TODO
 
-| Found | Would have caused |
+---
+
+## AI wrote most of this. Why should you believe it?
+
+| What the AI got wrong | What caught it |
 |---|---|
-| A cJSON metric that depended on one single branch | The wrong conclusion that LLM seeds do not help |
-| One failing block stopped everything | A lost night |
-| Contamination check that always failed | Real contamination going unnoticed |
+| 88 "valid" archives that the parser rejects | Every seed runs through the real parser |
+| A metric for cJSON that depended on one branch | Reviewers that had not written the code |
+| A table that could name the wrong winner | A second implementation, written from the plan alone |
+| Triage that crashed on unusual output | Unit tests with real logs |
+
+Reviewers reported 26 problems before the experiment. A second round refuted 3; the other 23 were fixed.
 
 ---
 
-## Limits
+## Lessons and conclusion
 
-- Two targets, one model, one set of prompts
-- Short runs: the results apply to fuzzing in CI, not to long campaigns
-- The model may have learned from public corpora; we found no copied libarchive files
-- Coverage is not the same as bugs
+- The dangerous mistakes gave no error message: expert seeds loaded automatically, a missing program that looked like a crash
+- Decide how to analyse the data before seeing it
+- Limits: two targets, one model, short runs
 
-TODO conclusion
-
----
-
-## Demo
-
-`make demo`: find crashes in Fuzzgoat, group them, minimise one, and run the regression test.
+TODO conclusion in one sentence.
