@@ -16,6 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+import results_page
 import risk
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -228,6 +229,41 @@ def render_risk(root: Path) -> str:
     return f'<div class="scroll"><table><thead><tr>{heads}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
+def load_seeds(root: Path) -> dict:
+    return json.loads((root / "results/seeds/summary.json").read_text(encoding="utf-8"))
+
+
+def render_seeds(root: Path) -> str:
+    """種子產生的結果：每個目標的總數和成本，以及每一類的接受率。"""
+    report = load_seeds(root)
+    rows = ["| 目標 | 組數 | 要求 | 可用 | parser 接受 | 字典 token 數 | 呼叫（退回） | 輸出 token | 換算成本 |",
+            "|---|--:|--:|--:|--:|--:|--:|--:|--:|"]
+    for target, data in report.items():
+        calls = data["calls"].values()
+        low, _, high = data["dictionary_tokens"]
+        rows.append(f"| {target} | {data['groups']} | {data['wanted']:,} | {data['kept']:,} | "
+                    f"{data['accepted'] / data['kept']:.0%} | {low}–{high} | "
+                    f"{sum(c['calls'] for c in calls)}（{sum(c['rejected'] for c in calls)}） | "
+                    f"{sum(c['output_tokens'] for c in calls):,} | ${sum(c['usd'] for c in calls):.2f} |")
+    rows += ["", "| 類別 | " + " | ".join(f"{target} 可用 | {target} 接受" for target in report) + " |",
+             "|---" + "|--:" * (2 * len(report)) + "|"]
+    for name in next(iter(report.values()))["partitions"]:
+        cells = (data["partitions"][name] for data in report.values())
+        rows.append(f"| {name} | " + " | ".join(
+            f"{cell['kept']} / {cell['wanted']} | {cell['accepted'] / cell['kept']:.0%}" for cell in cells) + " |")
+    return markdown("\n".join(rows))
+
+
+def render_similarity(root: Path) -> str:
+    rows = ["| 目標 | 比對的種子 | 內容完全相同 | 相似度 0.8 以上 | 相似度中位數 | 第 95 百分位 |",
+            "|---|--:|--:|--:|--:|--:|"]
+    for target, data in load_seeds(root).items():
+        found = data["similarity"]
+        rows.append(f"| {target} | {found['seeds'] - found['short']:,} | {len(found['identical'])} | "
+                    f"{len(found['similar'])} | {found['median']:.3f} | {found['p95']:.3f} |")
+    return markdown("\n".join(rows))
+
+
 def render_commits(root: Path) -> str:
     log = subprocess.run(["git", "log", "--date=short", "--format=%H%x09%ad%x09%s"], cwd=root,
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
@@ -241,9 +277,11 @@ def render_commits(root: Path) -> str:
 
 # ---------- 組成頁面 ----------
 
-def render(root: Path = ROOT, with_commits: bool = False) -> str:
+def render(root: Path = ROOT, with_commits: bool = False, results: Path | None = None) -> str:
     generators = {"status": lambda: render_status(root), "changes": lambda: render_changes(root),
-                  "risk": lambda: render_risk(root)}
+                  "risk": lambda: render_risk(root), "seeds": lambda: render_seeds(root),
+                  "similarity": lambda: render_similarity(root),
+                  "results": lambda: results_page.render(root, results or root / "results/main")}
     sections, links = [], []
     for path in sorted((root / "docs/src").glob("*.md")):
         text = path.read_text(encoding="utf-8")
@@ -259,6 +297,9 @@ def render(root: Path = ROOT, with_commits: bool = False) -> str:
     tasks = load_tasks(root)
     done = sum(task["state"] == "done" for task in tasks)
     css = (root / "docs/src/style.css").read_text(encoding="utf-8").strip()
+    script = ""
+    if any('<figure class="chart">' in section for section in sections):
+        script = f"\n<script>\n{(root / 'docs/src/chart.js').read_text(encoding='utf-8').strip()}\n</script>"
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -285,7 +326,7 @@ def render(root: Path = ROOT, with_commits: bool = False) -> str:
 <main>
 {chr(10).join(sections)}
 </main>
-</div>
+</div>{script}
 </body>
 </html>
 """
@@ -296,9 +337,10 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="只比對，不寫檔；內容過期時結束碼為 1")
     parser.add_argument("--with-commits", action="store_true", help="加上 commit 列表（CI 合併後使用）")
     parser.add_argument("--out", type=Path, default=ROOT / OUTPUT, help="輸出檔案")
+    parser.add_argument("--results", type=Path, help="改用另一組實驗結果的資料夾，例如 make smoke 的輸出")
     args = parser.parse_args()
     try:
-        page = render(with_commits=args.with_commits)
+        page = render(with_commits=args.with_commits, results=args.results)
     except DocError as error:
         print(f"說明文件無法產生：{error}", file=sys.stderr)
         return 1

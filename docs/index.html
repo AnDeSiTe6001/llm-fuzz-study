@@ -12,6 +12,7 @@
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666;
   --line: #e7e7e7; --rule: #c2c2c2; --accent: #1b64be; --wash: #eef4fc;
   --good: #006c10; --code: #f1f2f4;
+  --c0: #257de0; --c1: #f47230; --c2: #00b894; --c3: #666666; --heat: #257de0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -19,6 +20,7 @@
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c;
     --line: #303030; --rule: #474747; --accent: #6aabf1; --wash: #1a2738;
     --good: #53c556; --code: #262626;
+    --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #9c9c9c; --heat: #338ced;
   }
 }
 * { box-sizing: border-box; }
@@ -69,6 +71,33 @@ td { border-bottom: 1px solid var(--line); min-width: 5rem; }
 .change summary { display: flex; gap: 0.8rem; padding: 0.65rem 0; font-weight: 600; cursor: pointer; }
 .change summary .issue { margin-left: auto; font-weight: 400; }
 .change[open] { padding-bottom: 0.6rem; }
+.c0 { --series: var(--c0); } .c1 { --series: var(--c1); } .c2 { --series: var(--c2); } .c3 { --series: var(--c3); }
+.chart { margin: 1.4rem 0 2rem; }
+.chart figcaption { display: flex; flex-wrap: wrap; gap: 0 0.9rem; align-items: baseline; }
+.chart figcaption span { color: var(--muted); font-size: 0.9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin: 0.3rem 0 0.4rem; color: var(--muted); font-size: 0.88rem; }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+i.key { display: inline-block; width: 16px; height: 2px; background: var(--series); }
+i.spot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--series); }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: auto; font-size: 12px; touch-action: pan-y; }
+.plot svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.plot text { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.plot text.end { fill: var(--ink); font-weight: 600; }
+.plot .grid { stroke: var(--line); } .plot .axis { stroke: var(--rule); }
+.plot .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.plot .leader { stroke: var(--rule); }
+.plot .cross { stroke: var(--muted); visibility: hidden; }
+.plot .median { stroke: var(--ink); stroke-width: 2; }
+.plot .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .band { fill: var(--series); opacity: 0.12; }
+.plot .dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
+.tip { position: absolute; padding: 0.5rem 0.7rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); color: var(--muted); font-size: 0.85rem; line-height: 1.6; white-space: nowrap; pointer-events: none; }
+.tip > div:not(:first-child) { display: flex; align-items: center; gap: 0.5rem; }
+.tip b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.data summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.heat { background: color-mix(in srgb, var(--heat) calc(var(--v) * 0.55%), transparent); }
+th.num, td.heat { padding-right: 0.7rem; }
 @media (max-width: 52rem) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
   nav { position: static; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
@@ -93,6 +122,7 @@ td { border-bottom: 1px solid var(--line); min-width: 5rem; }
 <div class="layout">
 <nav aria-label="章節">
 <a href="#overview">專案總覽</a>
+<a href="#results">主實驗結果</a>
 <a href="#status">進度</a>
 <a href="#reproduce">重現步驟</a>
 <a href="#test-strategy">測試策略</a>
@@ -112,6 +142,10 @@ td { border-bottom: 1px solid var(--line); min-width: 5rem; }
 <div class="scroll"><table><thead><tr><th>配置</th><th>起始種子</th><th>字典</th><th>用途</th></tr></thead><tbody><tr><td>C0</td><td>一個最小的合法輸入</td><td>無</td><td>基準</td></tr><tr><td>C1</td><td>LLM 產生</td><td>無</td><td>看種子的效果</td></tr><tr><td>C2</td><td>和 C1 同一組</td><td>LLM 產生</td><td>看字典再加多少</td></tr><tr><td>C3</td><td>OSS-Fuzz 公開語料庫</td><td>無</td><td>專家水準的參考值</td></tr></tbody></table></div>
 <h2 id="overview-4">三個階段</h2>
 <ul><li><strong>Stage A</strong>：Fuzzgoat。四個 bug 是刻意植入的，答案已知，用來驗證 crash 分類流程。</li><li><strong>Stage B</strong>：主實驗，目標是 cJSON（文字格式）和 libarchive（多種二進位格式）。</li><li><strong>Stage C</strong>：用同一套流程測一個不在 OSS-Fuzz 的 parser，最多一個晚上。</li></ul>
+</section>
+<section id="results">
+<h1>主實驗結果</h1>
+<p>主實驗還沒有完成。完成之後，這裡會列出覆蓋率曲線、檢定結果和每種格式的覆蓋率。</p>
 </section>
 <section id="status">
 <h1>進度</h1>
@@ -196,10 +230,13 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <p><strong>為什麼</strong>：主實驗要回報不重複的 crash 數，必須先知道分類流程有多準。官方的 <code>main.c</code> 會先在自己的緩衝區越界，幾乎任何輸入都當掉，所以另外寫 harness。編譯用 <code>-O0</code>，因為開最佳化後 clang 會刪掉讀取空指標的那一行，第四個 bug 就消失了。</p>
 <p><strong>怎麼驗證</strong>：</p>
 <ul><li>保留全部 bug 的版本，機器碼和上游完全相同；加開關不影響行為。</li><li>10 個固定輸入的第一份報告都出現在預期的行號，而且每個輸入都只在關掉其中一個 bug 時不再出現同樣的報告。</li><li>用主實驗的旗標 fuzz 280 秒，找到 4 個植入的 bug，共 1,317 個不同的 crash 檔。分群的 precision 是 1.000，recall 是 0.999。</li><li>這個 precision 偏樂觀：第二個上游 bug 在 280 秒內沒有出現。固定輸入顯示，兩個上游 bug 同時存在時，分群鍵會把它們併成一群，要靠細分鍵才分得開。</li><li>9 個 crash 縮小後，真正的 bug 都沒有改變。libFuzzer 自己的結果有 3 個變成了別的 bug，都被擋下。</li></ul></details>
+<details class="change" open><summary>結果頁：覆蓋率曲線、檢定表和各格式的覆蓋率<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：HTML 新增「主實驗結果」一章，由 <code>tools/results_page.py</code> 讀取實驗輸出自動產生。每個目標有覆蓋率曲線、每次執行的主要指標和檢定表，另外列出 libarchive 每種格式的 branch 覆蓋率。圖表是 SVG，只用標準函式庫產生；滑鼠移動或按左右方向鍵會顯示數值，也可以展開成表格。</p>
+<p><strong>為什麼</strong>：結果一算完就能更新到文件，不需要手動畫圖，也不會抄錯數字。在看到真正的結果之前先決定怎麼呈現，可以避免為了好看而換圖。</p>
+<p><strong>怎麼驗證</strong>：用合成資料產生頁面，在淺色和深色模式截圖檢查。單元測試確認刻度、標籤不重疊、沒有達到門檻的執行會寫明「未達到」，以及同樣的資料永遠產生同樣的頁面。現在還沒有主實驗的資料，所以頁面只顯示「還沒有完成」。</p></details>
 <details class="change" open><summary>分析計畫與精確檢定<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：<code>experiment/analysis_plan.md</code> 在開跑前寫好納入規則、主要指標、三個比較和檢定方法。<code>experiment/stats.py</code> 用標準函式庫實作精確 Mann-Whitney、精確 Wilcoxon signed-rank、Holm 校正、A12 和 bootstrap 信賴區間。</p>
 <p><strong>為什麼</strong>：先寫好分析方法再看資料，才不會依結果挑選有利的指標。覆蓋率常有同分，SciPy 的 <code>mannwhitneyu</code> 這時會改用常態近似，樣本只有 10 個時並不可靠，所以自己列舉全部排列。</p>
 <p><strong>怎麼驗證</strong>：和 SciPy 的精確檢定比對 800 組沒有同分的隨機資料，Mann-Whitney、Wilcoxon 和 A12 的差異都在 1e-15 以內。有同分的情況，單元測試用暴力列舉所有分組方式核對。</p></details>
-<details class="change" open><summary>獨立審查後修正量測與統計<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查量測和統計程式，確認後修正以下問題。</p>
+<details class="change"><summary>獨立審查後修正量測與統計<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/7">#7</a></summary><p><strong>做了什麼</strong>：開跑前請沒有參與撰寫的 agent 審查量測和統計程式，確認後修正以下問題。</p>
 <div class="scroll"><table><thead><tr><th>問題</th><th>影響</th><th>修正</th></tr></thead><tbody><tr><td>門檻程式只看已安裝的種子</td><td>10 組沒到齊時會選出太低的門檻，C1 和 C2 一開始就達標，比不出差異</td><td>排程需要的種子少一組就停下</td></tr><tr><td>樣本太少時仍輸出檢定</td><td>只完成 3 個 block 時會出現不該有的「顯著」結果</td><td>達不到分析計畫的最低樣本數，就只描述並寫明原因</td></tr><tr><td>各模組覆蓋率算進超時的輸入</td><td>和同一份報告的最終覆蓋率對不上</td><td>只採計時間限制以內的輸入</td></tr><tr><td>量測結果的快取不檢查程式版本</td><td>改了量測程式，重跑仍得到舊數字</td><td>快取資料夾用量測程式和覆蓋率建置的 hash 命名</td></tr><tr><td>最後一個 job 的 crash 沒有計入</td><td>每次執行的 crash、逾時次數可能少 1</td><td>由結束碼補上；crash、逾時和記憶體超量的檔案分開計數</td></tr><tr><td>沒有記錄 C2 用的字典</td><td>字典換過也看不出來</td><td>開始執行時記錄字典的 SHA-256；已安裝的種子和 repo 不同就停下</td></tr></tbody></table></div>
 <p>新增 <code>experiment/baseline.py</code>，依分析計畫的規則計算 cJSON 門檻，過程不經人工判斷。分析計畫也寫清楚最低樣本數的兩個條件都要成立，並補上時間解析度和 C3 載入時間兩項限制。</p>
 <p><strong>為什麼</strong>：主實驗要跑十幾個小時，開跑之後才發現這些問題就來不及重跑。</p>
