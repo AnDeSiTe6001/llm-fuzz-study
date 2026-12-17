@@ -1,0 +1,206 @@
+{
+ "libarchive": {
+  "7zip": {
+   "lines": 3988,
+   "decisions": 874,
+   "cves": 4,
+   "fixes": 23,
+   "covered": 146,
+   "branches": 1779
+  },
+  "ar": {
+   "lines": 401,
+   "decisions": 74,
+   "cves": 1,
+   "fixes": 0,
+   "covered": 14,
+   "branches": 151
+  },
+  "cab": {
+   "lines": 2612,
+   "decisions": 513,
+   "cves": 4,
+   "fixes": 6,
+   "covered": 135,
+   "branches": 1141
+  },
+  "cpio": {
+   "lines": 958,
+   "decisions": 138,
+   "cves": 2,
+   "fixes": 6,
+   "covered": 152,
+   "branches": 281
+  },
+  "iso9660": {
+   "lines": 2636,
+   "decisions": 572,
+   "cves": 7,
+   "fixes": 7,
+   "covered": 9,
+   "branches": 1143
+  },
+  "lha": {
+   "lines": 2217,
+   "decisions": 396,
+   "cves": 3,
+   "fixes": 1,
+   "covered": 61,
+   "branches": 866
+  },
+  "mtree": {
+   "lines": 1704,
+   "decisions": 444,
+   "cves": 5,
+   "fixes": 2,
+   "covered": 419,
+   "branches": 899
+  },
+  "rar": {
+   "lines": 3292,
+   "decisions": 565,
+   "cves": 16,
+   "fixes": 9,
+   "covered": 677,
+   "branches": 1228
+  },
+  "rar5": {
+   "lines": 3071,
+   "decisions": 573,
+   "cves": 4,
+   "fixes": 13,
+   "covered": 256,
+   "branches": 1161
+  },
+  "tar": {
+   "lines": 2932,
+   "decisions": 673,
+   "cves": 9,
+   "fixes": 3,
+   "covered": 365,
+   "branches": 1385
+  },
+  "warc": {
+   "lines": 594,
+   "decisions": 147,
+   "cves": 2,
+   "fixes": 1,
+   "covered": 16,
+   "branches": 287
+  },
+  "xar": {
+   "lines": 3363,
+   "decisions": 834,
+   "cves": 1,
+   "fixes": 7,
+   "covered": 21,
+   "branches": 1572
+  },
+  "zip": {
+   "lines": 3544,
+   "decisions": 702,
+   "cves": 6,
+   "fixes": 7,
+   "covered": 121,
+   "branches": 1403
+  },
+  "bzip2": {
+   "lines": 247,
+   "decisions": 28,
+   "cves": 0,
+   "fixes": 1,
+   "covered": 11,
+   "branches": 61
+  },
+  "compress": {
+   "lines": 278,
+   "decisions": 38,
+   "cves": 1,
+   "fixes": 3,
+   "covered": 5,
+   "branches": 76
+  },
+  "gzip": {
+   "lines": 393,
+   "decisions": 51,
+   "cves": 0,
+   "fixes": 0,
+   "covered": 87,
+   "branches": 106
+  },
+  "lz4": {
+   "lines": 611,
+   "decisions": 86,
+   "cves": 0,
+   "fixes": 4,
+   "covered": 72,
+   "branches": 173
+  },
+  "rpm": {
+   "lines": 175,
+   "decisions": 23,
+   "cves": 0,
+   "fixes": 0,
+   "covered": 8,
+   "branches": 46
+  },
+  "uu": {
+   "lines": 576,
+   "decisions": 125,
+   "cves": 0,
+   "fixes": 2,
+   "covered": 58,
+   "branches": 250
+  },
+  "xz": {
+   "lines": 532,
+   "decisions": 83,
+   "cves": 0,
+   "fixes": 1,
+   "covered": 119,
+   "branches": 172
+  },
+  "lzma": {
+   "lines": 532,
+   "decisions": 83,
+   "cves": 0,
+   "fixes": 1,
+   "covered": 119,
+   "branches": 172
+  },
+  "lzip": {
+   "lines": 532,
+   "decisions": 83,
+   "cves": 0,
+   "fixes": 1,
+   "covered": 119,
+   "branches": 172
+  }
+ },
+ "cjson": {
+  "string": {
+   "lines": 217,
+   "decisions": 47,
+   "cves": 2,
+   "fixes": 0
+  },
+  "number": {
+   "lines": 92,
+   "decisions": 25,
+   "cves": 1,
+   "fixes": 0
+  },
+  "container": {
+   "lines": 159,
+   "decisions": 33,
+   "cves": 1,
+   "fixes": 0
+  },
+  "layout": {
+   "lines": 261,
+   "decisions": 70,
+   "cves": 2,
+   "fixes": 0
+  }
+ }
+}

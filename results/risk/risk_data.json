@@ -1,0 +1,6319 @@
+{
+  "generated": "2026-12-17",
+  "targets": {
+    "cjson": {
+      "repository": "https://github.com/DaveGamble/cJSON",
+      "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+      "commit_date": "2026-09-16",
+      "harness": "fuzzing/cjson_read_fuzzer.c in the cJSON repository"
+    },
+    "libarchive": {
+      "repository": "https://github.com/libarchive/libarchive",
+      "commit": "aeee79dcd1d305f3f2c3164fcdc0c4d8674ec0f0",
+      "commit_date": "2026-12-14",
+      "harness": "projects/libarchive/libarchive_fuzzer.cc in google/oss-fuzz"
+    }
+  },
+  "rules": {
+    "counting": "Raw source text, without preprocessing. code_lines: lines that still have content after comments are removed, preprocessor lines included. functions: definitions; alternatives of the same name under #if and #else count once. decision_points: occurrences of if, for, while, case, &&, || and ?:, as a stand-in for cyclomatic complexity. Conditions of #if and #elif do not count, #define bodies count once, and every #if branch counts, including code that Linux does not compile.",
+    "module_of_a_cve": "The module whose code the fix changes. Without a known fix, the module of the file or function that the advisory names.",
+    "fix_commits": "An empty list means that no fix commit was identified. It does not say that the bug is still open; the notes name the CVEs for which no fix was found in the history.",
+    "reachable": "cJSON: functions found by following calls from the harness. libarchive: source files that the harness executes in the OSS-Fuzz coverage report of 2026-12-16, which has this fuzz target only. It means that the module runs, not that the harness can trigger every CVE in it. Where a known limit was found, the note of the CVE gives it; the other CVEs were not checked for this.",
+    "fixes_without_cve": "Non-merge commits dated 2024-12-17 or later, up to the pinned commit, that change a listed module and whose message describes the error being fixed: out-of-bounds access, use after free, NULL pointer use, integer overflow, uninitialized memory, endless or disproportionate work, stack exhaustion, excessive allocation or other memory corruption. A commit counts once in every module it changes, so module counts add up to more than the number of commits. Truncated lengths and missing allocation checks count only where the message states a harmful effect. Memory leaks do not count, and neither do commits that change only writers or command-line tools.",
+    "from_pull_request": "The commit message is too short, but its pull request or the regression test in the same pull request describes the error. Counted separately."
+  },
+  "summary": {
+    "cjson": [
+      {
+        "module": "string_parsing",
+        "reachable": true,
+        "code_lines": 217,
+        "functions": 3,
+        "decision_points": 47,
+        "cves": 2,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "number_parsing",
+        "reachable": true,
+        "code_lines": 92,
+        "functions": 2,
+        "decision_points": 25,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "array_object_parsing",
+        "reachable": true,
+        "code_lines": 159,
+        "functions": 2,
+        "decision_points": 33,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "printing",
+        "reachable": true,
+        "code_lines": 541,
+        "functions": 13,
+        "decision_points": 109,
+        "cves": 3,
+        "cves_2024_or_later": 1,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "minify",
+        "reachable": true,
+        "code_lines": 81,
+        "functions": 4,
+        "decision_points": 19,
+        "cves": 2,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "entry_dispatch_memory",
+        "reachable": true,
+        "code_lines": 180,
+        "functions": 7,
+        "decision_points": 51,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "tree_api",
+        "reachable": false,
+        "code_lines": 1148,
+        "functions": 85,
+        "decision_points": 210,
+        "cves": 6,
+        "cves_2024_or_later": 2,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0
+      },
+      {
+        "module": "utils",
+        "reachable": false,
+        "code_lines": 1168,
+        "functions": 38,
+        "decision_points": 230,
+        "cves": 5,
+        "cves_2024_or_later": 5,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0
+      }
+    ],
+    "libarchive": [
+      {
+        "module": "format_7zip",
+        "reachable": true,
+        "code_lines": 3988,
+        "functions": 67,
+        "decision_points": 874,
+        "cves": 4,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 20,
+        "more_fixes_from_pull_requests": 3,
+        "oss_fuzz_line_coverage_percent": 81.5
+      },
+      {
+        "module": "format_all",
+        "reachable": true,
+        "code_lines": 25,
+        "functions": 1,
+        "decision_points": 0,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 100.0
+      },
+      {
+        "module": "format_ar",
+        "reachable": true,
+        "code_lines": 401,
+        "functions": 11,
+        "decision_points": 74,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 87.8
+      },
+      {
+        "module": "format_cab",
+        "reachable": true,
+        "code_lines": 2612,
+        "functions": 43,
+        "decision_points": 513,
+        "cves": 4,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 5,
+        "more_fixes_from_pull_requests": 1,
+        "oss_fuzz_line_coverage_percent": 76.5
+      },
+      {
+        "module": "format_cpio",
+        "reachable": true,
+        "code_lines": 958,
+        "functions": 23,
+        "decision_points": 138,
+        "cves": 2,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 6,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 85.5
+      },
+      {
+        "module": "format_empty",
+        "reachable": true,
+        "code_lines": 58,
+        "functions": 4,
+        "decision_points": 2,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 81.6
+      },
+      {
+        "module": "format_iso9660",
+        "reachable": true,
+        "code_lines": 2636,
+        "functions": 52,
+        "decision_points": 572,
+        "cves": 7,
+        "cves_2024_or_later": 2,
+        "fixes_without_cve": 5,
+        "more_fixes_from_pull_requests": 2,
+        "oss_fuzz_line_coverage_percent": 64.7
+      },
+      {
+        "module": "format_lha",
+        "reachable": true,
+        "code_lines": 2217,
+        "functions": 36,
+        "decision_points": 396,
+        "cves": 3,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 87.2
+      },
+      {
+        "module": "format_mtree",
+        "reachable": true,
+        "code_lines": 1704,
+        "functions": 35,
+        "decision_points": 444,
+        "cves": 5,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 2,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 84.4
+      },
+      {
+        "module": "format_rar",
+        "reachable": true,
+        "code_lines": 3292,
+        "functions": 61,
+        "decision_points": 565,
+        "cves": 16,
+        "cves_2024_or_later": 8,
+        "fixes_without_cve": 6,
+        "more_fixes_from_pull_requests": 3,
+        "oss_fuzz_line_coverage_percent": 85.0
+      },
+      {
+        "module": "format_rar5",
+        "reachable": true,
+        "code_lines": 3071,
+        "functions": 100,
+        "decision_points": 573,
+        "cves": 4,
+        "cves_2024_or_later": 2,
+        "fixes_without_cve": 11,
+        "more_fixes_from_pull_requests": 2,
+        "oss_fuzz_line_coverage_percent": 91.7
+      },
+      {
+        "module": "format_raw",
+        "reachable": true,
+        "code_lines": 134,
+        "functions": 6,
+        "decision_points": 12,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 86.3
+      },
+      {
+        "module": "format_tar",
+        "reachable": true,
+        "code_lines": 2932,
+        "functions": 56,
+        "decision_points": 673,
+        "cves": 9,
+        "cves_2024_or_later": 3,
+        "fixes_without_cve": 3,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 89.3
+      },
+      {
+        "module": "format_warc",
+        "reachable": true,
+        "code_lines": 594,
+        "functions": 19,
+        "decision_points": 147,
+        "cves": 2,
+        "cves_2024_or_later": 1,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 94.4
+      },
+      {
+        "module": "format_xar",
+        "reachable": true,
+        "code_lines": 3363,
+        "functions": 63,
+        "decision_points": 834,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 6,
+        "more_fixes_from_pull_requests": 1,
+        "oss_fuzz_line_coverage_percent": 49.9
+      },
+      {
+        "module": "format_zip",
+        "reachable": true,
+        "code_lines": 3544,
+        "functions": 61,
+        "decision_points": 702,
+        "cves": 6,
+        "cves_2024_or_later": 1,
+        "fixes_without_cve": 7,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 79.0
+      },
+      {
+        "module": "filter_all",
+        "reachable": true,
+        "code_lines": 31,
+        "functions": 2,
+        "decision_points": 0,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 86.4
+      },
+      {
+        "module": "filter_bzip2",
+        "reachable": true,
+        "code_lines": 247,
+        "functions": 6,
+        "decision_points": 28,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 68.8
+      },
+      {
+        "module": "filter_compress",
+        "reachable": true,
+        "code_lines": 278,
+        "functions": 9,
+        "decision_points": 38,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 3,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 94.0
+      },
+      {
+        "module": "filter_grzip",
+        "reachable": true,
+        "code_lines": 60,
+        "functions": 3,
+        "decision_points": 3,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 96.2
+      },
+      {
+        "module": "filter_gzip",
+        "reachable": true,
+        "code_lines": 393,
+        "functions": 10,
+        "decision_points": 51,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 80.4
+      },
+      {
+        "module": "filter_lrzip",
+        "reachable": true,
+        "code_lines": 65,
+        "functions": 3,
+        "decision_points": 6,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 71.9
+      },
+      {
+        "module": "filter_lz4",
+        "reachable": true,
+        "code_lines": 611,
+        "functions": 11,
+        "decision_points": 86,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 4,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 88.7
+      },
+      {
+        "module": "filter_lzop",
+        "reachable": true,
+        "code_lines": 384,
+        "functions": 7,
+        "decision_points": 53,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 66.7
+      },
+      {
+        "module": "filter_program",
+        "reachable": true,
+        "code_lines": 377,
+        "functions": 13,
+        "decision_points": 55,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 3,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 36.8
+      },
+      {
+        "module": "filter_rpm",
+        "reachable": true,
+        "code_lines": 175,
+        "functions": 8,
+        "decision_points": 23,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 92.7
+      },
+      {
+        "module": "filter_uu",
+        "reachable": true,
+        "code_lines": 576,
+        "functions": 11,
+        "decision_points": 125,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 2,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 86.9
+      },
+      {
+        "module": "filter_xz",
+        "reachable": true,
+        "code_lines": 532,
+        "functions": 19,
+        "decision_points": 83,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 75.5
+      },
+      {
+        "module": "filter_zstd",
+        "reachable": true,
+        "code_lines": 223,
+        "functions": 5,
+        "decision_points": 24,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 2,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 76.1
+      },
+      {
+        "module": "shared_read_core",
+        "reachable": true,
+        "code_lines": 2619,
+        "functions": 130,
+        "decision_points": 406,
+        "cves": 1,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 6,
+        "more_fixes_from_pull_requests": 1,
+        "oss_fuzz_line_coverage_percent": 60.5
+      },
+      {
+        "module": "shared_entry",
+        "reachable": true,
+        "code_lines": 2394,
+        "functions": 192,
+        "decision_points": 309,
+        "cves": 2,
+        "cves_2024_or_later": 1,
+        "fixes_without_cve": 3,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 44.9
+      },
+      {
+        "module": "shared_acl",
+        "reachable": true,
+        "code_lines": 1604,
+        "functions": 32,
+        "decision_points": 479,
+        "cves": 2,
+        "cves_2024_or_later": 1,
+        "fixes_without_cve": 6,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 37.7
+      },
+      {
+        "module": "shared_string",
+        "reachable": true,
+        "code_lines": 3432,
+        "functions": 96,
+        "decision_points": 704,
+        "cves": 4,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 4,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 62.9
+      },
+      {
+        "module": "shared_ppmd",
+        "reachable": true,
+        "code_lines": 2211,
+        "functions": 79,
+        "decision_points": 316,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 91.3
+      },
+      {
+        "module": "shared_crypto",
+        "reachable": true,
+        "code_lines": 2671,
+        "functions": 65,
+        "decision_points": 214,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 0,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 59.7
+      },
+      {
+        "module": "shared_helpers",
+        "reachable": true,
+        "code_lines": 1946,
+        "functions": 73,
+        "decision_points": 240,
+        "cves": 0,
+        "cves_2024_or_later": 0,
+        "fixes_without_cve": 1,
+        "more_fixes_from_pull_requests": 0,
+        "oss_fuzz_line_coverage_percent": 58.6
+      }
+    ]
+  },
+  "complexity": {
+    "cjson": [
+      {
+        "module": "string_parsing",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "parse_hex4",
+          "parse_string",
+          "utf16_literal_to_utf8"
+        ],
+        "code_lines": 217,
+        "functions": 3,
+        "decision_points": 47
+      },
+      {
+        "module": "number_parsing",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "get_decimal_point",
+          "parse_number"
+        ],
+        "code_lines": 92,
+        "functions": 2,
+        "decision_points": 25
+      },
+      {
+        "module": "array_object_parsing",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "parse_array",
+          "parse_object"
+        ],
+        "code_lines": 159,
+        "functions": 2,
+        "decision_points": 33
+      },
+      {
+        "module": "printing",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "cJSON_Print",
+          "cJSON_PrintBuffered",
+          "cJSON_PrintUnformatted",
+          "compare_double",
+          "ensure",
+          "print",
+          "print_array",
+          "print_number",
+          "print_object",
+          "print_string",
+          "print_string_ptr",
+          "print_value",
+          "update_offset"
+        ],
+        "code_lines": 541,
+        "functions": 13,
+        "decision_points": 109
+      },
+      {
+        "module": "minify",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "cJSON_Minify",
+          "minify_string",
+          "skip_multiline_comment",
+          "skip_oneline_comment"
+        ],
+        "code_lines": 81,
+        "functions": 4,
+        "decision_points": 19
+      },
+      {
+        "module": "entry_dispatch_memory",
+        "reachable": true,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "buffer_skip_whitespace",
+          "cJSON_Delete",
+          "cJSON_New_Item",
+          "cJSON_ParseWithLengthOpts",
+          "cJSON_ParseWithOpts",
+          "parse_value",
+          "skip_utf8_bom"
+        ],
+        "code_lines": 180,
+        "functions": 7,
+        "decision_points": 51
+      },
+      {
+        "module": "tree_api",
+        "reachable": false,
+        "files": [
+          "cJSON.c"
+        ],
+        "function_names": [
+          "add_item_to_array",
+          "add_item_to_object",
+          "case_insensitive_strcmp",
+          "cast_away_const",
+          "cJSON_AddArrayToObject",
+          "cJSON_AddBoolToObject",
+          "cJSON_AddFalseToObject",
+          "cJSON_AddItemReferenceToArray",
+          "cJSON_AddItemReferenceToObject",
+          "cJSON_AddItemToArray",
+          "cJSON_AddItemToObject",
+          "cJSON_AddItemToObjectCS",
+          "cJSON_AddNullToObject",
+          "cJSON_AddNumberToObject",
+          "cJSON_AddObjectToObject",
+          "cJSON_AddRawToObject",
+          "cJSON_AddStringToObject",
+          "cJSON_AddTrueToObject",
+          "cJSON_Compare",
+          "cJSON_CreateArray",
+          "cJSON_CreateArrayReference",
+          "cJSON_CreateBool",
+          "cJSON_CreateDoubleArray",
+          "cJSON_CreateFalse",
+          "cJSON_CreateFloatArray",
+          "cJSON_CreateIntArray",
+          "cJSON_CreateNull",
+          "cJSON_CreateNumber",
+          "cJSON_CreateObject",
+          "cJSON_CreateObjectReference",
+          "cJSON_CreateRaw",
+          "cJSON_CreateString",
+          "cJSON_CreateStringArray",
+          "cJSON_CreateStringReference",
+          "cJSON_CreateTrue",
+          "cJSON_DeleteItemFromArray",
+          "cJSON_DeleteItemFromObject",
+          "cJSON_DeleteItemFromObjectCaseSensitive",
+          "cJSON_DetachItemFromArray",
+          "cJSON_DetachItemFromObject",
+          "cJSON_DetachItemFromObjectCaseSensitive",
+          "cJSON_DetachItemViaPointer",
+          "cJSON_Duplicate",
+          "cJSON_Duplicate_rec",
+          "cJSON_free",
+          "cJSON_GetArrayItem",
+          "cJSON_GetArraySize",
+          "cJSON_GetErrorPtr",
+          "cJSON_GetNumberValue",
+          "cJSON_GetObjectItem",
+          "cJSON_GetObjectItemCaseSensitive",
+          "cJSON_GetStringValue",
+          "cJSON_HasObjectItem",
+          "cJSON_InitHooks",
+          "cJSON_InsertItemInArray",
+          "cJSON_IsArray",
+          "cJSON_IsBool",
+          "cJSON_IsFalse",
+          "cJSON_IsInvalid",
+          "cJSON_IsNull",
+          "cJSON_IsNumber",
+          "cJSON_IsObject",
+          "cJSON_IsRaw",
+          "cJSON_IsString",
+          "cJSON_IsTrue",
+          "cJSON_malloc",
+          "cJSON_Parse",
+          "cJSON_ParseWithLength",
+          "cJSON_PrintPreallocated",
+          "cJSON_ReplaceItemInArray",
+          "cJSON_ReplaceItemInObject",
+          "cJSON_ReplaceItemInObjectCaseSensitive",
+          "cJSON_ReplaceItemViaPointer",
+          "cJSON_SetNumberHelper",
+          "cJSON_SetValuestring",
+          "cJSON_strdup",
+          "cJSON_Version",
+          "create_reference",
+          "get_array_item",
+          "get_object_item",
+          "internal_free",
+          "internal_malloc",
+          "internal_realloc",
+          "replace_item_in_object",
+          "suffix_object"
+        ],
+        "code_lines": 1148,
+        "functions": 85,
+        "decision_points": 210
+      },
+      {
+        "module": "utils",
+        "reachable": false,
+        "files": [
+          "cJSON_Utils.c"
+        ],
+        "code_lines": 1168,
+        "decision_points": 230,
+        "functions": 38
+      }
+    ],
+    "libarchive": [
+      {
+        "module": "format_7zip",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_7zip.c"
+        ],
+        "code_lines": 3988,
+        "functions": 67,
+        "decision_points": 874
+      },
+      {
+        "module": "format_all",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_all.c"
+        ],
+        "code_lines": 25,
+        "functions": 1,
+        "decision_points": 0
+      },
+      {
+        "module": "format_ar",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_ar.c"
+        ],
+        "code_lines": 401,
+        "functions": 11,
+        "decision_points": 74
+      },
+      {
+        "module": "format_cab",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_cab.c"
+        ],
+        "code_lines": 2612,
+        "functions": 43,
+        "decision_points": 513
+      },
+      {
+        "module": "format_cpio",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_cpio.c"
+        ],
+        "code_lines": 958,
+        "functions": 23,
+        "decision_points": 138
+      },
+      {
+        "module": "format_empty",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_empty.c"
+        ],
+        "code_lines": 58,
+        "functions": 4,
+        "decision_points": 2
+      },
+      {
+        "module": "format_iso9660",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_iso9660.c"
+        ],
+        "code_lines": 2636,
+        "functions": 52,
+        "decision_points": 572
+      },
+      {
+        "module": "format_lha",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_lha.c"
+        ],
+        "code_lines": 2217,
+        "functions": 36,
+        "decision_points": 396
+      },
+      {
+        "module": "format_mtree",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_mtree.c"
+        ],
+        "code_lines": 1704,
+        "functions": 35,
+        "decision_points": 444
+      },
+      {
+        "module": "format_rar",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_rar.c"
+        ],
+        "code_lines": 3292,
+        "functions": 61,
+        "decision_points": 565
+      },
+      {
+        "module": "format_rar5",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_rar5.c"
+        ],
+        "code_lines": 3071,
+        "functions": 100,
+        "decision_points": 573
+      },
+      {
+        "module": "format_raw",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_raw.c"
+        ],
+        "code_lines": 134,
+        "functions": 6,
+        "decision_points": 12
+      },
+      {
+        "module": "format_tar",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_tar.c"
+        ],
+        "code_lines": 2932,
+        "functions": 56,
+        "decision_points": 673
+      },
+      {
+        "module": "format_warc",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_warc.c"
+        ],
+        "code_lines": 594,
+        "functions": 19,
+        "decision_points": 147
+      },
+      {
+        "module": "format_xar",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_xar.c"
+        ],
+        "code_lines": 3363,
+        "functions": 63,
+        "decision_points": 834
+      },
+      {
+        "module": "format_zip",
+        "reachable": true,
+        "files": [
+          "archive_read_support_format_zip.c"
+        ],
+        "code_lines": 3544,
+        "functions": 61,
+        "decision_points": 702
+      },
+      {
+        "module": "filter_all",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_all.c"
+        ],
+        "code_lines": 31,
+        "functions": 2,
+        "decision_points": 0
+      },
+      {
+        "module": "filter_bzip2",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_bzip2.c"
+        ],
+        "code_lines": 247,
+        "functions": 6,
+        "decision_points": 28
+      },
+      {
+        "module": "filter_compress",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_compress.c"
+        ],
+        "code_lines": 278,
+        "functions": 9,
+        "decision_points": 38
+      },
+      {
+        "module": "filter_grzip",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_grzip.c"
+        ],
+        "code_lines": 60,
+        "functions": 3,
+        "decision_points": 3
+      },
+      {
+        "module": "filter_gzip",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_gzip.c"
+        ],
+        "code_lines": 393,
+        "functions": 10,
+        "decision_points": 51
+      },
+      {
+        "module": "filter_lrzip",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_lrzip.c"
+        ],
+        "code_lines": 65,
+        "functions": 3,
+        "decision_points": 6
+      },
+      {
+        "module": "filter_lz4",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_lz4.c"
+        ],
+        "code_lines": 611,
+        "functions": 11,
+        "decision_points": 86
+      },
+      {
+        "module": "filter_lzop",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_lzop.c"
+        ],
+        "code_lines": 384,
+        "functions": 7,
+        "decision_points": 53
+      },
+      {
+        "module": "filter_program",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_program.c"
+        ],
+        "code_lines": 377,
+        "functions": 13,
+        "decision_points": 55
+      },
+      {
+        "module": "filter_rpm",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_rpm.c"
+        ],
+        "code_lines": 175,
+        "functions": 8,
+        "decision_points": 23
+      },
+      {
+        "module": "filter_uu",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_uu.c"
+        ],
+        "code_lines": 576,
+        "functions": 11,
+        "decision_points": 125
+      },
+      {
+        "module": "filter_xz",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_xz.c"
+        ],
+        "code_lines": 532,
+        "functions": 19,
+        "decision_points": 83
+      },
+      {
+        "module": "filter_zstd",
+        "reachable": true,
+        "files": [
+          "archive_read_support_filter_zstd.c"
+        ],
+        "code_lines": 223,
+        "functions": 5,
+        "decision_points": 24
+      },
+      {
+        "module": "shared_read_core",
+        "reachable": true,
+        "files": [
+          "archive_read.c",
+          "archive_read_open_memory.c",
+          "archive_read_set_options.c",
+          "archive_read_add_passphrase.c",
+          "archive_options.c",
+          "archive_virtual.c",
+          "archive_check_magic.c",
+          "archive_util.c"
+        ],
+        "code_lines": 2619,
+        "functions": 130,
+        "decision_points": 406,
+        "per_file": {
+          "archive_read.c": {
+            "code_lines": 1363,
+            "decision_points": 228,
+            "functions": 55
+          },
+          "archive_read_open_memory.c": {
+            "code_lines": 113,
+            "decision_points": 9,
+            "functions": 7
+          },
+          "archive_read_set_options.c": {
+            "code_lines": 87,
+            "decision_points": 10,
+            "functions": 7
+          },
+          "archive_read_add_passphrase.c": {
+            "code_lines": 127,
+            "decision_points": 16,
+            "functions": 8
+          },
+          "archive_options.c": {
+            "code_lines": 161,
+            "decision_points": 49,
+            "functions": 4
+          },
+          "archive_virtual.c": {
+            "code_lines": 115,
+            "decision_points": 2,
+            "functions": 19
+          },
+          "archive_check_magic.c": {
+            "code_lines": 126,
+            "decision_points": 23,
+            "functions": 6
+          },
+          "archive_util.c": {
+            "code_lines": 527,
+            "decision_points": 69,
+            "functions": 24
+          }
+        }
+      },
+      {
+        "module": "shared_entry",
+        "reachable": true,
+        "files": [
+          "archive_entry.c",
+          "archive_entry_sparse.c",
+          "archive_entry_xattr.c",
+          "archive_entry_link_resolver.c"
+        ],
+        "code_lines": 2394,
+        "functions": 192,
+        "decision_points": 309,
+        "per_file": {
+          "archive_entry.c": {
+            "code_lines": 1859,
+            "decision_points": 218,
+            "functions": 173
+          },
+          "archive_entry_sparse.c": {
+            "code_lines": 89,
+            "decision_points": 17,
+            "functions": 5
+          },
+          "archive_entry_xattr.c": {
+            "code_lines": 96,
+            "decision_points": 6,
+            "functions": 5
+          },
+          "archive_entry_link_resolver.c": {
+            "code_lines": 350,
+            "decision_points": 68,
+            "functions": 9
+          }
+        }
+      },
+      {
+        "module": "shared_acl",
+        "reachable": true,
+        "files": [
+          "archive_acl.c"
+        ],
+        "code_lines": 1604,
+        "functions": 32,
+        "decision_points": 479
+      },
+      {
+        "module": "shared_string",
+        "reachable": true,
+        "files": [
+          "archive_string.c",
+          "archive_string_sprintf.c"
+        ],
+        "code_lines": 3432,
+        "functions": 96,
+        "decision_points": 704,
+        "per_file": {
+          "archive_string.c": {
+            "code_lines": 3292,
+            "decision_points": 662,
+            "functions": 92
+          },
+          "archive_string_sprintf.c": {
+            "code_lines": 140,
+            "decision_points": 42,
+            "functions": 4
+          }
+        }
+      },
+      {
+        "module": "shared_ppmd",
+        "reachable": true,
+        "files": [
+          "archive_ppmd7.c",
+          "archive_ppmd8.c"
+        ],
+        "code_lines": 2211,
+        "functions": 79,
+        "decision_points": 316,
+        "per_file": {
+          "archive_ppmd7.c": {
+            "code_lines": 1056,
+            "decision_points": 135,
+            "functions": 42
+          },
+          "archive_ppmd8.c": {
+            "code_lines": 1155,
+            "decision_points": 181,
+            "functions": 37
+          }
+        }
+      },
+      {
+        "module": "shared_crypto",
+        "reachable": true,
+        "files": [
+          "archive_cryptor.c",
+          "archive_hmac.c",
+          "archive_digest.c",
+          "archive_blake2_impl.h",
+          "archive_blake2s_ref.c",
+          "archive_blake2sp_ref.c"
+        ],
+        "code_lines": 2671,
+        "functions": 65,
+        "decision_points": 214,
+        "per_file": {
+          "archive_cryptor.c": {
+            "code_lines": 430,
+            "decision_points": 43,
+            "functions": 6
+          },
+          "archive_hmac.c": {
+            "code_lines": 262,
+            "decision_points": 11,
+            "functions": 4
+          },
+          "archive_digest.c": {
+            "code_lines": 1303,
+            "decision_points": 58,
+            "functions": 21
+          },
+          "archive_blake2_impl.h": {
+            "code_lines": 131,
+            "decision_points": 0,
+            "functions": 11
+          },
+          "archive_blake2s_ref.c": {
+            "code_lines": 284,
+            "decision_points": 46,
+            "functions": 14
+          },
+          "archive_blake2sp_ref.c": {
+            "code_lines": 261,
+            "decision_points": 56,
+            "functions": 9
+          }
+        }
+      },
+      {
+        "module": "shared_helpers",
+        "reachable": true,
+        "files": [
+          "archive_endian.h",
+          "archive_integer.h",
+          "archive_rb.c",
+          "archive_pack_dev.c",
+          "archive_time.c",
+          "archive_crc32.c",
+          "xxhash.c",
+          "archive_cmdline.c",
+          "filter_fork_posix.c"
+        ],
+        "code_lines": 1946,
+        "functions": 73,
+        "decision_points": 240,
+        "per_file": {
+          "archive_endian.h": {
+            "code_lines": 135,
+            "decision_points": 0,
+            "functions": 15
+          },
+          "archive_integer.h": {
+            "code_lines": 200,
+            "decision_points": 36,
+            "functions": 7
+          },
+          "archive_rb.c": {
+            "code_lines": 346,
+            "decision_points": 59,
+            "functions": 13
+          },
+          "archive_pack_dev.c": {
+            "code_lines": 242,
+            "decision_points": 29,
+            "functions": 10
+          },
+          "archive_time.c": {
+            "code_lines": 123,
+            "decision_points": 16,
+            "functions": 5
+          },
+          "archive_crc32.c": {
+            "code_lines": 132,
+            "decision_points": 10,
+            "functions": 1
+          },
+          "xxhash.c": {
+            "code_lines": 361,
+            "decision_points": 27,
+            "functions": 14
+          },
+          "archive_cmdline.c": {
+            "code_lines": 150,
+            "decision_points": 29,
+            "functions": 6
+          },
+          "filter_fork_posix.c": {
+            "code_lines": 257,
+            "decision_points": 34,
+            "functions": 2
+          }
+        }
+      }
+    ]
+  },
+  "cves": {
+    "cjson": [
+      {
+        "id": "CVE-2016-4303",
+        "year": 2016,
+        "published": "2016-09-26",
+        "cwe": [
+          "CWE-120"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "string_parsing",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "parse_string"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "Reported against the copy of cJSON in iperf3."
+      },
+      {
+        "id": "CVE-2016-10749",
+        "year": 2016,
+        "published": "2019-04-29",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "string_parsing",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "cJSON.c",
+          "parse_string"
+        ],
+        "fix_commits": [
+          {
+            "commit": "94df772485c92866ca417d92137747b2e3b0a917",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2018-1000215",
+        "year": 2018,
+        "published": "2018-08-20",
+        "cwe": [
+          "CWE-772"
+        ],
+        "weakness_class": "memory_leak",
+        "module": "printing",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "af5b4911de6e00306370460d978ac1654d3aeaec",
+            "found_via": "commit message describes issue #267; released the same day in 1.7.7"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2018-1000216",
+        "year": 2018,
+        "published": "2018-08-20",
+        "cwe": [
+          "CWE-415"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "printing",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "d514bb866ef9d7d8ab394fbce5168c3b45f7c504",
+            "found_via": "GitHub issue #241"
+          }
+        ],
+        "patch_read": true,
+        "note": "Needs a cJSON_Raw item, which the parser never creates."
+      },
+      {
+        "id": "CVE-2018-1000217",
+        "year": 2018,
+        "published": "2018-08-20",
+        "cwe": [
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "22a7d04fa004462e0dca35c3cc7809bea38e65f9",
+            "found_via": "GitHub issue #248"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2019-11834",
+        "year": 2019,
+        "published": "2019-05-09",
+        "cwe": [
+          "CWE-125",
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "minify",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "a43fa56a63920343d0ac8f8e73a6b0447867f459",
+            "found_via": "issue #337 says it has the same cause as #338, which the commit closes"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2019-11835",
+        "year": 2019,
+        "published": "2019-05-09",
+        "cwe": [
+          "CWE-125",
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "minify",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "a43fa56a63920343d0ac8f8e73a6b0447867f459",
+            "found_via": "GitHub issue #338"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2019-1010239",
+        "year": 2019,
+        "published": "2019-07-19",
+        "cwe": [
+          "CWE-476",
+          "CWE-754"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "cJSON_GetObjectItemCaseSensitive"
+        ],
+        "fix_commits": [
+          {
+            "commit": "be749d7efa7c9021da746e685bd6dec79f9dd99b",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2023-26819",
+        "year": 2023,
+        "published": "2025-04-19",
+        "cwe": [
+          "CWE-440"
+        ],
+        "weakness_class": "other",
+        "module": "number_parsing",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "a328d65ad490b64da8c87523cbbfe16050ba5bf6",
+            "found_via": "commit message names the CVE"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2023-50471",
+        "year": 2023,
+        "published": "2023-12-14",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSON.c",
+          "cJSON_InsertItemInArray"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2023-50472",
+        "year": 2023,
+        "published": "2023-12-14",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSON.c",
+          "cJSON_SetValuestring"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2023-53154",
+        "year": 2023,
+        "published": "2025-05-23",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "array_object_parsing",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "3ef4e4e730e5efd381be612df41e1ff3f5bb3c32",
+            "found_via": "GitHub issue #800"
+          }
+        ],
+        "patch_read": true,
+        "note": "The over-read happens in parse_string, but the missing bounds check was added in parse_object."
+      },
+      {
+        "id": "CVE-2024-31755",
+        "year": 2024,
+        "published": "2024-04-26",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSON.c",
+          "cJSON_SetValuestring"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-57052",
+        "year": 2025,
+        "published": "2025-09-03",
+        "cwe": [
+          "CWE-125",
+          "CWE-129"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "utils",
+        "reachable": false,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "cJSON_Utils.c",
+          "decode_array_index_from_pointer"
+        ],
+        "fix_commits": [
+          {
+            "commit": "74e1ff4994aa4139126967f6d289b675b4b36fef",
+            "found_via": "commit message names the CVE"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-16554",
+        "year": 2026,
+        "published": "2026-07-27",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "printing",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSON.c",
+          "cJSON_PrintBuffered",
+          "print_string_ptr"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "32-bit builds only. No fix found in the history up to the pinned commit."
+      },
+      {
+        "id": "CVE-2026-29036",
+        "year": 2026,
+        "published": "2026-08-11",
+        "cwe": [
+          "CWE-706"
+        ],
+        "weakness_class": "other",
+        "module": "utils",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSONUtils_ApplyPatches",
+          "cJSONUtils_ApplyPatchesCaseSensitive",
+          "cJSON_Utils.c",
+          "decode_pointer_inplace"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "No fix found in the history up to the pinned commit."
+      },
+      {
+        "id": "CVE-2026-67215",
+        "year": 2026,
+        "published": "2026-07-29",
+        "cwe": [
+          "CWE-674"
+        ],
+        "weakness_class": "stack_exhaustion",
+        "module": "utils",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSONUtils_ApplyPatches",
+          "cJSONUtils_ApplyPatchesCaseSensitive"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "No fix found in the history up to the pinned commit."
+      },
+      {
+        "id": "CVE-2026-67216",
+        "year": 2026,
+        "published": "2026-07-29",
+        "cwe": [
+          "CWE-407"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "tree_api",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "cJSON_Compare"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "No fix found in the history up to the pinned commit."
+      },
+      {
+        "id": "CVE-2026-67217",
+        "year": 2026,
+        "published": "2026-07-29",
+        "cwe": [
+          "CWE-696"
+        ],
+        "weakness_class": "other",
+        "module": "utils",
+        "reachable": false,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "apply_patch",
+          "cJSONUtils_ApplyPatches",
+          "cJSONUtils_ApplyPatchesCaseSensitive",
+          "cJSON_Utils.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "No fix found in the history up to the pinned commit."
+      },
+      {
+        "id": "CVE-2026-87933",
+        "year": 2026,
+        "published": "2026-09-10",
+        "cwe": [
+          "CWE-119",
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "utils",
+        "reachable": false,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "cJSONUtils_MergePatch",
+          "cJSON_Utils.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+            "found_via": "GitHub issue #1060"
+          }
+        ],
+        "patch_read": true,
+        "note": "The fix is the pinned commit itself."
+      }
+    ],
+    "libarchive": [
+      {
+        "id": "CVE-2007-3641",
+        "year": 2007,
+        "published": "2007-07-14",
+        "cwe": [
+          "NVD-CWE-Other"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_read_support_format_tar.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2007-3644",
+        "year": 2007,
+        "published": "2007-07-14",
+        "cwe": [
+          "NVD-CWE-Other"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_read_support_format_tar.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2007-3645",
+        "year": 2007,
+        "published": "2007-07-15",
+        "cwe": [
+          "NVD-CWE-Other"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_read_support_format_tar.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2010-4666",
+        "year": 2010,
+        "published": "2012-04-13",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_cab",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "488ef3fb28c416285ebe4c00266268db7330466b",
+            "found_via": "commit message describes the same LZX Huffman bug in the CAB reader; Red Hat bug 705849"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2011-1777",
+        "year": 2011,
+        "published": "2012-04-13",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_iso9660.c",
+          "heap_add_entry"
+        ],
+        "fix_commits": [
+          {
+            "commit": "2026f2276c69fbfaead945030d497c84d2ec3ae5",
+            "found_via": "NVD links SVN r3158, which the commit message quotes"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2011-1778",
+        "year": 2011,
+        "published": "2012-04-13",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "a15d2cc53588b683ef49b9bd747a9118ee6a56e5",
+            "found_via": "NVD links SVN r3160, which the commit message quotes"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8915",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_cpio",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "3865cf2bcb0eebc1baef28a7841b1cadae6e0f7c",
+            "found_via": "issue #503 is called the same as issue 394, which the commit message names"
+          }
+        ],
+        "patch_read": true,
+        "note": "Commit e6c9668f in archive_read.c rejects the same negative skip."
+      },
+      {
+        "id": "CVE-2015-8916",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "The advisory describes the RAR reader returning success without filling the entry. The crash and its fix (b2e2abb) are in bsdtar, which the harness does not run."
+      },
+      {
+        "id": "CVE-2015-8917",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_cab",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "Commit b2e2abb blames the CAB reader for returning an entry without a file name. The crash and that fix are in bsdtar, which the harness does not run."
+      },
+      {
+        "id": "CVE-2015-8918",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "other_corruption",
+        "module": "shared_string",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_string.c",
+          "archive_string_append"
+        ],
+        "fix_commits": [
+          {
+            "commit": "b6ba56037f0da44efebfa271cc4b1a736a74c62f",
+            "found_via": "GitHub issue #506"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8919",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_lha",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_lha.c",
+          "lha_read_file_extended_header"
+        ],
+        "fix_commits": [
+          {
+            "commit": "e8a2e4d2e6b450a239bb8f9d74239fa434bf7d35",
+            "found_via": "GitHub issue #510"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8920",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_ar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "_ar_read_header",
+          "archive_read_support_format_ar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "97f964e3e0ce3ae34bfb4c366a37ba7c0d9610a6",
+            "found_via": "GitHub issue #511"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8921",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "shared_entry",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "ae_strtofflags",
+          "archive_entry.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "1cbc76faffb79a99c6009a1816736f73b4a3632a",
+            "found_via": "GitHub issue #512"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8922",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_7zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_7zip.c",
+          "read_CodersInfo"
+        ],
+        "fix_commits": [
+          {
+            "commit": "d094dc02905605ca514baf87855f026b9bf52f1f",
+            "found_via": "maintainer comment in GitHub issue #513"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8923",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-20"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "process_extra"
+        ],
+        "fix_commits": [
+          {
+            "commit": "9e0689cff30f64defb2691003143a7ad3126c74a",
+            "found_via": "GitHub issue #514"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8924",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_tar_read_header",
+          "archive_read_support_format_tar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "bb9b157146a62e655fb369b32684398c949fa1b1",
+            "found_via": "GitHub issue #515"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8925",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_mtree",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_mtree.c",
+          "readline"
+        ],
+        "fix_commits": [
+          {
+            "commit": "1e18cbb71515a22b2a6f1eb4aaadea461929b834",
+            "found_via": "GitHub issue #516"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8926",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_rar_read_data",
+          "archive_read_support_format_rar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "aab73938f8914f0def6cdd5d5be3f142ae7c77f6",
+            "found_via": "GitHub issue #518"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8927",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_zip.c",
+          "trad_enc_decrypt_update"
+        ],
+        "fix_commits": [
+          {
+            "commit": "eff35d4a23418b5da3c7dfff333941a880b4d936",
+            "found_via": "GitHub issue #523"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8928",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_mtree",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_mtree.c",
+          "process_add_entry"
+        ],
+        "fix_commits": [
+          {
+            "commit": "64d56286ccc5d26d1eec1ef835e8e671f3ba6b84",
+            "found_via": "GitHub issue #550"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8930",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-20"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "39fc59391b7cf2a007bffce280c1e3e66674258f",
+            "found_via": "GitHub issue #522"
+          },
+          {
+            "commit": "01cfbca4fdae1492a8a09c001b61bbca46f869f2",
+            "found_via": "GitHub issue #522"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8931",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_mtree",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_mtree.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "b31744df71084a8734f97199e42418f55d08c6c5",
+            "found_via": "GitHub issue #539"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8932",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-20"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "filter_compress",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_filter_compress.c",
+          "compress_bidder_init"
+        ],
+        "fix_commits": [
+          {
+            "commit": "f0b1dbbc325a2d922015eee402b72edd422cb9ea",
+            "found_via": "GitHub issue #547"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8933",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_tar_skip",
+          "archive_read_support_format_tar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "3c7a6dc6694d9b26400d2bd672e04d09ed8a4276",
+            "found_via": "GitHub issue #548"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8934",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c",
+          "copy_from_lzss_window"
+        ],
+        "fix_commits": [
+          {
+            "commit": "603454ec03040c29bd051fcc749e3c1433c11a8e",
+            "found_via": "GitHub issue #521"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-1541",
+        "year": 2016,
+        "published": "2016-05-07",
+        "cwe": [
+          "CWE-20"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_zip.c",
+          "zip_read_mac_metadata"
+        ],
+        "fix_commits": [
+          {
+            "commit": "d0331e8e5b05b475f20b1f3101fe1ad772d7e7e7",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true,
+        "note": "Needs the mac-ext option of the ZIP reader, which is off outside macOS and which the harness does not set."
+      },
+      {
+        "id": "CVE-2016-4300",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_7zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_7zip.c",
+          "read_SubStreamsInfo"
+        ],
+        "fix_commits": [
+          {
+            "commit": "e79ef306afe332faf22e9b442a2c6b59cb175573",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2016-4301",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_mtree",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_mtree.c",
+          "parse_device"
+        ],
+        "fix_commits": [
+          {
+            "commit": "a550daeecf6bc689ade371349892ea17b5b97c77",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-4302",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c",
+          "parse_codes"
+        ],
+        "fix_commits": [
+          {
+            "commit": "05caadc7eedbef471ac9610809ba683f0c698700",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2016-4809",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-20"
+        ],
+        "weakness_class": "excessive_allocation",
+        "module": "format_cpio",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_cpio_read_header",
+          "archive_read_support_format_cpio.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "fd7e0c02e272913a0a8b6d492c7260dfca0b1408",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2016-5844",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "3ad08e01b4d253c66ae56414886089684155af22",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-7166",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-399"
+        ],
+        "weakness_class": "excessive_allocation",
+        "module": "shared_read_core",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "6e06b1c89dd0d16f74894eac4cfc1327a06ee4a0",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-8688",
+        "year": 2016,
+        "published": "2017-02-15",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_mtree",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_mtree.c",
+          "bid_entry",
+          "detect_form"
+        ],
+        "fix_commits": [
+          {
+            "commit": "eec077f52bfa2d3f7103b4b74d52572ba8a15aca",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-8689",
+        "year": 2016,
+        "published": "2017-02-15",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_7zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_7zip.c",
+          "read_Header"
+        ],
+        "fix_commits": [
+          {
+            "commit": "7f17c791dcfd8c0416e2cd2485b19410e47ef126",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-10209",
+        "year": 2016,
+        "published": "2017-04-03",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "shared_string",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_string.c",
+          "archive_wstring_append_from_mbs"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "Placed by the function that the advisory names; no fix commit was confirmed."
+      },
+      {
+        "id": "CVE-2016-10349",
+        "year": 2016,
+        "published": "2017-05-01",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_cab",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "88eb9e1d73fef46f04677c25b1697b8e25777ed3",
+            "found_via": "GitHub issue #834"
+          }
+        ],
+        "patch_read": false,
+        "note": "The advisory names archive_le32dec in archive_endian.h. The trace in issue #834 shows the caller cab_read_header, and the fix is in the CAB reader."
+      },
+      {
+        "id": "CVE-2016-10350",
+        "year": 2016,
+        "published": "2017-05-01",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_cab",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_cab_read_header",
+          "archive_read_support_format_cab.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "88eb9e1d73fef46f04677c25b1697b8e25777ed3",
+            "found_via": "GitHub issue #835"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2017-5601",
+        "year": 2017,
+        "published": "2017-01-27",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_lha",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_lha.c",
+          "lha_read_file_header_1"
+        ],
+        "fix_commits": [
+          {
+            "commit": "98dcbbf0bf4854bf987557e55e55fff7abbf3ea9",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2017-14166",
+        "year": 2017,
+        "published": "2017-09-06",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_xar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_xar.c",
+          "xml_data"
+        ],
+        "fix_commits": [
+          {
+            "commit": "fa7438a0ff4033e4741c807394a9af6207940d71",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2017-14501",
+        "year": 2017,
+        "published": "2017-09-17",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_iso9660_read_header",
+          "archive_read_support_format_iso9660.c",
+          "parse_file_info"
+        ],
+        "fix_commits": [
+          {
+            "commit": "pull request #1042",
+            "found_via": "pull request #1042, whose author believes that it fixes issue #949"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2017-14502",
+        "year": 2017,
+        "published": "2017-09-17",
+        "cwe": [
+          "CWE-125",
+          "CWE-193"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_rar_read_header",
+          "archive_read_support_format_rar.c",
+          "read_header"
+        ],
+        "fix_commits": [
+          {
+            "commit": "5562545b5562f6d12a4ef991fae158bf4ccf92b6",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2017-14503",
+        "year": 2017,
+        "published": "2017-09-17",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_lha",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_lha.c",
+          "lha_crc16",
+          "lha_read_data_none"
+        ],
+        "fix_commits": [
+          {
+            "commit": "2c8c83b9731ff822fad6cc8c670ea5519c366a14",
+            "found_via": "GitHub issue #948"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2018-1000877",
+        "year": 2018,
+        "published": "2018-12-20",
+        "cwe": [
+          "CWE-415"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c",
+          "parse_codes"
+        ],
+        "fix_commits": [
+          {
+            "commit": "021efa522ad729ff0f5806c4ce53e4a6cc1daa31",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2018-1000878",
+        "year": 2018,
+        "published": "2018-12-20",
+        "cwe": [
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "bfcfe6f04ed20db2504db8a254d1f40a1d84eb28",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2018-1000879",
+        "year": 2018,
+        "published": "2018-12-20",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "shared_acl",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_acl.c",
+          "archive_acl_from_text_l"
+        ],
+        "fix_commits": [
+          {
+            "commit": "15bf44fd2c1ad0e3fd87048b3fcc90c4dcff1175",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2018-1000880",
+        "year": 2018,
+        "published": "2018-12-20",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "format_warc",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_warc.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "9c84b7426660c09c18cc349f6d70b5f8168b5680",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2019-11463",
+        "year": 2019,
+        "published": "2019-04-23",
+        "cwe": [
+          "CWE-401"
+        ],
+        "weakness_class": "memory_leak",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_zip_cleanup",
+          "archive_read_support_format_zip.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "ba641f73f3d758d9032b3f0e5597a9c6e593a505",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false,
+        "note": "Development code only, never in a release."
+      },
+      {
+        "id": "CVE-2019-18408",
+        "year": 2019,
+        "published": "2019-10-24",
+        "cwe": [
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_rar_read_data",
+          "archive_read_support_format_rar.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "b8592ecba2f9e451e1f5cb7ab6dcee8b8e7b3f60",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2019-19221",
+        "year": 2019,
+        "published": "2019-11-21",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "shared_string",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_string.c",
+          "archive_wstring_append_from_mbs"
+        ],
+        "fix_commits": [
+          {
+            "commit": "22b1db9d46654afc6f0c28f90af8cdc84a199f41",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2019-1000019",
+        "year": 2019,
+        "published": "2019-02-04",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_7zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_7zip.c",
+          "header_bytes"
+        ],
+        "fix_commits": [
+          {
+            "commit": "65a23f5dbee4497064e9bb467f81138a62b0dae1",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2019-1000020",
+        "year": 2019,
+        "published": "2019-02-04",
+        "cwe": [
+          "CWE-835"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_iso9660.c",
+          "parse_rockridge",
+          "read_CE"
+        ],
+        "fix_commits": [
+          {
+            "commit": "8312eaa576014cd9b965012af51bc1f967b12423",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2020-9308",
+        "year": 2020,
+        "published": "2020-02-20",
+        "cwe": [
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar5",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar5.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "94821008d6eea81e315c5881cdf739202961040a",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2020-21674",
+        "year": 2020,
+        "published": "2020-10-15",
+        "cwe": [
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "shared_string",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_string.c",
+          "archive_string_append_from_wcs"
+        ],
+        "fix_commits": [
+          {
+            "commit": "4f085eea879e2be745f4d9bf57e8513ae48157f4",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true,
+        "note": "Development code only, never in a release."
+      },
+      {
+        "id": "CVE-2021-36976",
+        "year": 2021,
+        "published": "2021-07-20",
+        "cwe": [
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "format_rar5",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "copy_string",
+          "do_uncompress_block",
+          "process_block"
+        ],
+        "fix_commits": [
+          {
+            "commit": "17f4e83c0f0fc3bacf4b2bbacb01f987bb5aff5f",
+            "found_via": "OSV-2021-557 lists it as a fix"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2022-26280",
+        "year": 2022,
+        "published": "2022-03-28",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "zipx_lzma_alone_init"
+        ],
+        "fix_commits": [
+          {
+            "commit": "cfaa28168a07ea4a53276b63068f94fce37d6aff",
+            "found_via": "GitHub issue #1672"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2024-20696",
+        "year": 2024,
+        "published": "2024-01-09",
+        "cwe": [
+          "CWE-122",
+          "NVD-CWE-noinfo"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "third-party analysis",
+        "advisory_names": [],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "Microsoft gives no details. A third-party comparison of the Windows patch shows a change only in copy_from_lzss_window. Lower confidence."
+      },
+      {
+        "id": "CVE-2024-20697",
+        "year": 2024,
+        "published": "2024-01-09",
+        "cwe": [
+          "CWE-122",
+          "NVD-CWE-noinfo"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "third-party analysis",
+        "advisory_names": [],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "Microsoft gives no details. The Zero Day Initiative analysis names execute_filter_e8."
+      },
+      {
+        "id": "CVE-2024-26256",
+        "year": 2024,
+        "published": "2024-04-09",
+        "cwe": [
+          "CWE-122",
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "eb7939b24a681a04648a59cdebd386b1e9dc9237",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2024-37407",
+        "year": 2024,
+        "published": "2024-06-08",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_zip",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_zip.c",
+          "slurp_central_directory"
+        ],
+        "fix_commits": [
+          {
+            "commit": "b6a979481b7d77c12fa17bbed94576b63bbcb0c0",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false,
+        "note": "Needs the mac-ext option of the ZIP reader, which is off outside macOS and which the harness does not set."
+      },
+      {
+        "id": "CVE-2024-48615",
+        "year": 2024,
+        "published": "2025-03-28",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "advisory text",
+        "advisory_names": [
+          "header_pax_extension"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2024-48957",
+        "year": 2024,
+        "published": "2024-10-10",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c",
+          "execute_filter_audio"
+        ],
+        "fix_commits": [
+          {
+            "commit": "pull request #2149",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2024-48958",
+        "year": 2024,
+        "published": "2024-10-10",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_rar.c",
+          "execute_filter_delta"
+        ],
+        "fix_commits": [
+          {
+            "commit": "pull request #2148",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2024-57970",
+        "year": 2024,
+        "published": "2025-02-16",
+        "cwe": [
+          "CWE-126"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_support_format_tar.c",
+          "header_gnu_longlink"
+        ],
+        "fix_commits": [
+          {
+            "commit": "ca233156bfecef7fe713fe7bb86decfda728e364",
+            "found_via": "GitHub issue #2415"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2025-5914",
+        "year": 2025,
+        "published": "2025-06-09",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_read_format_rar_seek_data"
+        ],
+        "fix_commits": [
+          {
+            "commit": "09685126fcec664e2b8ca595e1fc371bd494d209",
+            "found_via": "GitHub pull #2598"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2025-5915",
+        "year": 2025,
+        "published": "2025-06-09",
+        "cwe": [
+          "CWE-122"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "a612bf62f86a6faa47bd57c52b94849f0a404d8c",
+            "found_via": "GitHub pull #2599"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-5916",
+        "year": 2025,
+        "published": "2025-06-09",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_warc",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "ef093729521fcf73fa4007d5ae77adfe4df42403",
+            "found_via": "GitHub pull #2568"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-4111",
+        "year": 2026,
+        "published": "2026-03-13",
+        "cwe": [
+          "CWE-835"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "format_rar5",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "7273d04803a1e5a482f26d8d0fbaf2b204a72168",
+            "found_via": "GitHub pull #2877"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-4424",
+        "year": 2026,
+        "published": "2026-03-19",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_rar",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "d379dc0b2976b7207d1ad78f5ed3eb99a5b6d375",
+            "found_via": "GitHub pull #2898"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-4426",
+        "year": 2026,
+        "published": "2026-03-19",
+        "cwe": [
+          "CWE-1335"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "c3cb1c568ebf9e8f7f478cfc0356ae54e99712b0",
+            "found_via": "GitHub pull #2897"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-5121",
+        "year": 2026,
+        "published": "2026-03-30",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "format_iso9660",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "c3cb1c568ebf9e8f7f478cfc0356ae54e99712b0",
+            "found_via": "pull request #2934 adds the test for it; this commit added the check"
+          }
+        ],
+        "patch_read": true,
+        "note": "32-bit systems only, according to the advisory."
+      },
+      {
+        "id": "CVE-2026-5745",
+        "year": 2026,
+        "published": "2026-04-07",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "shared_acl",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_acl_from_text_nl"
+        ],
+        "fix_commits": [
+          {
+            "commit": "4b3ba035ed01f26a6befa35be8399ae6e67ad449",
+            "found_via": "commit message names the function in the advisory"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2026-14164",
+        "year": 2026,
+        "published": "2026-06-30",
+        "cwe": [
+          "CWE-415"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "format_rar5",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "1c914cdfef533cbee1ae3aa21a89ba02ed4d5f61",
+            "found_via": "GitHub issue #3069"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2026-15028",
+        "year": 2026,
+        "published": "2026-07-10",
+        "cwe": [
+          "CWE-805",
+          "CWE-122"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "format_tar",
+        "reachable": true,
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "f93abd161ec37326c566f4f0efcd44fe7a66dd95",
+            "found_via": "GitHub pull #3253"
+          },
+          {
+            "commit": "40b92de1def08e4fc319d55702785f82cedb7ef2",
+            "found_via": "pull request #3252, for the same issue #3251"
+          }
+        ],
+        "patch_read": true,
+        "note": "The advisory says heap overflow; both fix commits describe a 1-byte out-of-bounds read."
+      },
+      {
+        "id": "CVE-2026-17591",
+        "year": 2026,
+        "published": "2026-10-16",
+        "cwe": [
+          "CWE-416"
+        ],
+        "weakness_class": "use_after_free",
+        "module": "shared_entry",
+        "reachable": true,
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_entry_copy_mac_metadata"
+        ],
+        "fix_commits": [
+          {
+            "commit": "a8bff736413a42613f4738db9ebde75b4779ab59",
+            "found_via": "GitHub pull #3318"
+          }
+        ],
+        "patch_read": true
+      },
+      {
+        "id": "CVE-2013-0211",
+        "year": 2013,
+        "published": "2013-09-30",
+        "cwe": [
+          "CWE-189"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "22531545514043e04633e1c015c7540b9de9dbe4",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false,
+        "note": "The advisory names the ZIP writer; the fix is in archive_write.c."
+      },
+      {
+        "id": "CVE-2015-2304",
+        "year": 2015,
+        "published": "2015-03-15",
+        "cwe": [
+          "CWE-22"
+        ],
+        "weakness_class": "path_or_link",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "cpio/cpio.c",
+          "archive_write_disk_posix.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "59357157706d47c365b2227739e17daba3607526",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2015-8929",
+        "year": 2015,
+        "published": "2016-09-20",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "memory_leak",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_read_extract2.c"
+        ],
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_read_extract2.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-5418",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-19",
+          "CWE-20"
+        ],
+        "weakness_class": "path_or_link",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_disk_posix.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "dfd6b54ce33960e420fb206d8872fb759b577ad9",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-6250",
+        "year": 2016,
+        "published": "2016-09-21",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_set_format_iso9660.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "3014e19820ea53c15c90f9d447ca3e668a0b76c6",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2016-8687",
+        "year": 2016,
+        "published": "2017-02-15",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "tar/util.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "util.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "e37b620fe8f14535d737e89a4dcabaed4517bf1a",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2021-23177",
+        "year": 2021,
+        "published": "2022-08-23",
+        "cwe": [
+          "CWE-59"
+        ],
+        "weakness_class": "path_or_link",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_disk_acl_linux.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "fba4f123cc456d2b2538f811bb831483bf336bad",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2021-31566",
+        "year": 2021,
+        "published": "2022-08-23",
+        "cwe": [
+          "CWE-59"
+        ],
+        "weakness_class": "path_or_link",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_disk_posix.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "b41daecb5ccb4c8e3b2c53fd6147109fc12c3043",
+            "found_via": "NVD reference"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2022-36227",
+        "year": 2022,
+        "published": "2022-11-22",
+        "cwe": [
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "bff38efe8c110469c5080d387bec62a6ca15b1a5",
+            "found_via": "GitHub issue #1754"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2023-30571",
+        "year": 2023,
+        "published": "2023-05-29",
+        "cwe": [
+          "CWE-362"
+        ],
+        "weakness_class": "other",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_disk_posix.c"
+        ],
+        "known_from": "advisory text",
+        "advisory_names": [
+          "archive_write_disk_posix.c"
+        ],
+        "fix_commits": [],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-1632",
+        "year": 2025,
+        "published": "2025-02-24",
+        "cwe": [
+          "CWE-404",
+          "CWE-476"
+        ],
+        "weakness_class": "null_pointer",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "unzip/bsdunzip.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "bsdunzip.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "c9bc934e7e91d302e0feca6e713ccc38d6d01532",
+            "found_via": "commit message names the CVE"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-5917",
+        "year": 2025,
+        "published": "2025-06-09",
+        "cwe": [
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_set_format_pax.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "7c02cde37a63580cd1859183fbbd2cf04a89be85",
+            "found_via": "GitHub pull #2588"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-5918",
+        "year": 2025,
+        "published": "2025-06-09",
+        "cwe": [
+          "CWE-125"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_read_open_fd.c",
+          "archive_read_open_file.c",
+          "archive_read_open_filename.c"
+        ],
+        "known_from": "fix commit",
+        "advisory_names": [],
+        "fix_commits": [
+          {
+            "commit": "dcbf1e0ededa95849f098d154a25876ed5754bcf",
+            "found_via": "GitHub pull #2584"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-25724",
+        "year": 2025,
+        "published": "2025-03-02",
+        "cwe": [
+          "CWE-252"
+        ],
+        "weakness_class": "other",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "tar/util.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "util.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "c9bc934e7e91d302e0feca6e713ccc38d6d01532",
+            "found_via": "commit message names the CVE"
+          },
+          {
+            "commit": "ecce46744f79b2a1f653bb3aa190993d5f58a689",
+            "found_via": "commit message names the CVE"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-60753",
+        "year": 2025,
+        "published": "2025-11-05",
+        "cwe": [
+          "CWE-400",
+          "CWE-835"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "tar/subst.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "subst.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "3150539edb18690c2c5f81c37fd2d3a35c69ace5",
+            "found_via": "GitHub issue #2725"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2025-64031",
+        "year": 2025,
+        "published": "2026-09-14",
+        "cwe": [
+          "CWE-122"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_add_filter_gzip.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_write_add_filter_gzip.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "a2933fbefd179efd4de0033ee8f8bff6bca3eb77",
+            "found_via": "GitHub pull #2734"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2026-16517",
+        "year": 2026,
+        "published": "2026-07-21",
+        "cwe": [
+          "CWE-190"
+        ],
+        "weakness_class": "integer_overflow",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_set_format_zip.c"
+        ],
+        "known_from": "fix commit and advisory text",
+        "advisory_names": [
+          "archive_write_set_format_zip.c"
+        ],
+        "fix_commits": [
+          {
+            "commit": "1c6e7b491f60fce335c20a9692f870d1f1ca39aa",
+            "found_via": "pull request #3228 fixes the overflow that the advisory describes"
+          }
+        ],
+        "patch_read": false
+      },
+      {
+        "id": "CVE-2026-45308",
+        "year": 2026,
+        "published": "2026-08-24",
+        "cwe": [
+          "CWE-787"
+        ],
+        "weakness_class": "out_of_bounds",
+        "module": "outside_harness",
+        "reachable": false,
+        "files": [
+          "archive_write_set_format_zip.c"
+        ],
+        "known_from": "advisory text",
+        "advisory_names": [
+          "ZIP writer"
+        ],
+        "fix_commits": [],
+        "patch_read": false,
+        "note": "GitHub advisory GHSA-xgqq-r5j8-3mch only; NVD has no record of it."
+      }
+    ]
+  },
+  "cves_unplaced": {
+    "cjson": [],
+    "libarchive": [
+      {
+        "id": "CVE-2006-5680",
+        "year": 2006,
+        "published": "2006-11-09",
+        "cwe": [
+          "NVD-CWE-Other"
+        ],
+        "weakness_class": "hang_or_cpu",
+        "reason": "The FreeBSD advisory names archive_read_support_compression_none.c, a file that no longer exists."
+      },
+      {
+        "id": "CVE-2011-1779",
+        "year": 2011,
+        "published": "2012-04-13",
+        "cwe": [
+          "CWE-399"
+        ],
+        "weakness_class": "use_after_free",
+        "reason": "The advisory says TAR and ISO9660 readers, but the linked SVN r3038 (0736e089) changes only the mtree writer."
+      },
+      {
+        "id": "CVE-2015-6984",
+        "year": 2015,
+        "published": "2015-10-23",
+        "cwe": [
+          "CWE-284"
+        ],
+        "weakness_class": "path_or_link",
+        "reason": "Apple advisory only, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2016-4736",
+        "year": 2016,
+        "published": "2016-09-25",
+        "cwe": [
+          "CWE-119"
+        ],
+        "weakness_class": "other_corruption",
+        "reason": "Apple advisory only, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2024-43495",
+        "year": 2024,
+        "published": "2024-09-10",
+        "cwe": [
+          "CWE-190",
+          "NVD-CWE-noinfo"
+        ],
+        "weakness_class": "integer_overflow",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2026-69639",
+        "year": 2026,
+        "published": "2026-10-13",
+        "cwe": [
+          "CWE-122"
+        ],
+        "weakness_class": "out_of_bounds",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2026-69968",
+        "year": 2026,
+        "published": "2026-10-13",
+        "cwe": [
+          "CWE-23"
+        ],
+        "weakness_class": "path_or_link",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2026-69973",
+        "year": 2026,
+        "published": "2026-10-13",
+        "cwe": [
+          "CWE-22"
+        ],
+        "weakness_class": "path_or_link",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2026-69985",
+        "year": 2026,
+        "published": "2026-10-13",
+        "cwe": [
+          "CWE-122"
+        ],
+        "weakness_class": "out_of_bounds",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      },
+      {
+        "id": "CVE-2026-70062",
+        "year": 2026,
+        "published": "2026-10-13",
+        "cwe": [
+          "CWE-415"
+        ],
+        "weakness_class": "use_after_free",
+        "reason": "Microsoft advisory for the Windows copy of libarchive, without a file, function or commit."
+      }
+    ]
+  },
+  "cves_excluded": {
+    "libarchive": [
+      {
+        "id": "CVE-2013-4668",
+        "reason": "about another product",
+        "text": "Directory traversal vulnerability in File Roller 3.6.x before 3.6.4, 3.8.x before 3.8.3, and 3.9.x before 3.9.3, when libarchive is used, allows ..."
+      },
+      {
+        "id": "CVE-2024-57966",
+        "reason": "about another product",
+        "text": "libarchiveplugin.cpp in KDE ark before 24.12.0 can extract to an absolute path from an archive."
+      },
+      {
+        "id": "CVE-2025-24329",
+        "reason": "about another product",
+        "text": "Sending a crafted SOAP \"provision\" operation message archive field within the Mobile Network Operator (MNO) internal Radio Access Network (RAN) ..."
+      },
+      {
+        "id": "CVE-2026-19671",
+        "reason": "about another product",
+        "text": "Malcolm's upload-processing pipeline (scripts/safe-extract.py) enforces entry-count, nesting-depth, and total-uncompressed-byte limits when ..."
+      },
+      {
+        "id": "CVE-2026-63134",
+        "reason": "about another product",
+        "text": "Malcolm is a network traffic analysis tool suite. Prior to version 26.07.0, `safe-extract.py` protects file extraction with libarchive's secure ..."
+      },
+      {
+        "id": "CVE-2026-107335",
+        "reason": "about another product",
+        "text": "Malcolm's upload-processing pipeline (scripts/safe-extract.py) enforces entry-count, nesting-depth, and total-uncompressed-byte limits when ..."
+      },
+      {
+        "id": "CVE-2026-53655",
+        "reason": "about another product",
+        "text": "node-tar is a full-featured Tar for Node.js. Prior to 7.5.16, tar (node-tar) applies a PAX extended header's size= record (and other PAX overrides) ..."
+      },
+      {
+        "id": "CVE-2026-77679",
+        "reason": "about another product",
+        "text": "A path traversal (ZIP slip) vulnerability exists in Epiphany when installing WebExtension packages from .xpi files. In ..."
+      },
+      {
+        "id": "CVE-2026-118599",
+        "reason": "about another product",
+        "text": "A file overwrite vulnerability exists in Epiphany when installing WebExtension packages from .xpi files. In ..."
+      },
+      {
+        "id": "CVE-2026-92205",
+        "reason": "about another product",
+        "text": "BusyBox libarchive Symlink Directory Traversal Arbitrary File Creation Vulnerability. This vulnerability allows remote attackers to create arbitrary ..."
+      },
+      {
+        "id": "CVE-2026-130026",
+        "reason": "about another product",
+        "text": "Node Version Manager (nvm) is a POSIX-compliant shell function for managing multiple node.js versions. In versions 0.2.0 through 0.41.0, nvm extracts ..."
+      }
+    ],
+    "cjson": [
+      {
+        "id": "CVE-2009-4924",
+        "reason": "about another product",
+        "text": "Dan Pascu python-cjson 1.0.5 does not properly handle a ['/'] argument to cjson.encode, which makes it easier for remote attackers to conduct certain ..."
+      },
+      {
+        "id": "CVE-2010-1666",
+        "reason": "about another product",
+        "text": "Buffer overflow in Dan Pascu python-cjson 1.0.5, when UCS-4 encoding is enabled, allows context-dependent attackers to cause a denial of service ..."
+      },
+      {
+        "id": "CVE-2015-7392",
+        "reason": "about another product that carries its own copy of cJSON; the advisory does not say whether cJSON itself is affected",
+        "text": "Heap-based buffer overflow in the parse_string function in libs/esl/src/esl_json.c in FreeSWITCH before 1.4.23 and 1.6.x before 1.6.2 allows remote ..."
+      },
+      {
+        "id": "CVE-2022-24834",
+        "reason": "about another product",
+        "text": "Redis is an in-memory database that persists on disk. A specially crafted Lua script executing in Redis can trigger a heap overflow in the cjson ..."
+      },
+      {
+        "id": "CVE-2022-36423",
+        "reason": "about another product",
+        "text": "OpenHarmony-v3.1.2 and prior versions have an incorrect configuration of the cJSON library, which leads a Stack overflow vulnerability during ..."
+      },
+      {
+        "id": "CVE-2023-28096",
+        "reason": "about another product",
+        "text": "OpenSIPS, a Session Initiation Protocol (SIP) server implementation, has a memory leak starting in the 2.3 branch and priot to versions 3.1.8 and ..."
+      },
+      {
+        "id": "CVE-2025-62791",
+        "reason": "about another product",
+        "text": "Wazuh is a free and open source platform used for threat prevention, detection, and response. Prior to 4.11.0, DecodeCiscat() implementation does not ..."
+      },
+      {
+        "id": "CVE-2026-4743",
+        "reason": "about another product that carries its own copy of cJSON; the advisory does not say whether cJSON itself is affected",
+        "text": "NULL Pointer Dereference vulnerability in taurusxin ncmdump (‎src/utils‎ modules). This vulnerability is associated with program files cJSON.Cpp‎. ..."
+      },
+      {
+        "id": "CVE-2026-24810",
+        "reason": "about another product that carries its own copy of cJSON; the advisory does not say whether cJSON itself is affected",
+        "text": "Buffer Copy without Checking Size of Input ('Classic Buffer Overflow') vulnerability in rethinkdb (src/cjson modules). This vulnerability is ..."
+      },
+      {
+        "id": "CVE-2026-24813",
+        "reason": "about another product that carries its own copy of cJSON; the advisory does not say whether cJSON itself is affected",
+        "text": "NULL Pointer Dereference vulnerability in abcz316 SKRoot-linuxKernelRoot (testRoot/jni/utils modules). This vulnerability is associated with program ..."
+      },
+      {
+        "id": "CVE-2026-34608",
+        "reason": "about another product",
+        "text": "NanoMQ MQTT Broker (NanoMQ) is an all-around Edge Messaging Platform. Prior to version 0.24.10, in NanoMQ's webhook_inproc.c, the hook_work_cb() ..."
+      },
+      {
+        "id": "CVE-2026-46752",
+        "reason": "about another product",
+        "text": "Redis Lua HEAP overflow in cjson library vulnerability in Apache Kvrocks. This issue affects Apache Kvrocks: from 2.0.4 through 2.15.0. Users are ..."
+      }
+    ]
+  },
+  "fixes_without_cve": {
+    "libarchive": {
+      "window": [
+        "2024-12-17",
+        "2026-12-14"
+      ],
+      "commits_in_window": 2403,
+      "non_merge_commits": 1564,
+      "counted_commits": {
+        "from_commit_message": 107,
+        "from_pull_request": 13
+      },
+      "per_module": {
+        "format_7zip": {
+          "from_commit_message": 20,
+          "from_pull_request": 3,
+          "needs_32bit": 1,
+          "kinds": {
+            "excessive_allocation": 8,
+            "integer_overflow": 7,
+            "out_of_bounds": 8
+          },
+          "commits": [
+            "1667b31d0b",
+            "3128f04f58",
+            "c0691458a0",
+            "75ef803092",
+            "dc6c0c5f35",
+            "24cb0b588f",
+            "b5fce10e32",
+            "51cfd61544",
+            "9082a50780",
+            "a4b3f6929c",
+            "7c9ad86cf4",
+            "e3b3a20263",
+            "2eab7be10a",
+            "57389860f5",
+            "b7e902b471",
+            "48657cc38f",
+            "a42f5d1322",
+            "e5d72383a6",
+            "801b9707c3",
+            "87f154a295",
+            "484666e988",
+            "499f086049",
+            "d61489601b"
+          ]
+        },
+        "format_cab": {
+          "from_commit_message": 5,
+          "from_pull_request": 1,
+          "needs_32bit": 0,
+          "kinds": {
+            "integer_overflow": 1,
+            "null_pointer": 1,
+            "out_of_bounds": 2,
+            "uninitialized_memory": 2
+          },
+          "commits": [
+            "32b62cf785",
+            "79a0787b47",
+            "1f5454575f",
+            "0233c3008d",
+            "9a76681531",
+            "3d4994c9bf"
+          ]
+        },
+        "format_cpio": {
+          "from_commit_message": 6,
+          "from_pull_request": 0,
+          "needs_32bit": 2,
+          "kinds": {
+            "excessive_allocation": 1,
+            "integer_overflow": 2,
+            "use_after_free": 3
+          },
+          "commits": [
+            "16ad931073",
+            "1f2da75fb3",
+            "d53db9de36",
+            "02fa05675f",
+            "c1ce208f8e",
+            "23b54da0ba"
+          ]
+        },
+        "format_iso9660": {
+          "from_commit_message": 5,
+          "from_pull_request": 2,
+          "needs_32bit": 0,
+          "kinds": {
+            "hang_or_cpu": 2,
+            "integer_overflow": 1,
+            "out_of_bounds": 3,
+            "stack_exhaustion": 1
+          },
+          "commits": [
+            "750e8d7b25",
+            "ee6252553e",
+            "a9a73c0e63",
+            "bd0cae0be7",
+            "00718a07bf",
+            "d14de384fc",
+            "4b122af693"
+          ]
+        },
+        "format_lha": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "use_after_free": 1
+          },
+          "commits": [
+            "212426e751"
+          ]
+        },
+        "format_mtree": {
+          "from_commit_message": 2,
+          "from_pull_request": 0,
+          "needs_32bit": 1,
+          "kinds": {
+            "integer_overflow": 1,
+            "out_of_bounds": 1
+          },
+          "commits": [
+            "b3ad4f20c7",
+            "5c61644fdb"
+          ]
+        },
+        "format_rar": {
+          "from_commit_message": 6,
+          "from_pull_request": 3,
+          "needs_32bit": 1,
+          "kinds": {
+            "excessive_allocation": 2,
+            "hang_or_cpu": 1,
+            "integer_overflow": 3,
+            "null_pointer": 1,
+            "stack_exhaustion": 1,
+            "uninitialized_memory": 1
+          },
+          "commits": [
+            "3e4683f5c4",
+            "2b8db0f82d",
+            "e744746cc1",
+            "059dff39be",
+            "59c659048f",
+            "342d2728d3",
+            "5a813c0282",
+            "d24fd56cbc",
+            "ef74373259"
+          ]
+        },
+        "format_rar5": {
+          "from_commit_message": 11,
+          "from_pull_request": 2,
+          "needs_32bit": 2,
+          "kinds": {
+            "excessive_allocation": 2,
+            "hang_or_cpu": 3,
+            "integer_overflow": 6,
+            "null_pointer": 1,
+            "uninitialized_memory": 1
+          },
+          "commits": [
+            "35877523fc",
+            "25d9731518",
+            "3b466c2456",
+            "6782b7c337",
+            "3c231ffe01",
+            "344997d105",
+            "bd43afe996",
+            "c270486533",
+            "36a093b7e4",
+            "a43d0540a5",
+            "441194286d",
+            "eb201524a3",
+            "c6174543c9"
+          ]
+        },
+        "format_raw": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "integer_overflow": 1
+          },
+          "commits": [
+            "f4493cea76"
+          ]
+        },
+        "format_tar": {
+          "from_commit_message": 3,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "hang_or_cpu": 2,
+            "use_after_free": 1
+          },
+          "commits": [
+            "36a530973a",
+            "5a822798ff",
+            "0f3293856c"
+          ]
+        },
+        "format_warc": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "integer_overflow": 1
+          },
+          "commits": [
+            "c84de7963c"
+          ]
+        },
+        "format_xar": {
+          "from_commit_message": 6,
+          "from_pull_request": 1,
+          "needs_32bit": 0,
+          "kinds": {
+            "excessive_allocation": 1,
+            "hang_or_cpu": 1,
+            "integer_overflow": 1,
+            "other_corruption": 1,
+            "out_of_bounds": 3
+          },
+          "commits": [
+            "4f2d783292",
+            "d78dda0304",
+            "62be4ffdc4",
+            "54b7f1f679",
+            "3005e6be4f",
+            "b70c22f22c",
+            "9afd39ce1f"
+          ]
+        },
+        "format_zip": {
+          "from_commit_message": 7,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "excessive_allocation": 4,
+            "hang_or_cpu": 1,
+            "out_of_bounds": 2
+          },
+          "commits": [
+            "28a174f2ca",
+            "ea7b2da999",
+            "c81bc7eee8",
+            "17b5db01d3",
+            "b9f1ed91c6",
+            "484666e988",
+            "aaf6503b1d"
+          ]
+        },
+        "filter_bzip2": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "hang_or_cpu": 1
+          },
+          "commits": [
+            "7f9f27cea3"
+          ]
+        },
+        "filter_compress": {
+          "from_commit_message": 3,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "null_pointer": 1,
+            "out_of_bounds": 1,
+            "stack_exhaustion": 1
+          },
+          "commits": [
+            "2ed2db55e8",
+            "3d4871e4d2",
+            "df999b41c9"
+          ]
+        },
+        "filter_lz4": {
+          "from_commit_message": 4,
+          "from_pull_request": 0,
+          "needs_32bit": 1,
+          "kinds": {
+            "integer_overflow": 3,
+            "use_after_free": 1
+          },
+          "commits": [
+            "d014896fe8",
+            "bc379862f9",
+            "a49a85002b",
+            "978a9184ec"
+          ]
+        },
+        "filter_program": {
+          "from_commit_message": 3,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "integer_overflow": 1,
+            "null_pointer": 1,
+            "use_after_free": 1
+          },
+          "commits": [
+            "45ec1a24d9",
+            "454168772b",
+            "daac5d8de0"
+          ]
+        },
+        "filter_uu": {
+          "from_commit_message": 2,
+          "from_pull_request": 0,
+          "needs_32bit": 1,
+          "kinds": {
+            "null_pointer": 1,
+            "out_of_bounds": 1
+          },
+          "commits": [
+            "6f9724fdc5",
+            "43bb153a65"
+          ]
+        },
+        "filter_xz": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "excessive_allocation": 1
+          },
+          "commits": [
+            "013ee22b63"
+          ]
+        },
+        "filter_zstd": {
+          "from_commit_message": 2,
+          "from_pull_request": 0,
+          "needs_32bit": 1,
+          "kinds": {
+            "integer_overflow": 2
+          },
+          "commits": [
+            "d014896fe8",
+            "978a9184ec"
+          ]
+        },
+        "shared_read_core": {
+          "from_commit_message": 6,
+          "from_pull_request": 1,
+          "needs_32bit": 0,
+          "kinds": {
+            "integer_overflow": 2,
+            "other_corruption": 1,
+            "out_of_bounds": 1,
+            "uninitialized_memory": 1,
+            "use_after_free": 2
+          },
+          "commits": [
+            "f49372e945",
+            "effba1c8cb",
+            "5fa691b872",
+            "5bbd3ee344",
+            "30ddf1002d",
+            "8ebb549034",
+            "d3ea558c06"
+          ]
+        },
+        "shared_entry": {
+          "from_commit_message": 3,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "null_pointer": 1,
+            "use_after_free": 2
+          },
+          "commits": [
+            "23edf56960",
+            "b1622a8e55",
+            "50758b7532"
+          ]
+        },
+        "shared_acl": {
+          "from_commit_message": 6,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "hang_or_cpu": 1,
+            "null_pointer": 2,
+            "out_of_bounds": 3
+          },
+          "commits": [
+            "bde1c16393",
+            "7a6549a6bf",
+            "d45b5b4b52",
+            "8308b61c7e",
+            "70e4b8c511",
+            "ca15e109e0"
+          ]
+        },
+        "shared_string": {
+          "from_commit_message": 4,
+          "from_pull_request": 0,
+          "needs_32bit": 2,
+          "kinds": {
+            "integer_overflow": 2,
+            "out_of_bounds": 2
+          },
+          "commits": [
+            "9b5dae145f",
+            "cf9ff008a8",
+            "ce573af4b6",
+            "f7e127dfb7"
+          ]
+        },
+        "shared_helpers": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "null_pointer": 1
+          },
+          "commits": [
+            "7ef136b750"
+          ]
+        }
+      },
+      "commits": [
+        {
+          "commit": "2b8db0f82d9b6f5a583cac973e98197e7ecee9a4",
+          "date": "2025-05-09",
+          "subject": "rar: Fix rar_read_ahead call stack overflow (#2592)",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "stack_exhaustion",
+          "evidence": "commit message",
+          "pull_request": 2592
+        },
+        {
+          "commit": "3e4683f5c48494d0139da57c5c64110e758d5328",
+          "date": "2025-05-09",
+          "subject": "rar: Check packed_size constraints (#2591)",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 2591
+        },
+        {
+          "commit": "e744746cc154d59471442037ba8bea02735e47c2",
+          "date": "2025-05-09",
+          "subject": "rar: Support large headers on 32 bit systems (#2596)",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 2596,
+          "needs_32bit": true
+        },
+        {
+          "commit": "1667b31d0b178836b0bffa3d88d8d148e76d1cde",
+          "date": "2025-05-14",
+          "subject": "7z: fix out-of-bounds read in 7z self extracting archive detection",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2604
+        },
+        {
+          "commit": "3128f04f58200f062135515146cfe8e642ddffff",
+          "date": "2025-05-18",
+          "subject": "7z: fix another out-of-bounds read in 7z SFX archive detection",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2613
+        },
+        {
+          "commit": "bde1c16393d05e974067afc287854815f3b195a3",
+          "date": "2025-05-19",
+          "subject": "Fatal if field[0].start or field[0].end is null",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2612
+        },
+        {
+          "commit": "2ed2db55e86f623c283c5b91c68b880c90ff87bd",
+          "date": "2025-05-29",
+          "subject": "compress: Prevent call stack overflow",
+          "modules": [
+            "filter_compress"
+          ],
+          "kind": "stack_exhaustion",
+          "evidence": "commit message",
+          "pull_request": 2649
+        },
+        {
+          "commit": "75ef803092e64587449743cacf2ae6e22a515f70",
+          "date": "2025-06-05",
+          "subject": "7zip: Increase minimum ELF header length",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "pull request",
+          "pull_request": 2668
+        },
+        {
+          "commit": "c0691458a0644f3d5bc4d1dc6da61766a6a00b81",
+          "date": "2025-06-05",
+          "subject": "7zip: Fix out ouf boundary read in ELF detection",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2668
+        },
+        {
+          "commit": "36a530973a918f6e6bf34cfee289dbaf5b02b01a",
+          "date": "2025-09-16",
+          "subject": "Fix an infinite loop when parsing `V` headers",
+          "modules": [
+            "format_tar"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 2737
+        },
+        {
+          "commit": "212426e7513de45011fa720724939dba4b764d52",
+          "date": "2025-10-31",
+          "subject": "heap-use-after-free(read) at src/libarchive/archive_read_support_format_lha.c:692:6",
+          "modules": [
+            "format_lha"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 2768
+        },
+        {
+          "commit": "dc6c0c5f3567d7127ccbd8456a749af008e57ba5",
+          "date": "2025-11-01",
+          "subject": "Fix a buffer overrun when reading truncated 7zip headers",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2769
+        },
+        {
+          "commit": "f49372e94547a509db6d2c9e09488a8c7849514f",
+          "date": "2025-11-23",
+          "subject": "libarchive/archive_util.c:__archive_issetugid: Fix uninitialized variable rgid",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "uninitialized_memory",
+          "evidence": "commit message",
+          "pull_request": 2796
+        },
+        {
+          "commit": "7a6549a6bf4bc4d14c1ae3de8aeba53a11d1faa7",
+          "date": "2026-02-08",
+          "subject": "Fix NULL pointer dereference in archive_acl_from_text_w()",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2859
+        },
+        {
+          "commit": "24cb0b588f8ddf5120c540f90680ab60f999f2a8",
+          "date": "2026-02-12",
+          "subject": "7zip: Fix SEGV in check_7zip_header_in_sfx via ELF offset validation",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2864
+        },
+        {
+          "commit": "b5fce10e32e66a82530889d63456cdbacb287925",
+          "date": "2026-02-27",
+          "subject": "7zip: Fix out-of-bounds access on ELF 64-bit header",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2875
+        },
+        {
+          "commit": "45ec1a24d99d25e7d6e33832161da099b9844601",
+          "date": "2026-03-02",
+          "subject": "If malloc() returns NULL (e.g., under memory pressure, container memory limits, or constrained embedded environments), the subsequent memcpy(NULL, ...) produces a SIGSEGV.",
+          "modules": [
+            "filter_program"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2885
+        },
+        {
+          "commit": "35877523fcb9daab37bb9f6089dbc791c8ac88ef",
+          "date": "2026-03-06",
+          "subject": "RAR5 reader: fix SIGSEGV when archive_read_support_format_rar5 is called twice",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2893
+        },
+        {
+          "commit": "32b62cf785e6d89a6ad525dff631da8a8924cecf",
+          "date": "2026-03-10",
+          "subject": "Fix NULL pointer dereference in CAB parser during skip",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2900
+        },
+        {
+          "commit": "79a0787b471536ef2eaeaf6236b6cb7b66d292d4",
+          "date": "2026-03-18",
+          "subject": "Fix Heap OOB Write in CAB LZX decoder",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2919
+        },
+        {
+          "commit": "23edf5696038d1702f4313c083d32eb9d0b05462",
+          "date": "2026-04-14",
+          "subject": "Fix a double-free in the link resolver",
+          "modules": [
+            "shared_entry"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 2957
+        },
+        {
+          "commit": "1f5454575f2aff8f1ef32cdd0438b44b2293f547",
+          "date": "2026-04-23",
+          "subject": "cab reader: Fix use of uninitialized values from Huffman table",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "uninitialized_memory",
+          "evidence": "commit message",
+          "pull_request": 2979
+        },
+        {
+          "commit": "3d4871e4d217b4eb395c00faf38cedfaa85fe8a3",
+          "date": "2026-04-24",
+          "subject": "Fix SIGSEGV in compress filter when appended before open",
+          "modules": [
+            "filter_compress"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 2526
+        },
+        {
+          "commit": "28a174f2ca4a3ba2477f3257c67950206443c13c",
+          "date": "2026-04-25",
+          "subject": "Limit LZMA memory allocation to 576MiB",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 2981
+        },
+        {
+          "commit": "51cfd61544a405aad81492bbcee924206a1ee32d",
+          "date": "2026-04-25",
+          "subject": "[7zip] Sanity-check the number of files",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 2980
+        },
+        {
+          "commit": "750e8d7b25deeb67a976ab0c9f482ec1d2ac68a4",
+          "date": "2026-04-26",
+          "subject": "Fix joliet pathname buffer overflow",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2983
+        },
+        {
+          "commit": "9082a50780f21855b238be3e3670110692042382",
+          "date": "2026-04-27",
+          "subject": "7zip: Cap maximum allocation for SFX handling",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 2985
+        },
+        {
+          "commit": "d45b5b4b52419c913bacf3abae36eda92d7d47fe",
+          "date": "2026-05-02",
+          "subject": "archive_acl: Fix buffer overrun and wrong output for NULL-name ACL entries",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 2988
+        },
+        {
+          "commit": "0233c3008d3c91cbab400f633b7f1e905c53fd6e",
+          "date": "2026-05-05",
+          "subject": "[CAB] Harden the handling of invalid headers",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3000
+        },
+        {
+          "commit": "25d973151801872e07db6486abffdd9e47580d5b",
+          "date": "2026-05-05",
+          "subject": "[rar5] Fix infinite loop in header parsing",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 2998
+        },
+        {
+          "commit": "a4b3f6929ce83a454f2614bd6fd8c2141f725c0e",
+          "date": "2026-05-06",
+          "subject": "7zip: Fix 32 bit heap overflow",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3006,
+          "unpublished_advisory": "GHSA-rf5v-vf7c-6wvg",
+          "needs_32bit": true
+        },
+        {
+          "commit": "16ad9310733e4d73ed55504e57ff2919f707a1c2",
+          "date": "2026-05-08",
+          "subject": "cpio reader: Validate pathname in record_hardlink",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 2984
+        },
+        {
+          "commit": "7c9ad86cf4c16a11402b8bc8e4dec8b962f16e7a",
+          "date": "2026-05-08",
+          "subject": "[7zip] Another shift UB caused by integer promotion",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3014
+        },
+        {
+          "commit": "8308b61c7eb59c64910b40fa61decba9765cf826",
+          "date": "2026-05-08",
+          "subject": "[ACL] Parser out-of-bounds read",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3011
+        },
+        {
+          "commit": "b1622a8e5531381952fd2f12efeb344dae9fc488",
+          "date": "2026-05-09",
+          "subject": "[sparse] UAF in sparse_reset",
+          "modules": [
+            "shared_entry"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3019
+        },
+        {
+          "commit": "e3b3a20263058c223d97474b6b5cbea8d1338be8",
+          "date": "2026-05-09",
+          "subject": "7zip: Verify that Codec ID fits into 63 bit",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 2929
+        },
+        {
+          "commit": "ee6252553ec2e36a26a9c5a0a4f6efbca319f68c",
+          "date": "2026-05-11",
+          "subject": "iso9660: reject overlapping Rock Ridge CE continuations",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "pull request",
+          "pull_request": 3021
+        },
+        {
+          "commit": "4f2d7832926d8f711fb7b7c00f5ec85085a2530b",
+          "date": "2026-05-13",
+          "subject": "xar: Handle integer overflows in atou64",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3030
+        },
+        {
+          "commit": "effba1c8cb919b38e9d279b0aabc7262eeb400d3",
+          "date": "2026-05-15",
+          "subject": "read: Fix memory corruption in client_switch_proxy",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "other_corruption",
+          "evidence": "commit message",
+          "unpublished_advisory": "GHSA-qf8j-cq3h-8m2m"
+        },
+        {
+          "commit": "059dff39be8b8135bdc2d803ba5b77c521514304",
+          "date": "2026-05-16",
+          "subject": "Fix unchecked calloc result in make_table (rar)",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 3040
+        },
+        {
+          "commit": "7ef136b750c28c17e7f17e5ee29eb7a0a52df146",
+          "date": "2026-05-16",
+          "subject": "Fix unchecked malloc result in XXH32_init",
+          "modules": [
+            "shared_helpers"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 3040
+        },
+        {
+          "commit": "1f2da75fb3ae346b373183e8f1b81eb377b125c1",
+          "date": "2026-05-17",
+          "subject": "cpio: reject oversized pathnames before read-ahead",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3043
+        },
+        {
+          "commit": "7f9f27cea39899162ab620c0a0572527136417e6",
+          "date": "2026-05-19",
+          "subject": "bzip2: Support large in-memory archives",
+          "modules": [
+            "filter_bzip2"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3050
+        },
+        {
+          "commit": "df999b41c92bc8729f6431adb029c9b9fad3f77d",
+          "date": "2026-05-19",
+          "subject": "compress: Remove harmful \"dead\" code",
+          "modules": [
+            "filter_compress"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3051
+        },
+        {
+          "commit": "d53db9de36893b6b0f1ea293712dcf7481febfbd",
+          "date": "2026-05-20",
+          "subject": "cpio: Fix UAF in error path",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3055
+        },
+        {
+          "commit": "d014896fe81afbf676b888517bd84dc6b40e990c",
+          "date": "2026-05-25",
+          "subject": "lz4/zstd: Fix integer overflows while bidding",
+          "modules": [
+            "filter_lz4",
+            "filter_zstd"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3073,
+          "needs_32bit": true
+        },
+        {
+          "commit": "5fa691b8724f0e6e8868ae380234476a2ef27c22",
+          "date": "2026-05-27",
+          "subject": "Fix integer overflow in __archive_read_filter_ahead",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3083
+        },
+        {
+          "commit": "bc379862f9c90baf3f3ec2318f6233fef3717e84",
+          "date": "2026-05-29",
+          "subject": "lz4: Avoid integer overflow in lz4_filter_read",
+          "modules": [
+            "filter_lz4"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3093
+        },
+        {
+          "commit": "02fa05675fdf8054ae0dd73df8c5264e61f3a068",
+          "date": "2026-05-30",
+          "subject": "cpio: Prevent signed integer overflow",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3095,
+          "needs_32bit": true
+        },
+        {
+          "commit": "3b466c2456219acc197872b82670016bef72b115",
+          "date": "2026-05-30",
+          "subject": "rar5: consume unconsumed block bytes before ARCHIVE_RETRY",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3091,
+          "unpublished_advisory": "GHSA-9h2c-464f-j3hj"
+        },
+        {
+          "commit": "6f9724fdc5524bc5754863a8743806d6fd7ed988",
+          "date": "2026-06-01",
+          "subject": "uu: Extend range checks to avoid 32 bit OOB",
+          "modules": [
+            "filter_uu"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3103,
+          "needs_32bit": true
+        },
+        {
+          "commit": "2eab7be10ab5592d51f5df17a3ba1c1d5c34f087",
+          "date": "2026-06-06",
+          "subject": "7zip: Fix range check in get_pe_sfx_offset",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3119
+        },
+        {
+          "commit": "50758b753254155fd301faad3f0b86c82b359f55",
+          "date": "2026-06-07",
+          "subject": "entry: Check allocation in insert_entry",
+          "modules": [
+            "shared_entry"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 3124
+        },
+        {
+          "commit": "6782b7c3373e239c6a7fe086c628b8a0ee561289",
+          "date": "2026-06-07",
+          "subject": "rar5: fix integer underflow in bytes_remaining",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3121
+        },
+        {
+          "commit": "a49a85002ba8fc2593ee0acb14a247837006323c",
+          "date": "2026-06-09",
+          "subject": "Fix double-free in LZ4 filter on reallocation failure (CWE-415)",
+          "modules": [
+            "filter_lz4"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3132
+        },
+        {
+          "commit": "57389860f5eee4a84e54f864ff526565e48148de",
+          "date": "2026-06-10",
+          "subject": "7zip: sanity-check FilesInfo NumFiles before allocating entries",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "pull request",
+          "pull_request": 2923
+        },
+        {
+          "commit": "59c659048f50be766bcbe237740e821f9469cfdb",
+          "date": "2026-06-11",
+          "subject": "rar: Reject staticdatalen larger than VM memory",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "pull request",
+          "pull_request": 3105
+        },
+        {
+          "commit": "ea7b2da999efc339c740d090e49a5b20a89ecec9",
+          "date": "2026-06-17",
+          "subject": "zip: fix OOB read in streaming WinZip-AES xz decryption",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3160
+        },
+        {
+          "commit": "d78dda03049659947bbabf02cd59b65c643df156",
+          "date": "2026-06-24",
+          "subject": "xar: fix OOB read decoding odd-length base64 in strappend_base64",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3175
+        },
+        {
+          "commit": "48657cc38f9c25f1ceeb8fd4f46662c24b399d73",
+          "date": "2026-06-26",
+          "subject": "7zip: Handle large requests in extract_pack_stream",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3185
+        },
+        {
+          "commit": "62be4ffdc47e517c181db14a144e35312a745ebd",
+          "date": "2026-06-26",
+          "subject": "xar: stop atou64 reading one byte past the numeric field",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3181
+        },
+        {
+          "commit": "a42f5d132258683a0e5e2ed93a1b0645a7752427",
+          "date": "2026-06-26",
+          "subject": "7zip: Improve integer handling in skip_stream",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3185
+        },
+        {
+          "commit": "b7e902b471964520c7b363684811d40d7d7aa8c7",
+          "date": "2026-06-26",
+          "subject": "7zip: Check numDigests in read_SubStreamsInfo",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3185
+        },
+        {
+          "commit": "b3ad4f20c79ba55cfa5b30d8e77ffb8d4a0b72fb",
+          "date": "2026-06-28",
+          "subject": "mtree: Fix integer overflow on 32 bit systems",
+          "modules": [
+            "format_mtree"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3197,
+          "needs_32bit": true
+        },
+        {
+          "commit": "3c231ffe01128a8781547c02fa365326d517ff55",
+          "date": "2026-06-29",
+          "subject": "rar5: reject streams exceeding unpacked size",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "pull request",
+          "pull_request": 3187
+        },
+        {
+          "commit": "a9a73c0e6385022bb598da4bfac20044a4d63ca0",
+          "date": "2026-06-29",
+          "subject": "iso9660: check ZF entry length before reading data bytes",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "pull request",
+          "pull_request": 3194
+        },
+        {
+          "commit": "f4493cea760838cd3c7b738d602c233fb2fb4761",
+          "date": "2026-07-03",
+          "subject": "raw: Properly treat huge inputs",
+          "modules": [
+            "format_raw"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3234
+        },
+        {
+          "commit": "c1ce208f8ee68c0eeb0291e6a6d9aab6603569f5",
+          "date": "2026-07-04",
+          "subject": "cpio: Prevent signed integer overflow",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3238,
+          "needs_32bit": true
+        },
+        {
+          "commit": "70e4b8c511495b147dd4c97934bc932423afee8b",
+          "date": "2026-07-05",
+          "subject": "acl: fix over-read on empty field in archive_acl_from_text_nl",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3236
+        },
+        {
+          "commit": "5c61644fdb7970fb4bbf444242ea0096168eecb0",
+          "date": "2026-07-07",
+          "subject": "mtree: fix out-of-bounds read in process_global_set",
+          "modules": [
+            "format_mtree"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3258
+        },
+        {
+          "commit": "bd0cae0be7461b045c2691acf3c73e6e4090199a",
+          "date": "2026-07-07",
+          "subject": "iso9660: fix 1-byte OOB read in directory scanning",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3255
+        },
+        {
+          "commit": "c81bc7eee89c086bd8404a32bd391e70a842d634",
+          "date": "2026-07-07",
+          "subject": "zip: fix 1-byte OOB read in Mac extension check",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3262
+        },
+        {
+          "commit": "e5d72383a6b69ae115187c3ce317cb1fdcc1e697",
+          "date": "2026-07-07",
+          "subject": "7zip: bound NumFolders before allocating folders array",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "pull request",
+          "pull_request": 3259
+        },
+        {
+          "commit": "9b5dae145feb1944c7fb085d5ff3d01f46c6d46b",
+          "date": "2026-07-08",
+          "subject": "archive_string: bound best_effort_strncat_in_locale to length",
+          "modules": [
+            "shared_string"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3268
+        },
+        {
+          "commit": "342d2728d335ea519749b24ec8897befb1fb0655",
+          "date": "2026-07-10",
+          "subject": "rar: fix signed left-shift UB in audio filter",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3275
+        },
+        {
+          "commit": "801b9707c31109620da8229309c429c00680616b",
+          "date": "2026-07-10",
+          "subject": "7zip: fix negative shift count in x86 BCJ filter",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3275
+        },
+        {
+          "commit": "23b54da0baae02be3beb41ade8e674bcad535310",
+          "date": "2026-07-11",
+          "subject": "cpio: fix read-ahead pointer lifetime issue",
+          "modules": [
+            "format_cpio"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3277
+        },
+        {
+          "commit": "43bb153a65c77db1b4e20827a9eced009a7057ab",
+          "date": "2026-07-12",
+          "subject": "uu: fix null pointer UB in EOF buffering",
+          "modules": [
+            "filter_uu"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message",
+          "pull_request": 3285
+        },
+        {
+          "commit": "54b7f1f679a786c924a8f6b840b1e58ac335347d",
+          "date": "2026-07-13",
+          "subject": "xar: fix one-byte over-read in parse_time date parser",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3286
+        },
+        {
+          "commit": "5a822798ffdbf8f9b9e08828e85d5fe217a74898",
+          "date": "2026-07-18",
+          "subject": "tar: fix UAF when reading GNU sparse headers",
+          "modules": [
+            "format_tar"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3299
+        },
+        {
+          "commit": "454168772be735b51201b132dc2352ee3a76084a",
+          "date": "2026-07-21",
+          "subject": "program: fix dangling pointer after close",
+          "modules": [
+            "filter_program"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3302
+        },
+        {
+          "commit": "344997d105414618f1e559f91cf32f81620f52c1",
+          "date": "2026-07-28",
+          "subject": "rar5: reject EX_UOWNER owner names larger than the extra field",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3332
+        },
+        {
+          "commit": "c84de7963ce2bf26d96bc2a11b63c2a73d43fdb6",
+          "date": "2026-08-01",
+          "subject": "warc: fix UB signed overflow in time conversion",
+          "modules": [
+            "format_warc"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3344
+        },
+        {
+          "commit": "daac5d8de0b4d55a787dd5897a47e8fb4b65ade4",
+          "date": "2026-08-02",
+          "subject": "program: Avoid signature length overflow",
+          "modules": [
+            "filter_program"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3348
+        },
+        {
+          "commit": "978a9184ec2464713d940b146cd64bc99e1ff568",
+          "date": "2026-08-07",
+          "subject": "lz4/zstd: Always check upper bid byte limit",
+          "modules": [
+            "filter_lz4",
+            "filter_zstd"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3362
+        },
+        {
+          "commit": "5a813c02824dcb91804329bc0fc0cb752d20bf3c",
+          "date": "2026-08-08",
+          "subject": "rar: zero out stack-allocated struct tm before calling mktime()",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "uninitialized_memory",
+          "evidence": "commit message",
+          "pull_request": 3363
+        },
+        {
+          "commit": "9a7668153148fe6673c485b1baf8c74d1bb02ed7",
+          "date": "2026-08-08",
+          "subject": "cab: reject LZX matches before initialized history",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "uninitialized_memory",
+          "evidence": "pull request",
+          "pull_request": 3365
+        },
+        {
+          "commit": "bd43afe996e1e4d207c675a92280458ecb09f16b",
+          "date": "2026-08-10",
+          "subject": "rar5: fix 32-bit truncation in EX_UOWNER bounds check",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3332,
+          "needs_32bit": true
+        },
+        {
+          "commit": "5bbd3ee344c1f44fe7b31390d0b24d6b6c81b9bd",
+          "date": "2026-08-16",
+          "subject": "read: Clear buffer even if seeking failed",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "use_after_free",
+          "evidence": "commit message",
+          "pull_request": 3394
+        },
+        {
+          "commit": "d24fd56cbc9870ba30b43454afe00b77a49202c1",
+          "date": "2026-08-19",
+          "subject": "RAR4: bound delta and audio filter channel counts",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "pull request",
+          "pull_request": 3402
+        },
+        {
+          "commit": "17b5db01d3960ba83c107b63aaeb4dd7eb7a5e9a",
+          "date": "2026-08-29",
+          "subject": "zip: clamp the input count before the 32 bit avail_in fields",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3444
+        },
+        {
+          "commit": "c2704865337d427b05d3ac3375879cb292e0d7de",
+          "date": "2026-08-29",
+          "subject": "rar5: Bound header size before adding size vint length",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3440
+        },
+        {
+          "commit": "30ddf1002de9696680e264772f08396194995ecb",
+          "date": "2026-08-30",
+          "subject": "read: Clear client buffer after client switch",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "use_after_free",
+          "evidence": "pull request",
+          "pull_request": 3447
+        },
+        {
+          "commit": "3005e6be4ff62e5bf2e9b3653ce8f4460b8f2114",
+          "date": "2026-09-05",
+          "subject": "xar: reject decompressor success without progress",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3477
+        },
+        {
+          "commit": "00718a07bf9e01e4381198f64a89d4025c977580",
+          "date": "2026-09-16",
+          "subject": "iso9660: do not sign-extend the Rock Ridge CE location",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3515
+        },
+        {
+          "commit": "cf9ff008a89fa0e9cdba32ee450ab6a5728a33c5",
+          "date": "2026-09-18",
+          "subject": "archive_string: bounds-check substitute byte in iconv fallback",
+          "modules": [
+            "shared_string"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3528,
+          "note": "Write path only, so the harness cannot reach it."
+        },
+        {
+          "commit": "d14de384fcc6a0aec5d0d214ed9d868d29e0e460",
+          "date": "2026-09-22",
+          "subject": "iso9660: detect cycles in Rock Ridge CL/RE relocation chains",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3541
+        },
+        {
+          "commit": "36a093b7e475f9260d1eddceca7985f7824ffee6",
+          "date": "2026-09-26",
+          "subject": "Fix RAR5 extra field size underflow",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3575
+        },
+        {
+          "commit": "a43d0540a53b2eb3b1da35476e0d30c8f313055e",
+          "date": "2026-09-27",
+          "subject": "rar5: Detect 32 bit size_t overflows",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3588,
+          "needs_32bit": true
+        },
+        {
+          "commit": "441194286d03befde07debc8b264359ea00894cb",
+          "date": "2026-10-02",
+          "subject": "rar5: Fix signed integer overflow in parse_file_extra_redir",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3600
+        },
+        {
+          "commit": "eb201524a34476f3ef616a33cd72ed1f6cb59e3d",
+          "date": "2026-10-02",
+          "subject": "rar5: bound edata_size to reject oversized file-header extra area",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3599
+        },
+        {
+          "commit": "b9f1ed91c60c96f77fa5096117e583f94711bebe",
+          "date": "2026-10-05",
+          "subject": "zip: Avoid unbounded read-ahead when skipping lzma_alone trailing data",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3603
+        },
+        {
+          "commit": "ef743732590996862e6858a41e069ae1717c667c",
+          "date": "2026-10-18",
+          "subject": "rar: bound stored symlink target size",
+          "modules": [
+            "format_rar"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "pull request",
+          "pull_request": 3709
+        },
+        {
+          "commit": "b70c22f22c4030a65abd147433d5b027ed52d42e",
+          "date": "2026-10-23",
+          "subject": "xar: prevent malformed archives from causing TOC reentry",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "other_corruption",
+          "evidence": "pull request",
+          "pull_request": 3748,
+          "unpublished_advisory": "GHSA-w3m6-5v92-c762"
+        },
+        {
+          "commit": "ce573af4b6499f0ef10ebfc28604eefb1755453a",
+          "date": "2026-10-24",
+          "subject": "string: Prevent 32 bit wstring integer overflow",
+          "modules": [
+            "shared_string"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3759,
+          "needs_32bit": true
+        },
+        {
+          "commit": "4b122af6936b3038f1eeb672d8b2aadbaca69bdc",
+          "date": "2026-10-27",
+          "subject": "iso9660: limit recursion depth in build_pathname_utf16be",
+          "modules": [
+            "format_iso9660"
+          ],
+          "kind": "stack_exhaustion",
+          "evidence": "commit message",
+          "pull_request": 3736
+        },
+        {
+          "commit": "87f154a2958af499f027cef3c65a4f802d4709bc",
+          "date": "2026-11-03",
+          "subject": "7zip: Bound the number of unpack streams by the header size",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3814
+        },
+        {
+          "commit": "013ee22b632aa4d67cc783bc8fa4418cec30f14c",
+          "date": "2026-11-10",
+          "subject": "xz: Limit decoder memory usage to 1 GiB",
+          "modules": [
+            "filter_xz"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3839
+        },
+        {
+          "commit": "8ebb549034b4653804def9c3a36692342d703836",
+          "date": "2026-11-15",
+          "subject": "archive_read: clear a->format when no format is selected",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "out_of_bounds",
+          "evidence": "commit message",
+          "pull_request": 3857
+        },
+        {
+          "commit": "f7e127dfb7c393ffc7e2b366437555ce068bf5c4",
+          "date": "2026-11-15",
+          "subject": "string: guard size computations in encoding conversions against overflow",
+          "modules": [
+            "shared_string"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3856,
+          "needs_32bit": true
+        },
+        {
+          "commit": "484666e9883728c2cc8ac468a6c7875ae83ffee8",
+          "date": "2026-11-23",
+          "subject": "7zip: cap PPMd model allocation at 576 MiB",
+          "modules": [
+            "format_7zip",
+            "format_zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3699
+        },
+        {
+          "commit": "c6174543c9bd8914285583970d6175f013a893ca",
+          "date": "2026-11-24",
+          "subject": "RAR5: Clear new dictionary storage when dictionary grows",
+          "modules": [
+            "format_rar5"
+          ],
+          "kind": "uninitialized_memory",
+          "evidence": "pull request",
+          "pull_request": 3888
+        },
+        {
+          "commit": "ca15e109e04d0d4cb53838e262e4fc6a2a2527d2",
+          "date": "2026-11-28",
+          "subject": "ACL: Make entry insertion linear",
+          "modules": [
+            "shared_acl"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3914
+        },
+        {
+          "commit": "d3ea558c06b1d7329e3875685b094c0535ef4455",
+          "date": "2026-11-28",
+          "subject": "Fix integer overflow in archive_file_count()",
+          "modules": [
+            "shared_read_core"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3910
+        },
+        {
+          "commit": "499f08604912d1608bd04c1b3fcc7940372fee5e",
+          "date": "2026-12-04",
+          "subject": "7zip: bound numPackStreams against remaining header bytes before calloc",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3943
+        },
+        {
+          "commit": "0f3293856c163f64eeca437cfbe0ddccf48ddfd8",
+          "date": "2026-12-06",
+          "subject": "tar: Don't pad entries without a body to their header size",
+          "modules": [
+            "format_tar"
+          ],
+          "kind": "hang_or_cpu",
+          "evidence": "commit message",
+          "pull_request": 3912
+        },
+        {
+          "commit": "3d4994c9bf16a2e03dde43c0b95e52384cc1f7a5",
+          "date": "2026-12-06",
+          "subject": "cab: reject empty LZX Huffman trees during decompression",
+          "modules": [
+            "format_cab"
+          ],
+          "kind": "integer_overflow",
+          "evidence": "commit message",
+          "pull_request": 3947
+        },
+        {
+          "commit": "9afd39ce1ff59e4a56924073469ee9d8e5938d85",
+          "date": "2026-12-12",
+          "subject": "Cap LZMA decoder memory in zip, xar and 7zip format handlers",
+          "modules": [
+            "format_xar"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3989
+        },
+        {
+          "commit": "aaf6503b1dec49efafe96d0422d3ad09ee10a1d4",
+          "date": "2026-12-12",
+          "subject": "Cap LZMA decoder memory in zip, xar and 7zip format handlers",
+          "modules": [
+            "format_zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3989
+        },
+        {
+          "commit": "d61489601bc26e664e57b13a7350834a7a4dd56b",
+          "date": "2026-12-12",
+          "subject": "Cap LZMA decoder memory in zip, xar and 7zip format handlers",
+          "modules": [
+            "format_7zip"
+          ],
+          "kind": "excessive_allocation",
+          "evidence": "commit message",
+          "pull_request": 3989
+        }
+      ]
+    },
+    "cjson": {
+      "window": [
+        "2024-12-17",
+        "2026-09-16"
+      ],
+      "commits_in_window": 10,
+      "non_merge_commits": 10,
+      "counted_commits": {
+        "from_commit_message": 3,
+        "from_pull_request": 0
+      },
+      "per_module": {
+        "printing": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "stack_exhaustion": 1
+          },
+          "commits": [
+            "5cc0e39f42"
+          ]
+        },
+        "tree_api": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "null_pointer": 1
+          },
+          "commits": [
+            "b2890c8d76"
+          ]
+        },
+        "utils": {
+          "from_commit_message": 1,
+          "from_pull_request": 0,
+          "needs_32bit": 0,
+          "kinds": {
+            "other_corruption": 1
+          },
+          "commits": [
+            "fb16e5cf35"
+          ]
+        }
+      },
+      "commits": [
+        {
+          "commit": "5cc0e39f42dfe28cb8541f95fa2c513f0d550210",
+          "date": "2026-02-25",
+          "subject": "Fix: add depth check to prevent stack overflow in cJSON_Print (#984)",
+          "modules": [
+            "printing"
+          ],
+          "kind": "stack_exhaustion",
+          "evidence": "commit message"
+        },
+        {
+          "commit": "b2890c8d76bbb64e710585ebc0a917196b9c67e7",
+          "date": "2026-03-12",
+          "subject": "fix: prevent NULL pointer dereference in cJSON_SetNumberHelper (#991)",
+          "modules": [
+            "tree_api"
+          ],
+          "kind": "null_pointer",
+          "evidence": "commit message"
+        },
+        {
+          "commit": "fb16e5cf358798aabb049655975cde8427101056",
+          "date": "2026-04-09",
+          "subject": "Fix: Type Confusion vulnerability in cJSON_Utils caused by missing type check (#1006)",
+          "modules": [
+            "utils"
+          ],
+          "kind": "other_corruption",
+          "evidence": "commit message"
+        }
+      ]
+    }
+  },
+  "fixes_seen_but_not_counted": {
+    "libarchive": [
+      {
+        "commit": "f52a211f80183cc0ff484b7871ac7644f0ea9a19",
+        "subject": "7zip: Fix more 32 bit truncations",
+        "reason": "truncation on 32-bit systems, follow-up to a4b3f6929c; no separate effect described"
+      },
+      {
+        "commit": "aca55d476bc2482233e0751edc5b7d3bc874ba50",
+        "subject": "7zip: Use correct data types",
+        "reason": "resolves unpublished advisory GHSA-m4vx-w6j3-jp82, but the message does not describe the defect"
+      },
+      {
+        "commit": "7fde544281588fdf8254aae73c7b228a9ded3740",
+        "subject": "tar: Fail if sparse info cannot be stored",
+        "reason": "resolves ZDI-CAN-32407, but the message does not describe a memory error"
+      },
+      {
+        "commit": "c1ddb31c0701dd3093cfed67a941965cb9d2b8fd",
+        "subject": "7zip: Use checked arithmetic more often",
+        "reason": "hardening: checked arithmetic where checks mostly existed"
+      },
+      {
+        "commit": "1bcc833a5dcb802903003938b89397641c51b9b0",
+        "subject": "Check size arithmetic before memory allocations",
+        "reason": "hardening: checked multiplication before allocations, described as unlikely to matter"
+      },
+      {
+        "commit": "8df82c315411638143fa42045ea4241ac987dbd9",
+        "subject": "Use archive_integer.h for number parsers",
+        "reason": "refactor of number parsers to checked arithmetic"
+      },
+      {
+        "commit": "38fbee2e213d74a48d1cb80cff0e1d558037f751",
+        "subject": "rar5: Improve varint handling",
+        "reason": "hardening of varint parsing"
+      },
+      {
+        "commit": "41a7b7330a0d29fad90d2508d789c0587200792d",
+        "subject": "Used checked arithmetic for safety",
+        "reason": "hardening: checked arithmetic"
+      },
+      {
+        "commit": "77254fdaa7687a3e9ab437bf246c80e228e05fab",
+        "subject": "Use checked addition for RAR extended header skip",
+        "reason": "replaces an existing overflow check"
+      },
+      {
+        "commit": "1ff898d4a04894b58a3a982d074f169778d072a5",
+        "subject": "Use checked size_t arithmetic",
+        "reason": "replaces existing overflow checks"
+      },
+      {
+        "commit": "5dcec33b15d8c8b1669ee7ced290ffb10b941f77",
+        "subject": "string: Use checked integer arithmetic",
+        "reason": "hardening; the message says the overflow cannot happen on real hardware"
+      },
+      {
+        "commit": "6d489c2787da83e2186185ed745e7a5d9ebc479e",
+        "subject": "entry: Use size_t for element count",
+        "reason": "theoretical counter overflow on Windows only"
+      },
+      {
+        "commit": "e803f19c73a5988b93a6754960ce5c5dc14c36ee",
+        "subject": "Drop total_out tracking from read filters",
+        "reason": "removes an unused counter; mentions an unlikely overflow"
+      },
+      {
+        "commit": "1d7eadf4179320d229dd4f407a36567419a53193",
+        "subject": "Fix archive_time.c issues (concurrency, 32 bit) (#2563)",
+        "reason": "mentions unsigned overflow, but says that stability is not affected"
+      },
+      {
+        "commit": "20e12ad01904824d7450efee431a86c551fb9cac",
+        "subject": "7zip: Fix BZ2/DEFLATE with huge input files",
+        "reason": "truncated length for inputs over 4 GiB; no harmful effect described"
+      },
+      {
+        "commit": "502a52a7d4d2f551c8481da33a9b2a7c791fed98",
+        "subject": "xar: clamp the input count before the 32 bit avail_in fields",
+        "reason": "truncated length for inputs over 4 GiB; the read only fails"
+      },
+      {
+        "commit": "08c9447e48e42315b3339f1e5d915589e9aea7e9",
+        "subject": "lha: clamp read-ahead length before narrowing to strm.avail_in",
+        "reason": "truncated length for single reads over 2 GiB; no harmful effect described"
+      },
+      {
+        "commit": "8a1750fda7acdfd1b6e79696baf19afb931a904d",
+        "subject": "gzip: Support more large in-memory archives",
+        "reason": "refers to an earlier gzip fix without naming the effect"
+      },
+      {
+        "commit": "bc3e9af7348694dbd73cb2212127f2a77fc9f543",
+        "subject": "7zip: Skip bytes in read_stream in chunks",
+        "reason": "avoids large requests; no defect described"
+      },
+      {
+        "commit": "ebca99719214272c210972ee9d0ae27a2c11f7a7",
+        "subject": "tar: Handle many sparse comments on 32 bit systems",
+        "reason": "truncation on 32-bit systems; no harmful effect described"
+      },
+      {
+        "commit": "e1c8c9ef644c95882618b9ab9867d3dd1b050234",
+        "subject": "tar: Improve LFS support on 32 bit systems (#2582)",
+        "reason": "truncation on 32-bit systems changes the parse result only"
+      },
+      {
+        "commit": "7b0c8a62cce8e328d713c5bcb1c41e17f7fc4802",
+        "subject": "archive_string: Check values before casts",
+        "reason": "truncation with very large strings; no harmful effect described"
+      },
+      {
+        "commit": "3de41df401a9710014f4976de6014ec85ffd794b",
+        "subject": "xz: Properly clean up resources on error path",
+        "reason": "defensive; the message says it cannot happen at present"
+      },
+      {
+        "commit": "20da2c1c877cdc93ac2572167014b5f7aad81d02",
+        "subject": "cab: Fix Huffman table memset size in lzx_huffman_init()",
+        "reason": "the message says it is currently harmless"
+      },
+      {
+        "commit": "8ed86bf17b8655f077da81fb6d9314676473f047",
+        "subject": "cab: Improve truncation detection",
+        "reason": "hardening of truncation checks"
+      },
+      {
+        "commit": "8fadb3f0946cccd95bc6cb2187b249bee76743c6",
+        "subject": "zip: guard 0x7855 debug reads on short fields",
+        "reason": "over-read only in builds with -DDEBUG"
+      },
+      {
+        "commit": "e548c9942389482dae2c394d03e4aea65b440ff1",
+        "subject": "Guard RAR seek cursor before previous block lookup",
+        "reason": "index guard; the message does not say what could go wrong"
+      },
+      {
+        "commit": "bb42a8c3b986177238382c746b5b47eb3f5c32ba",
+        "subject": "rar5: fix varint byte-count accounting in extra-field size tracking",
+        "reason": "parses past a declared field inside the stream, not past a buffer"
+      },
+      {
+        "commit": "e005e5eccc955a3192092233f03a2958432baadb",
+        "subject": "rar5: bound EX_HASH and EX_HTIME records to their declared size",
+        "reason": "reads past a declared record inside the stream, not past a buffer"
+      },
+      {
+        "commit": "0ff100c8d32632d2564615114207a474cea8abe5",
+        "subject": "RAR5 reader: fix multiple issues in extra field parsing function",
+        "reason": "several parsing fixes; the memory effect is not stated"
+      },
+      {
+        "commit": "33d35287236d98f96565c3ba7c8a3ea4fa296581",
+        "subject": "tar: Always treat negative sizes as error",
+        "reason": "re-reads one header; the message says a later check stops it"
+      },
+      {
+        "commit": "aabed7871061b891cabaedbf8debc1cfbf72ad54",
+        "subject": "7zip: fix SFX boundary checks",
+        "reason": "boundary checks in self-extractor detection; described as correctness"
+      },
+      {
+        "commit": "f7292373213c711772eff3bfc2a305c2b04952ac",
+        "subject": "7zip: reject malformed SubStreamsInfo metadata",
+        "reason": "rejects inconsistent metadata; no defect described"
+      },
+      {
+        "commit": "d3337b58b76195e6d741c074836a77c9e9945960",
+        "subject": "rar: limit and skip NEWSUB extended data",
+        "reason": "avoids reading a large block ahead; no defect described"
+      },
+      {
+        "commit": "7b7aecec3423c319445cfb3e8765a993f8a9630b",
+        "subject": "Reject LHA archives with ridiculously large headers",
+        "reason": "rejects very large headers; no defect described"
+      },
+      {
+        "commit": "9fcb4048fa57f810d2d8c73e71192a0641b12259",
+        "subject": "warc: parse Content-Length as a bounded field",
+        "reason": "bounded number parsing; no over-read claimed"
+      },
+      {
+        "commit": "67c2c6364db82131834d8719f866652401179a9a",
+        "subject": "Avoid updating allocation state before realloc succeeds",
+        "reason": "state kept consistent after a failed realloc; no memory effect stated"
+      },
+      {
+        "commit": "15996e83bbb0fed971c96ba931dcadf7f1a00b4d",
+        "subject": "sparse: Nullify sparse_p in archive_entry_sparse_clear()",
+        "reason": "clears a pointer after free; no defect described"
+      },
+      {
+        "commit": "b25b9d1e03f45f373831a5a117ba5613533a2873",
+        "subject": "xattr: Nullify xattr_p in archive_entry_xattr_clear()",
+        "reason": "clears a pointer after free; no defect described"
+      },
+      {
+        "commit": "e1ca935c008874c3ffac9125b36e503f43719067",
+        "subject": "Always check archive_wstring_ensure return value",
+        "reason": "adds an allocation check; the effect is not stated"
+      },
+      {
+        "commit": "47964b35337d3f8facc7ae3f2f13f30e79c6d520",
+        "subject": "Check archive_entry_new2 return value",
+        "reason": "adds an allocation check; the effect is not stated"
+      },
+      {
+        "commit": "e7fb63bc86be42b335011b6a06833ec7b697dace",
+        "subject": "lz4: Check XXH32_init result",
+        "reason": "adds an allocation check; the effect is not stated"
+      },
+      {
+        "commit": "620bdafa26843ea4b86d97962ad972c5ec0a7986",
+        "subject": "Fix unchecked calloc results in init_unpack (rar5)",
+        "reason": "adds an allocation check; the effect is not stated"
+      },
+      {
+        "commit": "2fd08ebbeb3a942de7bc5b70580afe55a43daad2",
+        "subject": "formats: Unify bidder SFX range checks",
+        "reason": "refactor; mentions possible undefined pointer arithmetic"
+      },
+      {
+        "commit": "c11df428d134c2291019dd02db44f33b4435bde2",
+        "subject": "[Zip] Reject entries with overlong bodies",
+        "reason": "limits output to the declared size; affects callers only"
+      },
+      {
+        "commit": "a203c5fd1e948e77706338711e86949a90ab2a2b",
+        "subject": "rar: set an error when a filter block is not fully decompressed",
+        "reason": "missing error text crashed bsdtar, not the library"
+      },
+      {
+        "commit": "202af4d4367cfb9d6becdd00f8414d3a716a79cd",
+        "subject": "gzip: Set an error message when the trailer is truncated",
+        "reason": "missing error text"
+      },
+      {
+        "commit": "a67ad6c101957aa69f19f1e33638f73a362bc8c6",
+        "subject": "tar: handle malformed GNU.sparse.map consistently",
+        "reason": "consistent handling of a malformed sparse map"
+      },
+      {
+        "commit": "b71422d044ab08420e18a946c32947fbb0287c3b",
+        "subject": "iso9660: fix utf16be_name and content-list leaks on parse error",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "4f11b727a0d00887945be37ec5396d6e6e69e4f8",
+        "subject": "iso9660: Free file->symlink on parse_file_info error path",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "f8fea386f05ac8a50a943a7232caa4622b1362a4",
+        "subject": "RAR5 reader: fix potential memory leak",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "1aeaa4d1040b6da6301eb647eb7a44088ae4a855",
+        "subject": "xar: fix fflags_text leak in file_free",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "e19ef42daf0b8fe4dcfe0601514d316a9809d2c1",
+        "subject": "CAB reader: fix memory leak on repeated calls to archive_read_support_format_cab",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "98546092b91380512c5357b8d14d73aed14c1cfc",
+        "subject": "Fix memory leaks on open error paths",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "330bda678e8fd173baa5a8d9906f7fcbd33b16e4",
+        "subject": "tar: Release memory on error path",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "dc72e6157e68df64a69b8ff769cf357a9119d929",
+        "subject": "mtree: fix file descriptor leak in cleanup",
+        "reason": "memory or file descriptor leak"
+      },
+      {
+        "commit": "d8040bff17c0aafabc21bfa1a46e0d9e45f43302",
+        "subject": "xar: free new read file when heap insertion fails",
+        "reason": "memory or file descriptor leak"
+      }
+    ]
+  },
+  "fixed_after_pin": [
+    {
+      "target": "libarchive",
+      "commit": "7b1b5f5416f1da70ecb03f54ae45aace1dbeacc5",
+      "date": "2026-12-16",
+      "module": "format_xar",
+      "kind": "excessive_allocation",
+      "subject": "xar: reject an oversized TOC checksum size",
+      "note": "Known upstream and still present in the pinned version: a 70 KB archive makes the reader ask for 4 GiB."
+    }
+  ],
+  "oss_fuzz_coverage": {
+    "report_date": "2026-12-16",
+    "source": "https://storage.googleapis.com/oss-fuzz-coverage/",
+    "cjson": {
+      "cJSON.c": {
+        "compiled_lines": 2276,
+        "covered_lines": 977
+      }
+    },
+    "libarchive": {
+      "format_7zip": {
+        "compiled_lines": 3388,
+        "covered_lines": 2762
+      },
+      "format_all": {
+        "compiled_lines": 20,
+        "covered_lines": 20
+      },
+      "format_ar": {
+        "compiled_lines": 319,
+        "covered_lines": 280
+      },
+      "format_cab": {
+        "compiled_lines": 2186,
+        "covered_lines": 1673
+      },
+      "format_cpio": {
+        "compiled_lines": 726,
+        "covered_lines": 621
+      },
+      "format_empty": {
+        "compiled_lines": 38,
+        "covered_lines": 31
+      },
+      "format_iso9660": {
+        "compiled_lines": 2089,
+        "covered_lines": 1352
+      },
+      "format_lha": {
+        "compiled_lines": 1745,
+        "covered_lines": 1522
+      },
+      "format_mtree": {
+        "compiled_lines": 1479,
+        "covered_lines": 1249
+      },
+      "format_rar": {
+        "compiled_lines": 2760,
+        "covered_lines": 2345
+      },
+      "format_rar5": {
+        "compiled_lines": 2715,
+        "covered_lines": 2489
+      },
+      "format_raw": {
+        "compiled_lines": 95,
+        "covered_lines": 82
+      },
+      "format_tar": {
+        "compiled_lines": 2554,
+        "covered_lines": 2281
+      },
+      "format_warc": {
+        "compiled_lines": 468,
+        "covered_lines": 442
+      },
+      "format_xar": {
+        "compiled_lines": 2408,
+        "covered_lines": 1202
+      },
+      "format_zip": {
+        "compiled_lines": 3013,
+        "covered_lines": 2381
+      },
+      "filter_all": {
+        "compiled_lines": 22,
+        "covered_lines": 19
+      },
+      "filter_bzip2": {
+        "compiled_lines": 170,
+        "covered_lines": 117
+      },
+      "filter_compress": {
+        "compiled_lines": 200,
+        "covered_lines": 188
+      },
+      "filter_grzip": {
+        "compiled_lines": 26,
+        "covered_lines": 25
+      },
+      "filter_gzip": {
+        "compiled_lines": 281,
+        "covered_lines": 226
+      },
+      "filter_lrzip": {
+        "compiled_lines": 32,
+        "covered_lines": 23
+      },
+      "filter_lz4": {
+        "compiled_lines": 477,
+        "covered_lines": 423
+      },
+      "filter_lzop": {
+        "compiled_lines": 27,
+        "covered_lines": 18
+      },
+      "filter_program": {
+        "compiled_lines": 239,
+        "covered_lines": 88
+      },
+      "filter_rpm": {
+        "compiled_lines": 123,
+        "covered_lines": 114
+      },
+      "filter_uu": {
+        "compiled_lines": 435,
+        "covered_lines": 378
+      },
+      "filter_xz": {
+        "compiled_lines": 367,
+        "covered_lines": 277
+      },
+      "filter_zstd": {
+        "compiled_lines": 67,
+        "covered_lines": 51
+      },
+      "shared_read_core": {
+        "compiled_lines": 1853,
+        "covered_lines": 1121
+      },
+      "shared_entry": {
+        "compiled_lines": 1612,
+        "covered_lines": 723
+      },
+      "shared_acl": {
+        "compiled_lines": 1436,
+        "covered_lines": 541
+      },
+      "shared_string": {
+        "compiled_lines": 1964,
+        "covered_lines": 1235
+      },
+      "shared_ppmd": {
+        "compiled_lines": 1871,
+        "covered_lines": 1708
+      },
+      "shared_crypto": {
+        "compiled_lines": 655,
+        "covered_lines": 391
+      },
+      "shared_helpers": {
+        "compiled_lines": 1127,
+        "covered_lines": 660
+      }
+    }
+  },
+  "sources": [
+    "NVD API 2.0, queried 2026-12-17",
+    "GitHub repository advisories of both projects (libarchive 2 published, cJSON 0)",
+    "GitHub commit history, issues and pull requests of both projects",
+    "Red Hat, FreeBSD, OSV, oss-security, Zero Day Initiative and clearbluejar pages for single CVEs",
+    "OSS-Fuzz coverage reports"
+  ]
+}

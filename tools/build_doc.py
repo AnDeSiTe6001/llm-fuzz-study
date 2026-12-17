@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import subprocess
 import sys
@@ -15,12 +16,15 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+import risk
+
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "docs/index.html"
 REPO_URL = "https://github.com/AnDeSiTe6001/llm-fuzz-study"
 TITLE = "LLM 輔助 Fuzzing：真實世界的 C Parser"
 CHANGE_PARTS = ("做了什麼", "為什麼", "怎麼驗證")
 STATES = {"done": ("✓", "完成"), "doing": ("▸", "進行中"), "todo": ("·", "未開始")}
+RISK_NAMES = {"high": "高", "medium": "中", "low": "低"}
 BLOCK_START = re.compile(r"```|#{1,4} |\||- |\d+\. |> |\{\{")
 
 
@@ -207,6 +211,23 @@ def render_status(root: Path) -> str:
             f'<th>Issue</th><th>說明</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
+def render_risk(root: Path) -> str:
+    """風險表，分數高的在前面。"""
+    table = json.loads((root / "results/risk/risk.json").read_text(encoding="utf-8"))
+    rows = sorted(((risk.score(target, row), target, name, row) for target, formats in table.items()
+                   for name, row in formats.items()), key=lambda item: (item[1] == "cjson", -item[0], item[2]))
+    body = "".join(
+        f"<tr><td>{target}</td><td><code>{name}</code></td>"
+        + "".join(f'<td class="num">{value}</td>' for value in (
+            f"{row['lines']:,}", row["decisions"], f"{row['cves']} + {row['fixes']}",
+            f"{risk.factors(row)['uncovered']:,}" if "branches" in row else "—", points))
+        + f"<td>{RISK_NAMES[risk.level(target, row)]}</td></tr>" for points, target, name, row in rows)
+    heads = "".join(f"<th{' class=num' if numeric else ''}>{text}</th>" for text, numeric in (
+        ("目標", 0), ("格式", 0), ("程式行數", 1), ("分支判斷", 1), ("CVE + 其他修正", 1), ("C0 未覆蓋的 branch", 1),
+        ("總分", 1), ("風險", 0)))
+    return f'<div class="scroll"><table><thead><tr>{heads}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
 def render_commits(root: Path) -> str:
     log = subprocess.run(["git", "log", "--date=short", "--format=%H%x09%ad%x09%s"], cwd=root,
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
@@ -221,7 +242,8 @@ def render_commits(root: Path) -> str:
 # ---------- 組成頁面 ----------
 
 def render(root: Path = ROOT, with_commits: bool = False) -> str:
-    generators = {"status": lambda: render_status(root), "changes": lambda: render_changes(root)}
+    generators = {"status": lambda: render_status(root), "changes": lambda: render_changes(root),
+                  "risk": lambda: render_risk(root)}
     sections, links = [], []
     for path in sorted((root / "docs/src").glob("*.md")):
         text = path.read_text(encoding="utf-8")
