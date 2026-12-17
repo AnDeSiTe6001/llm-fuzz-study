@@ -58,7 +58,7 @@ state = "doing"
 stage = "CI"
 issue = 10
 name = "檢查關卡、迴歸測試、ClusterFuzzLite"
-state = "todo"
+state = "done"
 
 [[task]]
 stage = "Stage C"
