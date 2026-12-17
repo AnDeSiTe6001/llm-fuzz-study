@@ -19,6 +19,8 @@ def test_inline_markup():
     assert inline("**粗 `x` 體**") == "<strong>粗 <code>x</code> 體</strong>"
     assert 'href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/12"' in inline("見 #12")
     assert "issues" not in inline("`#12` 和 a#12")
+    other = "https://github.com/libarchive/libarchive/issues/3789"
+    assert inline(f"[libarchive #3789]({other})") == f'<a href="{other}">libarchive #3789</a>'
     assert "/blob/main/targets.toml" in inline("[設定](repo:targets.toml)")
 
 

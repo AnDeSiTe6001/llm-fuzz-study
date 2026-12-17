@@ -62,7 +62,9 @@ def inline(text: str) -> str:
     text = html.escape(re.sub(r"`([^`]+)`", keep, text), quote=False)
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link, text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"(?<![\w&/\"])#(\d+)\b", rf'<a href="{REPO_URL}/issues/\1">#\1</a>', text)
+    # 已經是連結的文字不再處理，例如別的專案的「libarchive #3789」
+    text = re.sub(r'(<a .*?</a>)|(?<![\w&/"])#(\d+)\b',
+                  lambda m: m[1] or f'<a href="{REPO_URL}/issues/{m[2]}">#{m[2]}</a>', text)
     return re.sub("\0(\\d+)\0", lambda m: codes[int(m[1])], text)
 
 

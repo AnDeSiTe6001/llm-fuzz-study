@@ -217,7 +217,7 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <p><code>valid</code> 類沒有全部被接受，原因是：</p>
 <ul><li>cJSON 的 13 個在根值之後還有註解，而我們加上的選項剛好要求後面不能有內容。關掉這個選項就全部接受，所以不是模型寫錯。</li><li>libarchive 的 88 個原因不一。有些只是警告，例如 mtree 的 socket 類型；有些是 <code>bsdtar</code> 不支援的功能，例如多磁碟區的 cab；也有模型真的寫錯的，最多的是 rar 的 Huffman 表格（13 個）。</li></ul>
 <p>過程中有兩件事影響了結果：</p>
-<ul><li>輸出上限原本是 64,000 token。libarchive 有 3 次呼叫超過，回應被切成兩段而退回，所以把上限提高到 128,000。其他在舊上限下完成的回應都沒有被切斷，予以保留。</li><li>第 8 組 libarchive 有一個種子會讓 libarchive 陷入無限迴圈，所以剔除。成因和已公開、尚未修復的 <a href="https://github.com/libarchive/libarchive/issues/3789">libarchive <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3789">#3789</a></a> 相同，不是新的漏洞。</li></ul>
+<ul><li>輸出上限原本是 64,000 token。libarchive 有 3 次呼叫超過，回應被切成兩段而退回，所以把上限提高到 128,000。其他在舊上限下完成的回應都沒有被切斷，予以保留。</li><li>第 8 組 libarchive 有一個種子會讓 libarchive 陷入無限迴圈，所以剔除。成因和已公開、尚未修復的 <a href="https://github.com/libarchive/libarchive/issues/3789">libarchive #3789</a> 相同，不是新的漏洞。</li></ul>
 <p>成本依公開定價換算，實際使用的是訂閱額度。</p>
 <h2 id="seeds-4">背誦檢查</h2>
 <p>模型可能在訓練時看過公開的語料庫。我們把每個種子和 C3 的全部檔案比對：內容是否完全相同，以及 5 個位元組一段的片段有多少重疊（Jaccard 相似度）。小於 32 bytes 的種子本來就容易相同，另外統計。</p>
@@ -303,6 +303,9 @@ make ground-truth   # 用 Fuzzgoat 的已知答案驗證 crash 分類</code></pr
 <details class="change"><summary>建立 repo 骨架、HTML 說明文件和兩道檢查關卡<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：建立 repo 結構和這份 HTML 說明文件。<code>tools/build_doc.py</code> 把 <code>docs/src</code>、<code>docs/changes</code> 組成單一檔案。新增兩道檢查：<code>check_doc.py</code> 要求每次更動都更新文件，<code>check_privacy.py</code> 擋下學號、email、本機路徑和 crash 檔。<code>make merge</code> 等 CI 全過才合併，拒絕來自 fork 的 PR；連線失敗會重試，不會誤報成 CI 失敗。</p>
 <p><strong>為什麼</strong>：每次更動都要留下可追溯的說明。靠人記得會漏，所以由 git hook 和 CI 檢查。repo 之後會公開，而 GitHub 會保留 PR 的歷史，個人資料必須在第一次推送之前就擋下。合併工具會在本機執行 PR 的文件產生器，所以不能處理外部送來的內容。</p>
 <p><strong>怎麼驗證</strong>：單元測試涵蓋缺少變更紀錄、HTML 過期、內容重建後完全相同，以及每一種要擋下的個人資料。</p></details>
+<details class="change"><summary>修正說明文件裡連錯的 Issue 連結<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/1">#1</a></summary><p><strong>做了什麼</strong>：產生 HTML 時，已經是連結的文字不再自動加上 Issue 連結。</p>
+<p><strong>為什麼</strong>：文件裡的 <code>#12</code> 會自動連到這個 repo 的 Issue。「libarchive <a href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/3789">#3789</a>」指的是 libarchive 的 Issue，卻也被連到這個 repo，點下去會找不到頁面。</p>
+<p><strong>怎麼驗證</strong>：新增一個單元測試，並確認重建後的頁面上，這個連結指向 libarchive。</p></details>
 </section>
 </main>
 </div>
