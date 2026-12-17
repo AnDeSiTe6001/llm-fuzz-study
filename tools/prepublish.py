@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from collections.abc import Callable
 
 import check_privacy
 from gitutil import git, use_utf8_output
@@ -32,11 +33,24 @@ def check_text(label: str, text: str, private: list[bytes]) -> list[str]:
     return check_privacy.check_file(label, text.encode("utf-8"), private)
 
 
-def risky_runs(runs: list[dict], artifacts: list[dict]) -> list[str]:
-    """Fuzzing 失敗的紀錄，以及說明文件以外的 artifact。"""
+def may_contain_crash(run: dict, read_log: Callable[[int], bytes | None]) -> bool:
+    """ClusterFuzzLite 不回報逾時，所以成功的紀錄也要讀 log。重跑過的紀錄只讀得到最後一次，一律列出。"""
+    if run["conclusion"] != "success" or run["run_attempt"] > 1:
+        return True
+    log = read_log(run["id"])
+    return log is None or b"SUMMARY: " in log  # libFuzzer 和 sanitizer 的報告都有這一行
+
+
+def run_log(run_id: int) -> bytes | None:
+    result = subprocess.run(["gh", "run", "view", str(run_id), "--log"], capture_output=True)
+    return None if result.returncode else result.stdout
+
+
+def risky_runs(runs: list[dict], artifacts: list[dict], read_log: Callable[[int], bytes | None]) -> list[str]:
+    """含有 crash 報告的 Fuzzing 紀錄，以及說明文件以外的 artifact。"""
     found = [f"Actions 紀錄 {run['id']}（{run['name']}，{run['conclusion']}）可能含有 crash。"
              f"確認後執行 gh run delete {run['id']}"
-             for run in runs if run["name"] == "Fuzzing" and run["conclusion"] != "success"]
+             for run in runs if run["name"] == "Fuzzing" and may_contain_crash(run, read_log)]
     return found + [f"artifact {item['name']}（Actions 紀錄 {item['workflow_run']['id']}）可能含有 crash"
                     for item in artifacts if item["name"] not in SAFE_ARTIFACTS]
 
@@ -58,7 +72,8 @@ def main() -> int:
         for item in github(path):
             text = "\n".join(filter(None, (item.get(key) for key in ("title", "name", "body"))))
             problems += check_text(item["html_url"], text, private)
-    problems += risky_runs(github("actions/runs", ".workflow_runs[]"), github("actions/artifacts", ".artifacts[]"))
+    problems += risky_runs(github("actions/runs", ".workflow_runs[]"), github("actions/artifacts", ".artifacts[]"),
+                           run_log)
 
     print("\n".join(problems) or "Issue、PR 和 Actions 紀錄沒有問題")
     return 1 if failed or problems else 0
