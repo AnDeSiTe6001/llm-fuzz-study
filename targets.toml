@@ -1,0 +1,30 @@
+# 固定的版本與實驗設定。docker/Dockerfile 的 ARG 要和這裡一致，tests/test_config.py 會檢查。
+
+[images]
+builder = "gcr.io/oss-fuzz-base/base-builder@sha256:c9e3165c493e0b43fafd90a46597f518b9f3c62834337e2ba77419c4531c553b"
+runner = "gcr.io/oss-fuzz-base/base-runner@sha256:9c50281e5b9224698d29247ac4ba6eeb49c52e6919f935b5fc381c8b188ae6b4"
+oss_fuzz_commit = "fab670b1a0e4489862152f454fa8ecbe9d766172"
+
+[targets.cjson]
+repo = "https://github.com/DaveGamble/cJSON"
+commit = "6d9f2443ab071f86e5d9b43025a40929ec41c46c"
+harness = "cjson_read_fuzzer"
+source = "/src/cjson/cJSON.c"
+corpus_url = "https://storage.googleapis.com/cjson-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/cjson_read_fuzzer/2026-09-17.zip"
+corpus_sha256 = "d76c6f4693c5414ccfeeefb1f1b45847d0c49dd310b1d31b8274e78bf716bfdc"
+
+[targets.libarchive]
+repo = "https://github.com/libarchive/libarchive"
+commit = "aeee79dcd1d305f3f2c3164fcdc0c4d8674ec0f0"
+harness = "libarchive_fuzzer"
+source = "/src/libarchive/libarchive/"
+corpus_url = "https://storage.googleapis.com/libarchive-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/libarchive_fuzzer/2026-09-17.zip"
+corpus_sha256 = "e219bf947e9386900fe5b758c7e9cd12b14d6ba07559d324c4fccfd4d7c1c4ed"
+
+[targets.fuzzgoat]
+repo = "https://github.com/fuzzstati0n/fuzzgoat"
+commit = "4a75a74f239514ffdaec499f00f642fdaf897931"
+harness = "fuzzgoat_fuzzer"
+
+[dependencies]
+libxml2 = "7560679d44c2bfc98d28b51e8434aeb668e17992"

@@ -13,23 +13,30 @@ import time
 from check_doc import stale_page
 from gitutil import git, use_utf8_output
 
+# 還沒跑完的檢查，conclusion 是空字串
+PASSED = ("SUCCESS", "SKIPPED", "NEUTRAL", "")
+
 
 def gh(*args: str) -> str:
-    return subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    result = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise SystemExit(f"gh {' '.join(args[:2])} 失敗：{result.stderr.strip()}")
+    return result.stdout
 
 
-def wait_for_checks(number: str, tries: int = 24) -> str | None:
+def wait_for_checks(number: str, head: str, tries: int = 24) -> str | None:
     """等 CI 結束。全部通過就回傳 None，否則回傳原因。
 
     連線失敗、或剛推送完還沒有檢查項目時會重試，不能和 CI 失敗混為一談。
     """
     while tries:
-        result = subprocess.run(["gh", "pr", "checks", number, "--json", "name,bucket"],
+        result = subprocess.run(["gh", "pr", "view", number, "--json", "headRefOid,statusCheckRollup"],
                                 capture_output=True, text=True, encoding="utf-8")
-        checks = json.loads(result.stdout) if result.stdout.strip() else []
-        if failed := [check["name"] for check in checks if check["bucket"] in ("fail", "cancel")]:
+        pull = json.loads(result.stdout) if result.stdout.strip() else {"headRefOid": None}
+        checks = pull["statusCheckRollup"] if pull["headRefOid"] == head else []
+        if failed := [check["name"] for check in checks if check["conclusion"] not in PASSED]:
             return f"CI 沒有通過：{'、'.join(failed)}"
-        if checks and all(check["bucket"] != "pending" for check in checks):
+        if checks and all(check["status"] == "COMPLETED" for check in checks):
             return None
         if not checks:
             tries -= 1
@@ -43,7 +50,7 @@ def main(argv: list[str]) -> int:
         print("用法：make merge PR=<編號>", file=sys.stderr)
         return 2
     number = argv[0]
-    pull = json.loads(gh("pr", "view", number, "--json", "headRefName,headRefOid,state,isCrossRepository"))
+    pull = json.loads(gh("pr", "view", number, "--json", "headRefName,state,isCrossRepository"))
     if pull["state"] != "OPEN":
         print(f"PR #{number} 的狀態是 {pull['state']}，不能合併", file=sys.stderr)
         return 1
@@ -51,12 +58,13 @@ def main(argv: list[str]) -> int:
     if pull["isCrossRepository"]:
         print(f"PR #{number} 來自 fork，請先讀過內容，再到 GitHub 網頁合併", file=sys.stderr)
         return 1
-    if problem := wait_for_checks(number):
+    # 剛推送完時，GitHub API 回報的可能還是上一個 commit，所以直接問遠端分支
+    git("fetch", "-q", "origin")
+    head = git("rev-parse", f"origin/{pull['headRefName']}").decode().strip()
+    if problem := wait_for_checks(number, head):
         print(f"{problem}，不合併", file=sys.stderr)
         return 1
     # 兩個分支各自的 HTML 都正確，合併之後仍可能過期，所以先在本機算出合併結果再檢查
-    git("fetch", "-q", "origin")
-    head = pull["headRefOid"]
     merged = subprocess.run(["git", "merge-tree", "--write-tree", "origin/main", head], capture_output=True, text=True)
     error = "和 main 有衝突" if merged.returncode else stale_page(merged.stdout.split()[0])
     if error:

@@ -1,0 +1,4 @@
+# 白名單：只有建置需要的資料夾會送進 Docker，課程 PDF 不會被打包
+*
+!docker/
+!harness/
