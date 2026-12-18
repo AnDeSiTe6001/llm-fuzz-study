@@ -149,7 +149,7 @@ def expert_table(results: Results, target: str) -> str:
 
 
 def coverage_table(results: Results, target: str) -> str:
-    """每種配置的起點和終點，給沒有專家語料庫可以比較的目標用。"""
+    """每種配置的起點和終點，給沒有 OSS-Fuzz 語料庫可以比較的目標用。"""
     rows = []
     for config, trials in results.curves[target].items():
         final = [value_at(points, results.seconds[target]) for points in trials.values()]

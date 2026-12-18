@@ -65,8 +65,8 @@ state = "done"
 stage = "Stage C"
 issue = 11
 name = "測試一個不在 OSS-Fuzz 的 parser"
-state = "todo"
-note = "主實驗完成後才開始，最多一個晚上"
+state = "doing"
+note = "harness 和種子規格已經寫好，主實驗量測完才開始跑，最多一個晚上"
 
 [[task]]
 stage = "報告"

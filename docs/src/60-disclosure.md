@@ -1,6 +1,8 @@
 # 隱私與漏洞揭露
 
-- 在 cJSON、libarchive 和 Stage C 目標找到的新 crash，只存在 repo 以外的私人資料夾。Issue、PR、這份文件和 CI 只寫代號與「已回報，待修復」。
+- 在 cJSON、libarchive 和 Stage C 目標找到的新 crash，只存在 repo 以外的私人資料夾。Issue、PR 和這份文件只寫代號與「已回報，待修復」。
+- CI 會 fuzz cJSON 和 libarchive，執行紀錄裡可能有完整的 crash 報告。repo 公開之前，先用 `make prepublish` 找出這些紀錄並刪除。
+- LLM 種子放進 repo 之前先逐一執行，會觸發 crash 的不採用。cJSON 和 libarchive 的種子當時只用 ASan 檢查，UBSan 要等主實驗之後重播，結果會在 repo 公開之前確認；libconfuse 的種子兩種都檢查。
 - 通報走各專案指定的私下管道，由作者本人確認後送出。專案修復並公開之後，才加入迴歸測試。
 - `tools/check_privacy.py` 在每次 commit 和每個 PR 檢查學號、email、本機路徑和 fuzzer 產生的 crash 檔。
 - repo 在專案完成、檢查過歷史紀錄之後才公開。

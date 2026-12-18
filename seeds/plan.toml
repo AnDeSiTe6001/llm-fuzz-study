@@ -81,3 +81,31 @@ rpm = { risk = "low", about = "RPM packages: lead, signature and header in front
 filters = """
 In this group every row is a filter. The data inside can be a small tar or cpio archive, plain bytes (read as raw \
 data), or another filter."""
+
+# ==================== libconfuse（Stage C）====================
+# 沒有做風險評估，每種語法都用中等的數量
+[targets.libconfuse]
+project = "libconfuse"
+harness = "harness/libconfuse_fuzzer.c"
+system = "system-libconfuse.md"   # 維護者沒有在做 fuzzing，所以拿掉那一句
+sanitizers = ["asan", "ubsan"]    # 通過這兩種檢查的種子才能放進 repo
+example = "hex-and-binary"
+variety = "another value type, escape sequence, list style or kind of section"
+framing = """
+Each seed is the complete text of one configuration file. The parser only knows the options in the harness."""
+
+[targets.libconfuse.partitions]
+valid = "a configuration file that the parser accepts with the STRICT flags"
+boundary = "a number, a string or list length, or a nesting depth at a limit: 0, 1, maximum - 1, maximum, maximum + 1"
+semantic = "follows the grammar, but the meaning is wrong: unknown option, value of the wrong type, number out of range, repeated title"
+malformed = "breaks the grammar"
+truncated = "a valid file cut off inside a string, list, section or comment"
+oversized = "a token, list or section that is unusually large for its kind"
+
+[targets.libconfuse.calls.seeds]
+scalar = { risk = "medium", about = "integers in decimal, octal, hex and binary, floats, booleans, and byte strings in hex" }
+string = { risk = "medium", about = "double-quoted, single-quoted and unquoted strings, escapes, environment variables, line continuation" }
+list = { risk = "medium", about = "lists in { } and in JSON-style [ ], empty lists, and += to append" }
+section = { risk = "medium", about = "sections with and without titles, free-form keys, raw sections, nesting, unknown sections" }
+function = { risk = "medium", about = "function calls with zero, one or many arguments, and deprecated options" }
+comment = { risk = "medium", about = "the three comment styles, placed between any two tokens" }

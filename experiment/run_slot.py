@@ -34,7 +34,8 @@ FLAGS = (
     "-fork=1", "-ignore_crashes=1", "-ignore_timeouts=1", "-ignore_ooms=1",
     "-max_len=1048576", "-timeout=10", "-rss_limit_mb=1536", "-detect_leaks=0",
 )
-HARNESS = {"cjson": "cjson_read_fuzzer", "libarchive": "libarchive_fuzzer", "fuzzgoat": "fuzzgoat_fuzzer"}
+HARNESS = {"cjson": "cjson_read_fuzzer", "libarchive": "libarchive_fuzzer", "fuzzgoat": "fuzzgoat_fuzzer",
+           "libconfuse": "libconfuse_fuzzer"}
 
 # libarchive 會把資料寫給外部解壓縮程式，程式不存在時會收到 SIGPIPE 而整個程序被終止。
 # bsdtar 等使用者都會忽略這個訊號，這裡也一樣。Python 啟動時已經忽略 SIGPIPE，
