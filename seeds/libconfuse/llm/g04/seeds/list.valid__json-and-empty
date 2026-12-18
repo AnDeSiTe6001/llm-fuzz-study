@@ -1,0 +1,5 @@
+numbers = [10, -20, 0x30, 010]
+names = []
+keys = ["01:02", "ff:ee"]
+numbers += []
+names = {}

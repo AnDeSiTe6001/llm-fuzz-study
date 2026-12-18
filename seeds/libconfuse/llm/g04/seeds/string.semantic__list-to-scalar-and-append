@@ -1,0 +1,5 @@
+name = {a, b}
+name += "more"
+pointer = {p}
+nosuchstring = "value"
+NAME = upper

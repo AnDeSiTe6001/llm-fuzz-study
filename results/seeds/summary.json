@@ -181,5 +181,68 @@
    "p95": 0.1463,
    "max": 0.288
   }
+ },
+ "libconfuse": {
+  "groups": 8,
+  "wanted": 336,
+  "kept": 336,
+  "accepted": 139,
+  "missing_classes": [],
+  "partitions": {
+   "valid": {
+    "wanted": 96,
+    "kept": 96,
+    "accepted": 83
+   },
+   "boundary": {
+    "wanted": 48,
+    "kept": 48,
+    "accepted": 17
+   },
+   "semantic": {
+    "wanted": 48,
+    "kept": 48,
+    "accepted": 1
+   },
+   "malformed": {
+    "wanted": 48,
+    "kept": 48,
+    "accepted": 0
+   },
+   "truncated": {
+    "wanted": 48,
+    "kept": 48,
+    "accepted": 0
+   },
+   "oversized": {
+    "wanted": 48,
+    "kept": 48,
+    "accepted": 38
+   }
+  },
+  "median_bytes": 103.0,
+  "dictionary_tokens": [
+   191,
+   200.5,
+   208
+  ],
+  "calls": {
+   "dictionary": {
+    "calls": 8,
+    "rejected": 0,
+    "output_tokens": 19885,
+    "thinking_tokens": 0,
+    "usd": 0.45,
+    "median_seconds": 20.0
+   },
+   "seeds": {
+    "calls": 9,
+    "rejected": 1,
+    "output_tokens": 67744,
+    "thinking_tokens": 22385,
+    "usd": 1.41,
+    "median_seconds": 66
+   }
+  }
  }
 }

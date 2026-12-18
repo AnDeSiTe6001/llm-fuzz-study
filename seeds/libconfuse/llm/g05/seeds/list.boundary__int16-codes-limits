@@ -1,0 +1,3 @@
+server a { route { codes = {-32768, 32767, 0, 1} } }
+server b { route { codes = {32768} } route { codes = {-32769} } }
+numbers = {9223372036854775807, -9223372036854775808}

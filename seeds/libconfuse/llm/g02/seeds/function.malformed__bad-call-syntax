@@ -1,0 +1,6 @@
+call(a b)
+call(,)
+call(a,)
+call((a))
+call)
+call({1})

@@ -1,0 +1,4 @@
+name = "home=${HOME} def=${NO_SUCH_VAR:-fallback} \
+continued line"
+pointer = "ptr-${USER:-user}"
+single { host = unquoted.host-name_1 }

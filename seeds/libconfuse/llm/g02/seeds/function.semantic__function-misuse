@@ -1,0 +1,6 @@
+call = 5
+number(1, 2)
+undefined_fn(1)
+older(1)
+server("x")
+old = {a, b}

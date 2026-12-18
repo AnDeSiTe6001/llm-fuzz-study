@@ -1,0 +1,6 @@
+nofunc(1, 2)
+call = 5
+name(x)
+include(nonexistent)
+call += {1}
+single { call(inner) }

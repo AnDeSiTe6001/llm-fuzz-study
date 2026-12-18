@@ -1,0 +1,6 @@
+number = "12abc"
+u8 = 'two hundred'
+enabled = "${NOPE}"
+name = "${}"
+name = "${UNCLOSED"
+numbers = {"x", 'y'}

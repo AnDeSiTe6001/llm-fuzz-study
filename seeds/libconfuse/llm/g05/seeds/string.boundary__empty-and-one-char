@@ -1,0 +1,5 @@
+name = ""
+name = ''
+name = "x"
+names = {"", 'a'}
+single { host = "" }

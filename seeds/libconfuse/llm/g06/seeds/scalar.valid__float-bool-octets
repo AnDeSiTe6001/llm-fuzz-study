@@ -1,0 +1,7 @@
+ratio = -1.25e-3
+enabled = yes
+key = "de:ad:be:ef:00:7f"
+keys = {"01:02", "ff", "0a:0b:0c"}
+enabled = off
+ratio = 3.
+enabled = true

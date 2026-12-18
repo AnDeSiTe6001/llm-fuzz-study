@@ -1,0 +1,7 @@
+vars {
+  anything = "1"
+  other = two
+}
+raw one { this is { raw } text = ; }
+raw two { }
+blob { free form "quoted" {nested} }

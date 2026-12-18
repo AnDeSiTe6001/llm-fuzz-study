@@ -1,0 +1,4 @@
+number /*a*/ = /*b*/ 5 // tail
+numbers /*c*/ = /*d*/ { /*e*/ 1 /*f*/, /*g*/ 2 /*h*/ } # tail
+server /*i*/ "t" /*j*/ { /*k*/ port /*l*/ = /*m*/ 9 /*n*/ }
+call /*o*/ ( /*p*/ a /*q*/ , /*r*/ b /*s*/ )

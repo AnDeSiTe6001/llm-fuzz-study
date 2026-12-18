@@ -1,0 +1,3 @@
+name = 'single \'quoted\' \\ $HOME ${HOME}'
+names = {unquoted_word, ${HOME}, "${UNSET_VAR_XYZ:-fallback}", 'lit ${X}'}
+pointer = "pointer-value"

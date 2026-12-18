@@ -1,0 +1,5 @@
+server a { host = h
+single { } }
+raw r { { }
+blob }
+vars { = v }

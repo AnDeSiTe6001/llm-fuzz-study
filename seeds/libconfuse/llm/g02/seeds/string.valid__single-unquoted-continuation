@@ -1,0 +1,7 @@
+name = 'it\'s literal \n not an escape'
+names = {plain_word, 'single', "double", path/to-x.y}
+pointer = some-pointer-value
+name = "first part \
+second part"
+name = "multi
+line string"

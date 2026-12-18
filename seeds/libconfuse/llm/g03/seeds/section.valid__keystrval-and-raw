@@ -1,0 +1,8 @@
+vars {
+  alpha = 1
+  beta = "two words"
+  gamma = 'three'
+}
+raw "r1" { anything { nested = [1] } "quoted }" }
+raw r2 { }
+blob { free text ; 123 }

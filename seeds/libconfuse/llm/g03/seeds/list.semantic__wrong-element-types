@@ -1,0 +1,5 @@
+numbers = {1, "two", 3.5}
+enabled = {true}
+name += {"x"}
+keys = {"zz"}
+codes = {1}

@@ -1,0 +1,4 @@
+single { }
+server "" { }
+server x { route { route { path = deep } } }
+vars { }

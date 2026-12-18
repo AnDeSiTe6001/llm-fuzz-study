@@ -1,0 +1,7 @@
+number = 3.5
+enabled = maybe
+u32 = -1
+ratio = 1.0.0
+key = "0g:zz:1"
+small = 0x
+i64 = 0b2

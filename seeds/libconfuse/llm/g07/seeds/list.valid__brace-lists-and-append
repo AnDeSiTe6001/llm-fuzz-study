@@ -1,0 +1,6 @@
+numbers = {1, 0x2, 010}
+numbers += {4, 5}
+names = {"a b", c, 'd'}
+names += {e}
+keys = {"00:01", "ff"}
+server s { route { codes = {301, 302} codes += {500} } }

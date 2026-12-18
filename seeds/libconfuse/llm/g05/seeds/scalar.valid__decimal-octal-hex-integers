@@ -1,0 +1,7 @@
+number = 2147483647
+small = -0x80
+i32 = 017
+i64 = -9223372036854775807
+u8 = 0xff
+u32 = 4294967295
+large = 0xFFFFFFFFFFFFFFFF

@@ -1,0 +1,11 @@
+# hash comment for number
+number = 1
+// slash comment for name
+name = "n"
+/* block comment
+   spanning lines for numbers */
+numbers = {1}
+server "s" {
+    # inside section
+    port = 1 // trailing
+}

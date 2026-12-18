@@ -1,0 +1,8 @@
+server "a" {
+  host = example.org
+  port = 8080
+  route { path = "/x" codes = {301} }
+  route {}
+}
+server b { }
+single { host = h port = 1 }

@@ -1,0 +1,6 @@
+raw "same" { a }
+raw "same" { b }
+server { host = untitled }
+single "titled" { }
+mystery { x = 1 }
+server s { route { unknownopt = 3 } port = 70000 }

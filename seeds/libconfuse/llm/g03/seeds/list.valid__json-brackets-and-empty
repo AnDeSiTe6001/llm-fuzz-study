@@ -1,0 +1,7 @@
+numbers = []
+names = ["x", "y"]
+keys = {}
+single {
+  route { codes = [200, 301] }
+  route { codes += [500] }
+}

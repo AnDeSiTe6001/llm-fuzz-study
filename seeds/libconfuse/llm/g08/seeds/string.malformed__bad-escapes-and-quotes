@@ -1,0 +1,6 @@
+name = "bad hex \x and \xZZ and octal \9"
+name = 'mismatched"
+name = "${unclosed"
+name = ${
+name = "a" "b"
+name = \

@@ -1,0 +1,7 @@
+name = 'it\'s literal \n here'
+names = {plain-word, 'single', "double", /usr/local/bin}
+pointer = ${HOME:-/tmp}
+name = "${USER:-nobody} at ${PATH}"
+name = "first line \
+    continued line"
+name = unquoted.value_with-chars

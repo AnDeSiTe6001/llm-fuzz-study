@@ -1,0 +1,4 @@
+older = "warned"
+old = "dropped"
+pointer = "ptr-value"
+call(after_deprecated)

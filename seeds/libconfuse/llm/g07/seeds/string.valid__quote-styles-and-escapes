@@ -1,0 +1,3 @@
+name = "tab\tnl\ncr\rbs\\ q\" x\41 o\101 esc\e bell\a"
+older = 'single \' quoted \\ $notvar'
+pointer = unquoted-value.with.dots

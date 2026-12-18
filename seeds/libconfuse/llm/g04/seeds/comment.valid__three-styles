@@ -1,0 +1,7 @@
+# hash comment
+number = 1
+// slash comment
+name = "n"
+/* block
+   comment */
+enabled = true

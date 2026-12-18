@@ -1,0 +1,6 @@
+server "x" { host = y
+single { { } }
+}
+}
+raw { }
+vars = { a = b }

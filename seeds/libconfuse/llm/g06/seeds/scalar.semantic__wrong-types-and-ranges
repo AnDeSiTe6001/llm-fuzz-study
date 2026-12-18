@@ -1,0 +1,11 @@
+number = abc
+u8 = -1
+large = -5
+ratio = notafloat
+enabled = maybe
+key = "zz:01"
+key = "0:1:2"
+number = {1, 2}
+i32 = 0b102
+small = 1e3
+ratio = 1e999999

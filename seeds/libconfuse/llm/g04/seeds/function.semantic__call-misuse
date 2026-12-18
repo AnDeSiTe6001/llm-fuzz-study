@@ -1,0 +1,5 @@
+call = 5
+unknownfunc(1, 2)
+number(3)
+server s { call() }
+old = {x}

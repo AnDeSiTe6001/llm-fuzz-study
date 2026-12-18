@@ -1,0 +1,9 @@
+raw "dup" { first }
+raw "dup" { second }
+server "same" { port = 1 }
+server "same" { port = 2 }
+server { host = untitled }
+single "titled" { host = x }
+mystery { a = 1 }
+vars { k = {1, 2} }
+number { }

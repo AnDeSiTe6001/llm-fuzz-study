@@ -1,0 +1,6 @@
+numbers = {1, -2, 0x10, 010}
+numbers += {99}
+names = {alpha, "beta gamma", 'delta'}
+names += {"e"}
+keys = {"01:02"}
+keys += {"ff:ee"}

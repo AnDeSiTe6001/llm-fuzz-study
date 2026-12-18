@@ -1,0 +1,3 @@
+name = "tab\tnl\nq\"bs\\hex\x41oct\101cr\rdollar\$x"
+older = "line one \
+  continued"

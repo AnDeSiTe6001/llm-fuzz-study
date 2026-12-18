@@ -1,0 +1,10 @@
+vars {
+    alpha = one
+    beta = "two words"
+    gamma = 'three'
+}
+raw "r1" {
+    anything goes { nested { deeper } } "str" = 1
+}
+raw r2 { }
+blob { a = b ; c, d }

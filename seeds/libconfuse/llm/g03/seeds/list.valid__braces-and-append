@@ -1,0 +1,5 @@
+numbers = {1, 2, 3}
+numbers += {0x4, 05}
+names = {"a", b, 'c'}
+names += {d}
+keys = {"01:02", "ff"}

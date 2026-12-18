@@ -1,0 +1,11 @@
+server "alpha" {
+    host = "alpha.example"
+    port = 443
+    route { path = "/x" codes = {200} }
+    route { path = "/y" }
+}
+server beta { }
+single {
+    host = solo
+    route { }
+}

@@ -1,0 +1,6 @@
+name = "${HOME}/sub ${UNSET_FUZZ_VAR:-fallback} end"
+pointer = ${PATH}
+older = "first line \
+    continued"
+names = {'multi
+line', "\$literal"}

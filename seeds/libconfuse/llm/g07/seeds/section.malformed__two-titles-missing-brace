@@ -1,0 +1,4 @@
+server "a" "b" {
+  host = h
+}}
+single host = x }

@@ -1,0 +1,7 @@
+name = ""
+name = ''
+name = x
+name = "\x"
+name = "\0"
+name = "\777"
+name = "${}"

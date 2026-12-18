@@ -1,0 +1,5 @@
+numbers = []
+names = ["x", "y"]
+names += ["z"]
+keys = {}
+server s { route { codes = [301, 302] } route { codes = {} } }

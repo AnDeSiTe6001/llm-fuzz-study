@@ -1,0 +1,11 @@
+# hash comment for number
+number = 1
+// slash comment for name
+name = "n"
+/* block
+   comment for ratio */
+ratio = 2.0
+server s {
+  # inside section
+  port = 1
+}

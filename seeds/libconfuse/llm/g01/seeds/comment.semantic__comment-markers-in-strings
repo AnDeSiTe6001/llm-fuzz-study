@@ -1,0 +1,4 @@
+name = "# not a comment // nor /* this */"
+older = '/* unclosed in quotes'
+vars { k = "#v" }
+number = 1#2

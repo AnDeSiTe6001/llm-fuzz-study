@@ -1,0 +1,5 @@
+call()
+call(one)
+call(a, "b c", 'd', 42, ${HOME})
+server s { host = h }
+call("after")

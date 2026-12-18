@@ -1,0 +1,13 @@
+numbers = { 1, /* mid */ 2, # end
+ 3 }
+names = [ "a" // x
+ , b ]
+server /* t */ "s" /* b */ {
+  # host comment
+  host = h
+  route { /* r */ path = "/" }
+}
+call(/* a */ x, // b
+ y)
+name = "# not a comment /* nor this */"
+/* braces { } "quotes" ' */

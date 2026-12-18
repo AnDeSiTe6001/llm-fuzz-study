@@ -1,0 +1,5 @@
+/* number = "x" */ number = notanumber
+u8 = // 5
+ 300
+single { # host = a
+ unknownkey = b }

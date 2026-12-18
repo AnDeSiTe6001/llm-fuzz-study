@@ -1,0 +1,13 @@
+# base configuration
+number = 42
+name = "hello world"
+numbers = {1, 2, 3}
+server "alpha" {
+    host = "example.org"
+    port = 8080
+    route { path = "/a" codes = {200, 301} }
+}
+/* trailing block comment */
+numbers += {4}
+/* this block comment never
+   ends

@@ -1,0 +1,7 @@
+server "a" "b" { }
+single { host = x
+}
+}
+vars { = v }
+blob { } }
+{ }

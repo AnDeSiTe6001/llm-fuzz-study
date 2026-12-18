@@ -1,0 +1,8 @@
+small = 128
+u8 = -1
+u32 = 4294967296
+large = -1
+number = abc
+ratio = notafloat
+enabled = maybe
+key = "zz:01"

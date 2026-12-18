@@ -1,0 +1,4 @@
+numbers /*a*/ = /*b*/ { /*c*/ 1 /*d*/ , /*e*/ 2 /*f*/ } /*g*/
+call /*h*/ ( /*i*/ x /*j*/ , y ) // k
+single /*l*/ { /*m*/ host /*n*/ = /*o*/ h /*p*/ }
+name = "# not // a /* comment"
