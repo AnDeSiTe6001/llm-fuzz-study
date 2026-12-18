@@ -297,12 +297,12 @@ make doc                                                   # 把結果放進這�
 <h1>變更紀錄</h1>
 <p>每次更動 repo 都會在這裡新增一筆，並連到對應的 Issue。</p>
 <h3 class="day">2026-12-18</h3>
-<details class="change" open><summary>報告補上主實驗的結果<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：英文報告補上 Stage B 的結果，Stage C 的部分等實驗跑完再補。</p>
-<ul><li><strong>3.6 節</strong>：寫 RQ1 和 RQ2 的結果，以及 crash 和逾時的分類，並放入 libarchive 的覆蓋率曲線、cJSON 達到 98% 的時間、兩個目標的檢定表、和 OSS-Fuzz 語料庫的差距，以及各格式的覆蓋率。</li><li><strong>執行摘要</strong>：寫好 Stage B 的部分。</li><li><strong>核對過的待補處</strong>：3.4、3.5、3.11 和附錄裡標著「待查證」的句子，對照實際資料後拿掉標記或改寫。</li><li><strong>圖表名稱</strong>：圖表和表格的目標名稱改成 <code>cJSON</code>，和內文的寫法一致，說明文件的結果頁也跟著改。</li></ul>
+<details class="change" open><summary>報告、投影片和講稿補上主實驗的結果<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/13">#13</a></summary><p><strong>做了什麼</strong>：英文報告、投影片和講稿補上 Stage B 的結果，Stage C 的部分等實驗跑完再補。</p>
+<ul><li><strong>3.6 節</strong>：寫 RQ1 和 RQ2 的結果，以及 crash 和逾時的分類，並放入 libarchive 的覆蓋率曲線、cJSON 達到 98% 的時間、兩個目標的檢定表、和 OSS-Fuzz 語料庫的差距，以及各格式的覆蓋率。</li><li><strong>執行摘要</strong>：寫好 Stage B 的部分。</li><li><strong>核對過的待補處</strong>：3.4、3.5、3.11 和附錄裡標著「待查證」的句子，對照實際資料後拿掉標記或改寫。</li><li><strong>投影片</strong>：第 2 頁的標題改成 C0 只到 OSS-Fuzz 語料庫的 43%。第 5 頁放 libarchive 的曲線。第 6 頁用一張表比較三種配置和語料庫的差距。第 8 頁寫主實驗的 crash 結果。講稿的對應頁面也寫好了。投影片裡圖表的高度上限從 4.9 吋降到 3.4 吋，圖下面的兩行文字才不會被擠到下一頁。</li><li><strong>圖表名稱</strong>：圖表和表格的目標名稱改成 <code>cJSON</code>，和內文的寫法一致，說明文件的結果頁也跟著改。</li></ul>
 <p><strong>為什麼</strong>：主實驗的檢定已經執行，數字不會再變。先寫進報告，作者今天就能讀到結果。</p>
 <p><strong>怎麼驗證</strong>：報告裡的每個數字都對照 <code>results/main/</code> 的 <code>stats.json</code>、<code>trials.csv</code>、<code>coverage.csv</code> 和 <code>modules.json</code> 算過一次：</p>
 <ul><li><strong>檢定和覆蓋率</strong>：AUC、最終 branch 數、A12 和 p 值。</li><li><strong>種子和 C0 的範圍</strong>：種子一開始的覆蓋率範圍，以及 C0 的最高值。</li><li><strong>時間</strong>：cJSON 達到 98% 的時間範圍。</li><li><strong>格式</strong>：各格式的百分比，以及 rar5 每次執行的覆蓋率。</li><li><strong>算力</strong>：CPU 時數由 <code>trials.csv</code> 的執行時間加總而來。</li></ul>
-<p>3.4 節「只有 C2 載入字典、同一組種子相同、不同組不同」這句，對照 <code>experiment/status.py</code> 的 <code>check</code> 確認它檢查的就是這三件事。結果頁、報告和說明文件的 29 個單元測試都通過。另外產生報告的草稿 PDF，看過第 9 到 12 頁的圖表和表格版面。</p></details>
+<p>3.4 節「只有 C2 載入字典、同一組種子相同、不同組不同」這句，對照 <code>experiment/status.py</code> 的 <code>check</code> 確認它檢查的就是這三件事。結果頁、報告和說明文件的 29 個單元測試都通過。另外產生報告的草稿 PDF，看過第 9 到 12 頁的圖表和表格版面。投影片的草稿是 10 頁，第 5 到 8 頁看過；高度上限是 4.9 吋時會變成 11 頁，改成 3.8 吋還是 11 頁，3.4 吋才回到 10 頁。</p></details>
 <details class="change" open><summary>主實驗結果：覆蓋率、統計檢定和 crash 分類<a class="issue" href="https://github.com/AnDeSiTe6001/llm-fuzz-study/issues/8">#8</a></summary><p><strong>做了什麼</strong>：主實驗在 12 月 18 日 09:24 跑完，10 個 block 都在第一次嘗試就完成，沒有重跑。接著把 80 次執行的語料庫重播到 coverage 建置，再依分析計畫執行一次 <code>experiment/stats.py</code>。結果放在 <code>results/main/</code>：</p>
 <ul><li><code>trials.csv</code>：每次執行的時間、執行次數、crash 和逾時的件數、記憶體用量。</li><li><code>coverage.csv</code>：每次執行的覆蓋率曲線。</li><li><code>modules.json</code>：libarchive 每種格式的覆蓋率。</li><li><code>stats.json</code>：檢定結果。</li><li><code>crashes.json</code>：<code>make crashes</code> 的分類結果，只有件數。</li></ul>
 <p>結果頁會自動讀取這些檔案。</p>

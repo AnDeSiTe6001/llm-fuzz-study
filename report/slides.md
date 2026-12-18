@@ -4,7 +4,7 @@
 
 ---
 
-## TODO hook: what C0 still has not reached after 2 hours
+## One file, two hours: 43% of what the OSS-Fuzz corpus covers
 
 A fuzzer mutates files and keeps those that reach new code. From one minimal file, it has to rediscover every format byte by byte.
 
@@ -36,15 +36,25 @@ Each file is named after its partition, so coverage of the partitions is counted
 
 ---
 
-## TODO libarchive: result in one sentence
+## libarchive: LLM seeds doubled the coverage
 
-TODO curve_libarchive
+{{curve_libarchive}}
+
+All 20 runs with LLM seeds beat all 10 runs without them: A12 = 1.0, p = 3.2 × 10⁻⁵. The dictionary added nothing significant (p = 0.23).
 
 ---
 
-## TODO cJSON and the distance from the OSS-Fuzz corpus
+## How close to the OSS-Fuzz corpus?
 
-TODO
+| Branches covered, as % of the OSS-Fuzz corpus | libarchive, 2 h | cJSON, 30 min |
+|---|--:|--:|
+| C0 one minimal file | 43% | 100% |
+| C1 LLM seeds | 82% | 100% |
+| C2 LLM seeds + dictionary | 84% | 100% |
+
+- cJSON: every configuration gets there, but LLM seeds reach 98% in 2 seconds, the minimal file in 3 minutes
+- libarchive: far behind on rar (51% against 83%) and tar (62% against 85%), C2 ahead on xar and cab
+- Medians of 10 runs. The seeds for both targets cost $38 at list price
 
 ---
 
@@ -65,7 +75,9 @@ Precision: of the pairs put in one group, how many are really the same bug. Reca
 
 ## TODO Crashes in real software, and a parser outside OSS-Fuzz
 
-TODO
+- cJSON and libarchive, 80 runs: no crash that reproduces, no undefined behaviour
+- 7 libarchive inputs would run for days: a tar file under 4 KB that declares a sparse file of up to 10¹⁸ bytes, padded with zeros as documented. Data amplification (CWE-409), not reported
+- TODO stage C
 
 ---
 
