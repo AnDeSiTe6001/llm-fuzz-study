@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """統計種子產生的結果，寫到 results/seeds/summary.json，供說明文件和報告使用。
 
-  summarize.py [similarity.py 的輸出]
+  summarize.py [similarity.py 的輸出]    省略時保留原本的相似度
 """
 from __future__ import annotations
 
@@ -68,10 +68,15 @@ def summarize(plan: dict, target: str) -> dict:
 
 def main() -> None:
     plan = load_plan()
-    report = {target: summarize(plan, target) for target in plan["targets"]}
+    report = {target: summarize(plan, target) for target in plan["targets"]
+              if any((SEEDS / target / "llm").glob("g[0-9][0-9]/manifest.csv"))}
     if len(sys.argv) > 1:
-        for target, found in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).items():
-            report[target]["similarity"] = found
+        similarity = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    else:
+        before = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        similarity = {target: data["similarity"] for target, data in before.items() if "similarity" in data}
+    for target, found in similarity.items():
+        report[target]["similarity"] = found
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 

@@ -7,7 +7,7 @@
   codes.json     分群鍵 → 代號，只會增加
   groups.json    每一群的分群鍵，以及在哪些執行出現
   samples/       每一群的每個位置，各留一個最小的檔案和它的報告
-  summary.json   只有代號和次數，看過之後可以複製成 results/main/crashes.json
+  summary.json   只有代號和次數，看過之後可以複製成 results/<實驗>/crashes.json
 """
 from __future__ import annotations
 
@@ -27,7 +27,8 @@ from status import finished_trials
 
 from triage import HEADER, STACKLESS_ERRORS, Report, Target, classify, parse_report, run_command, triage_file
 
-SOURCE_ROOTS = {"cjson": "/src/cjson", "libarchive": "/src/libarchive/libarchive"}
+SOURCE_ROOTS = {"cjson": "/src/cjson", "libarchive": "/src/libarchive/libarchive",
+                "libconfuse": "/src/libconfuse/src"}
 RUNNING = re.compile(r"^Running: (.+)$", re.MULTILINE)
 
 

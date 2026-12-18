@@ -22,6 +22,23 @@
 - 所有 block 跑完後，用 `campaign.py check` 檢查紀錄：只有 C2 能出現載入字典的訊息，用同一組種子的執行必須有完全相同的檔案。
 - libarchive 會呼叫外部解壓縮程式，程式不存在時會收到 SIGPIPE 而整個程序被終止。執行時忽略這個訊號，和 `bsdtar` 的做法相同，否則會出現假的 crash。
 
+## Stage C：不在 OSS-Fuzz 的目標
+
+RQ3 問的是同一套做法用在 OSS-Fuzz 沒有涵蓋的 parser，能不能找到問題。目標是 libconfuse，一個用 C 寫的設定檔解析函式庫。2026-12-17 查過：OSS-Fuzz 沒有這個專案，它的 repo 裡也沒有 fuzz harness。
+
+它不是完全沒有人 fuzz 過。[libconfuse #163](https://github.com/libconfuse/libconfuse/issues/163)（2022 年）和 [libconfuse #187](https://github.com/libconfuse/libconfuse/issues/187)（2026 年 7 月）都是別人用 fuzzer 找到的，後者用 AFL 跑了超過 13 億次。兩個問題在我們測試的版本都已經修正，所以容易找到的 bug 可能已經不多。
+
+| 項目 | 設定 |
+|---|---|
+| 版本 | 當天的最新版 `f8993307` |
+| harness | 自己寫。把輸入當成設定檔解析，成功就再印出來；選項表涵蓋所有型別、清單和區段 |
+| 排除的功能 | `include()`，因為它會開啟輸入指定的任何檔案 |
+| 配置 | C0 和 C2。沒有 OSS-Fuzz 語料庫，所以沒有 C3；時間只夠比一組，所以不跑 C1 |
+| 次數 | 每種配置 8 次，每次 3 小時，合計約 6 小時 |
+| 結果 | 只描述覆蓋率和 crash 群數，不做檢定。檢查種子時就會觸發 crash 的模型回應不能當種子，另外列出件數，不算進 C0 或 C2 |
+
+Stage C 在主實驗量測完之後才開始，使用另外建置的映像檔。CI 只確認 harness 能建置，不在上面 fuzz，因為找到的 crash 會留在執行紀錄裡。
+
 ## 先凍結再開跑
 
 分析方法在看到任何結果之前就寫好並打上 tag `campaign-frozen`。檢定只執行一次，納入所有在 12/20 中午前完成的 block，不看結果決定要不要加跑。

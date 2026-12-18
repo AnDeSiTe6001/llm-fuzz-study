@@ -14,6 +14,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -31,7 +32,7 @@ import sandbox
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS, RUNS, SEEDS = ROOT / "llm/prompts", ROOT / "llm/runs", ROOT / "seeds"
 PRIVATE = ROOT.parent / "llm-fuzz-private"
-IMAGE = "llm-fuzz:dev"
+IMAGE = os.environ.get("IMAGE", "llm-fuzz:dev")
 MAX_TRIES = 3
 MAX_BYTES = 64 * 1024
 MAX_MS = 1000             # 種子在 ASan 建置上不能執行太久，例如壓縮炸彈
@@ -120,7 +121,7 @@ def in_container(*command: str, data: bytes) -> bytes:
     result = subprocess.run(["docker", "run", "-i", "--rm", "--network", "none", "--cpus", "2", IMAGE, *command],
                             input=data, capture_output=True)
     if result.returncode:
-        raise RuntimeError(f"{command[-1]} 執行失敗：{result.stderr.decode('utf-8', 'replace')[-500:]}")
+        raise RuntimeError(f"{' '.join(command)} 執行失敗：{result.stderr.decode('utf-8', 'replace')[-500:]}")
     return result.stdout
 
 
@@ -170,7 +171,8 @@ def check_seeds(plan: dict, target: str, call: str, program: str) -> tuple[dict[
     # 不採用的檔案也要檢查，因為產生它們的程式會放進 repo
     unused = {f"unused-{index}": made[name] for index, name in enumerate(sorted(made.keys() - named.keys()))}
     named = frame(target, named)
-    results = json.loads(in_container("python3", "/opt/experiment/check_seeds.py", target,
+    sanitizers = plan["targets"][target].get("sanitizers", ["asan"])
+    results = json.loads(in_container("python3", "/opt/experiment/check_seeds.py", target, *sanitizers,
                                       data=pack(named | frame(target, unused))))
     if failed := [f"{name}（{row['status']}）" for name, row in results.items() if row["status"] != "ok"]:
         raise Withheld(f"{len(failed)} 個種子讓 {target} crash 或逾時：{'、'.join(failed)}")
@@ -241,7 +243,7 @@ def dump(path: Path, data: dict) -> None:
 def produce(plan: dict, target: str, group: int, call: str) -> tuple[Path, object, dict] | None:
     """取得一次呼叫的可用結果。已經有通過的回應就直接沿用，不再呼叫模型。"""
     folder, label = f"{target}/g{group:02d}", f"{target} g{group:02d} {call}"
-    system = (PROMPTS / "system.md").read_text(encoding="utf-8")
+    system = (PROMPTS / plan["targets"][target].get("system", "system.md")).read_text(encoding="utf-8")
     prompt = build_prompt(plan, target, call)
     for attempt in range(1, MAX_TRIES + 1):
         record = RUNS / folder / f"{call}-{attempt}.json"

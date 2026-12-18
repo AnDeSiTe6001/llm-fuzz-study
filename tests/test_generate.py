@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import tarfile
@@ -19,7 +20,7 @@ def test_every_format_has_a_known_risk_level_and_every_class_a_meaning():
             assert all(family["risk"] in plan["counts"] for family in families.values())
 
 
-@pytest.mark.parametrize("target", ["cjson", "libarchive"])
+@pytest.mark.parametrize("target", ["cjson", "libarchive", "libconfuse"])
 def test_prompts_have_no_unfilled_fields(target):
     plan = load_plan()
     for call in [*plan["targets"][target]["calls"], "dictionary"]:
@@ -27,6 +28,23 @@ def test_prompts_have_no_unfilled_fields(target):
         assert "LLVMFuzzerTestOneInput" in prompt and "Copyright" not in prompt
         for field in ("project", "harness", "framing", "partitions", "families", "formats", "example", "variety"):
             assert f"{{{field}}}" not in prompt
+
+
+@pytest.mark.parametrize("target", ["cjson", "libarchive"])
+def test_prompts_of_the_main_experiment_did_not_change(target):
+    """種子用的提示詞可以從 repo 重建；新增目標或改範本時，這裡會發現。"""
+    plan, system = load_plan(), (generate.PROMPTS / "system.md").read_text(encoding="utf-8")
+    for call in [*plan["targets"][target]["calls"], "dictionary"]:
+        record = json.loads((generate.RUNS / target / "g01" / f"{call}-1.json").read_text(encoding="utf-8"))
+        text = system + build_prompt(plan, target, call)
+        assert hashlib.sha256(text.encode()).hexdigest() == record["prompt_sha256"]
+
+
+def test_libconfuse_prompt_makes_no_claim_about_its_maintainers():
+    """它不在 OSS-Fuzz，所以不能說維護者自己也在 fuzz；其餘內容和主實驗相同。"""
+    name = load_plan()["targets"]["libconfuse"]["system"]
+    main, own = ((generate.PROMPTS / file).read_text(encoding="utf-8") for file in ("system.md", name))
+    assert own != main and own == main.replace(" The maintainers run the same kind of fuzzing themselves.", "")
 
 
 def test_prompts_do_not_mention_the_reference_corpus():
@@ -143,6 +161,18 @@ def test_seeds_that_crash_the_target_leave_the_repo(workspace, monkeypatch, name
     record = (generate.RUNS / "cjson/g01/seeds-1.json").read_text(encoding="utf-8")
     assert "usage" in record and name not in record
     assert generate.produce(plan, "cjson", 1, "seeds")[0].name == "seeds-2.json"
+
+
+def test_a_target_can_have_its_own_system_prompt_and_sanitizers(workspace, monkeypatch):
+    plan, replies = workspace
+    plan["targets"]["cjson"] |= {"system": "system-libconfuse.md", "sanitizers": ["asan", "ubsan"]}
+    replies.append("```\n1\n```\n")
+    ask, systems, commands = claude_cli.ask, [], []
+    monkeypatch.setattr(claude_cli, "ask", lambda system, prompt: systems.append(system) or ask(system, prompt))
+    monkeypatch.setattr(generate, "in_container",
+                        lambda *command, data: commands.append(command) or fake_check(data=data))
+    generate.produce(plan, "cjson", 1, "seeds")
+    assert "maintainers" not in systems[0] and commands[0][-3:] == ("cjson", "asan", "ubsan")
 
 
 def test_interrupted_check_continues_with_the_saved_reply(workspace, monkeypatch):

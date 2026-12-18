@@ -71,3 +71,26 @@ jobs:
           docker run --rm --network none
           -v "$PWD/triage:/opt/triage:ro" -v "$PWD/experiment:/opt/experiment:ro" fuzzgoat
           sh -c 'mkdir -p /fuzz && ln -s /fuzzgoat /fuzz/fuzzgoat && python3 /opt/triage/demo.py'
+
+  # Stage C 的目標只確認能建置、最小種子能通過 parser。不在這裡 fuzz：
+  # 找到的 crash 會留在執行紀錄裡，repo 公開後等於提前揭露
+  libconfuse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: 建置 fuzzer
+        run: |
+          for build in asan ubsan coverage plain; do
+            docker build -q -f docker/Dockerfile --target "libconfuse-$build" -t "libconfuse-$build" .
+          done
+      - name: 最小種子能通過 parser
+        run: >
+          docker run --rm --network none -v "$PWD/seeds/libconfuse/C0:/seeds:ro" libconfuse-plain
+          sh -c '/plain/libconfuse_check /seeds/minimal | grep "^ok "'
+      - name: 每種建置都能執行最小種子
+        run: |
+          for build in asan ubsan coverage; do
+            docker run --rm --network none -v "$PWD/seeds/libconfuse/C0:/seeds:ro" "libconfuse-$build" \
+              /out/libconfuse_fuzzer /seeds/minimal
+          done
