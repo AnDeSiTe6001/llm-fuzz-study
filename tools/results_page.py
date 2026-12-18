@@ -17,6 +17,7 @@ METRICS = {"auc": "平均覆蓋的 branch 數（AUC）", "time_to_98": "達到 C
            "time_to_100": "追上 C3 種子覆蓋數的時間"}
 TESTS = {"mann-whitney": "Mann-Whitney", "wilcoxon": "Wilcoxon（成對）"}
 EFFECTS = ((0.71, "大"), (0.64, "中"), (0.56, "小"))  # A12 的慣用分級，和分析計畫相同
+NAMES = {"cjson": "cJSON"}  # 圖表和表格上顯示的名稱，和報告的寫法一致
 LOG_TIME = {"cjson"}  # 大部分的覆蓋率在前幾分鐘就達到，時間軸要用對數才看得出差別
 POINTS = 90
 
@@ -38,6 +39,10 @@ class Results:
                 trials = self.curves[row["target"]][row["config"]]
                 trials[int(row["trial"])].append((int(row["t"]), int(row["branches"])))
 
+
+
+def label(target: str) -> str:
+    return NAMES.get(target, target)
 
 def value_at(points: list[tuple[int, int]], seconds: float) -> int:
     """那個時間點的覆蓋數：最後一次量測的值。"""
@@ -63,7 +68,7 @@ def curve_chart(results: Results, target: str) -> str:
     rows = charts.table(["時間", *configs], [[charts.time_label(t) if t else "種子", *(
         f"{spread_at(trials[config], t)[1]:,.0f}" for config in configs)] for t in picks])
     count = min(len(trials[config]) for config in configs)
-    return charts.curves(f"{target}：覆蓋的 branch 數", f"線是 {count} 次執行的中位數，色帶是第 25 到 75 百分位"
+    return charts.curves(f"{label(target)}：覆蓋的 branch 數", f"線是 {count} 次執行的中位數，色帶是第 25 到 75 百分位"
                          + ("；時間軸是對數" if log else ""), times, bands, log, rows)
 
 
@@ -87,7 +92,7 @@ def metric_chart(results: Results, target: str, name: str) -> str:
         rows.append(charts.Row(config.lower(), CONFIGS[config], list(zip(labels, summary["values"], strict=True)),
                                summary["median"]))
     note = "每個點是一次執行，直線是中位數" + ("；越左邊越快；只描述，不檢定" if late else "")
-    return charts.dots(f"{target}：{METRICS[name]}", note, rows, late, show,
+    return charts.dots(f"{label(target)}：{METRICS[name]}", note, rows, late, show,
                        [*(t for t in (1, 10, 60, 600) if t < seconds / 2), seconds + 1] if late else None)
 
 
@@ -165,7 +170,7 @@ def crash_table(folder: Path) -> str:
         for config, row in configs.items():
             counts = (row["runs"], row["files"].get("crash", 0), len(row["crash"]), row["files"].get("timeout", 0),
                       row["files"].get("oom", 0), row["not_reproduced"], len(row["ubsan"]))
-            rows.append(f"<tr><td>{target}</td><td>{config}</td>"
+            rows.append(f"<tr><td>{label(target)}</td><td>{config}</td>"
                         + "".join(f'<td class="num">{count:,}</td>' for count in counts) + "</tr>")
     heads = "".join(f'<th class="num">{head}</th>' for head in (
         "執行次數", "crash 檔", "crash 群數", "逾時檔", "記憶體超量檔", "沒有重現", "UBSan 群數"))
@@ -211,7 +216,7 @@ def render(root: Path, folder: Path) -> str:
     if folder.name != "main":
         parts.append(f"<blockquote>這裡顯示的是 {html.escape(folder.name)} 的資料，不是主實驗的結果。</blockquote>")
     for target in results.stats:
-        parts += [f"<h2>{target}</h2>", curve_chart(results, target), metric_chart(results, target, "auc"),
+        parts += [f"<h2>{label(target)}</h2>", curve_chart(results, target), metric_chart(results, target, "auc"),
                   test_table(results, target)]
         parts += [metric_chart(results, target, name) for name in reached(results, target)]
         parts += ["<h3>和 OSS-Fuzz 語料庫的差距（RQ2）</h3>", expert_table(results, target)]
