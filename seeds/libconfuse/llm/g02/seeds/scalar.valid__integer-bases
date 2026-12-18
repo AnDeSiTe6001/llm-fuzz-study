@@ -1,0 +1,7 @@
+number = 42
+small = -0x7f
+i32 = 0777
+i64 = 0x7fffffffffffffff
+u8 = 0xff
+u32 = 037777777777
+large = 18446744073709551615

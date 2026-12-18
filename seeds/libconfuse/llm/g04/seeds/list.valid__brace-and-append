@@ -1,0 +1,10 @@
+numbers = {1, 2, 3}
+numbers += {4, 5}
+names = {"a", 'b', c}
+names += {d}
+single {
+  route {
+    codes = {301, 302}
+    codes += {500}
+  }
+}

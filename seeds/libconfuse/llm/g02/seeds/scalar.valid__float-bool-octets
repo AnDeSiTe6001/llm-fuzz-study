@@ -1,0 +1,10 @@
+ratio = -1.5e-3
+enabled = yes
+key = "de:ad:be:ef:00:7f"
+keys = {"01:02", "ff"}
+single {
+  port = 0x1f90
+}
+ratio = 6.02E+23
+enabled = off
+enabled = True

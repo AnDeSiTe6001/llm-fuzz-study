@@ -1,0 +1,5 @@
+name = "${HOME:-/tmp}/sub"
+pointer = ${PATH}
+names = {"pre-${USER:-user}-post", ${UNSET_FUZZ_VAR:-fallback}}
+single { host = "line one \
+  line two" }

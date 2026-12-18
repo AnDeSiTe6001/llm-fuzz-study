@@ -1,0 +1,6 @@
+number(5)
+unknown(1, 2)
+call = 5
+call { }
+include("/nonexistent/fuzz.conf")
+older(x)

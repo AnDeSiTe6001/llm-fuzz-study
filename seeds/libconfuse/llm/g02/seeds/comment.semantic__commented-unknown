@@ -1,0 +1,7 @@
+/* describes a missing option */
+bogus = 1
+# comment before wrong type
+number = "text"
+// comment on deprecated
+old = x
+/* comment */ /* twice */ ratio = abc

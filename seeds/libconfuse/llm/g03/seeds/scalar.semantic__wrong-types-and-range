@@ -1,0 +1,8 @@
+number = "abc"
+u8 = -1
+enabled = maybe
+ratio = 1e999
+ratio = nan
+key = "zz:01"
+key = "0"
+small = 1.5

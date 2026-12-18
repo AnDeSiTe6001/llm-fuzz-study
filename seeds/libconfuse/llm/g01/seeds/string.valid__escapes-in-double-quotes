@@ -1,0 +1,3 @@
+name = "tab\tnl\ncr\rquote\"back\\hex\x41oct\101bell\a\b\f\v\e"
+older = 'single \' quoted with \\ backslash'
+names = {plain, "dq", 'sq'}

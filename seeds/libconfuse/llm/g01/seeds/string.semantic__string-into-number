@@ -1,0 +1,5 @@
+number = "forty-two"
+u8 = 'ff'
+enabled = "true"
+name = ${UNSET_VAR}
+unknownstring = "hi"

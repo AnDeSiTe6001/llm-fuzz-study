@@ -1,0 +1,3 @@
+name = "tab\tnl\nquote\"bs\\hex\x41oct\101 dollar\$ bell\a"
+older = 'single \'quoted\' back\\slash \n kept'
+names = {unquoted_word, 'two', "three"}

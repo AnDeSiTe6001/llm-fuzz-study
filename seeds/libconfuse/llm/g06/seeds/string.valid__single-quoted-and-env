@@ -1,0 +1,5 @@
+name = 'it\'s raw \n not escaped \\ here'
+pointer = "ptr-${HOME}-x"
+single { host = ${UNSET_FUZZ_VAR:-fallback.example} }
+names = {${PATH}, 'q', "multi\
+  line continued"}

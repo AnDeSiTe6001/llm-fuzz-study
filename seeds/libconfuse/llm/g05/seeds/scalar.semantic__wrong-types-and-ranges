@@ -1,0 +1,7 @@
+number = abc
+enabled = maybe
+u8 = -1
+key = "0g:zz:1"
+ratio = 1e999
+large = -5
+i64 = 0x1p3

@@ -1,0 +1,2 @@
+name = "tab\there\nnewline \"quoted\" back\\slash hex\x41\x7a octal\101\0 esc\e bell\a cr\r ff\f"
+single { host = "a\$b \${notvar}" }

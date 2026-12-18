@@ -1,0 +1,5 @@
+name = 'it\'s single'
+names = {plain_word, /usr/local/bin, 'q', "d"}
+name = "${HOME}"
+name = "${UNSET_FUZZ_VAR:-fallback}"
+name = ${PATH}

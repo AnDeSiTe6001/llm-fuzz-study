@@ -1,0 +1,5 @@
+server "alpha" {
+    host = "x"
+    route {
+        path = "/p"
+        codes = {200

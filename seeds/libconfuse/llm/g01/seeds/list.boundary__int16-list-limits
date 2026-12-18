@@ -1,0 +1,6 @@
+single {
+  route { codes = {32767, -32768} }
+  route { codes = {32768, -32769} }
+  route { codes = {} }
+  route { codes = {0} }
+}

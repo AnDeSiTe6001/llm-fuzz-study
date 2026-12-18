@@ -1,0 +1,4 @@
+older = "still accepted with warning"
+old = "dropped silently"
+call(after, deprecated)
+name = keep

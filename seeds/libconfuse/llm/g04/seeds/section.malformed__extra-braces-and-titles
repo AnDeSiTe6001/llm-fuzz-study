@@ -1,0 +1,5 @@
+server "a" "b" {
+}
+single { host = x }}
+vars { = }
+server c host = y }

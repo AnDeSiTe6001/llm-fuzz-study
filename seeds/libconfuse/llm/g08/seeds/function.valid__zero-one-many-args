@@ -1,0 +1,5 @@
+call()
+call(one)
+call(a, "b c", 'd', 1, 2.5, ${HOME:-/})
+number = 3
+call("x\ty")

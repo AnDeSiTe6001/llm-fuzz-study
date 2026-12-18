@@ -1,0 +1,5 @@
+call()
+call(a)
+call(a, "b", 'c', 1, 2.5, ${UNSET_ARG_ZZ:-d})
+number = 1
+call("with\tescape")

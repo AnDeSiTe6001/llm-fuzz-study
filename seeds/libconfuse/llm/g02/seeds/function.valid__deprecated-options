@@ -1,0 +1,5 @@
+older = "still accepted"
+old = "dropped value"
+pointer = abc
+call(x)
+older = again

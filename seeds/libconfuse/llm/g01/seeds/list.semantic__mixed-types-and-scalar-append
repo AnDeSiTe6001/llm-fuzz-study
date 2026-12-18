@@ -1,0 +1,4 @@
+numbers = {1, two, 3.0}
+number += {1}
+names = {a, {nested}}
+keys = {"zz"}

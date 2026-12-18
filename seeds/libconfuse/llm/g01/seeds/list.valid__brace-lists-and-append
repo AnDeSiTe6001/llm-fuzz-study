@@ -1,0 +1,6 @@
+numbers = {1, -2, 0x3, 04}
+numbers += {5, 6}
+names = {alpha, "beta gamma", 'delta'}
+names += {epsilon}
+keys = {"00:11"}
+single { route { codes = {301, 302} } }

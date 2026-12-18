@@ -1,0 +1,8 @@
+ratio = -6.02e23
+enabled = yes
+key = "de:ad:be:ef:00:ff"
+keys = {"01", "0a:0b", "ca:fe:ba:be"}
+ratio = .25
+enabled = off
+enabled = True
+ratio = 1E-308

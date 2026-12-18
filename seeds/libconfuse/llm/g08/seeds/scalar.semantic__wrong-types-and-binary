@@ -1,0 +1,9 @@
+enabled = maybe
+ratio = abc
+number = 0b101101
+u8 = -1
+key = "zz:01:g"
+key = "1:2:3"
+number = 1.5
+ratio = 0x1p-3
+number = {1, 2}

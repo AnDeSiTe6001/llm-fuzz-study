@@ -1,0 +1,6 @@
+name = "${HOME}/x ${UNDEFINED_VAR_ZZ:-fallback} ${:-} ${A:-${B}}"
+number = ${UNSET_NUMBER_ZZ:-12x}
+enabled = ${UNSET_BOOL_ZZ:-perhaps}
+nonexistent = "x"
+name = $PATH
+name = "${UNCLOSED"

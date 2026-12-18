@@ -1,0 +1,4 @@
+older = "still accepted"
+old = dropped
+call(after, deprecated)
+older = "again"

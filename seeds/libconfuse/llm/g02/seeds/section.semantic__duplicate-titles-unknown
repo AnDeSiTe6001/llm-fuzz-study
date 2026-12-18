@@ -1,0 +1,9 @@
+raw "dup" { a }
+raw "dup" { b }
+server "a" { port = 1 }
+server "a" { port = 2 }
+single "title" { }
+server { }
+unknown { x = 1 }
+vars { k = { 1, 2 } }
+blob "t" { }

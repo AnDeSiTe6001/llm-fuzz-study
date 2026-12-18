@@ -1,0 +1,4 @@
+older = "kept but warned"
+old = "dropped"
+call(z)
+name = "after"

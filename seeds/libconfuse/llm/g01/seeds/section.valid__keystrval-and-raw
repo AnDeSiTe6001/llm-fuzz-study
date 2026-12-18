@@ -1,0 +1,4 @@
+vars { anything = "one" other_key = two third = '3' }
+raw "first" { arbitrary { tokens } = here; "str" }
+raw second { }
+blob { x y z = 1 }

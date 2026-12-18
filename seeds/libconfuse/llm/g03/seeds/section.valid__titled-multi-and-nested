@@ -1,0 +1,8 @@
+server "alpha" {
+  host = "example.org"
+  port = 8080
+  route { path = "/a" codes = {200} }
+  route { path = "/b" }
+}
+server beta {}
+single { host = local port = 1 }

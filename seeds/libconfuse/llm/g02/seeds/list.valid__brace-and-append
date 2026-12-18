@@ -1,0 +1,11 @@
+numbers = {1, -2, 0x10, 017}
+numbers += {3, 4}
+names = {"a", 'b', c}
+names += {d}
+keys = {"01:02", "ff:ee:dd"}
+server "s" {
+  route {
+    codes = {200, 301, 404}
+    codes += {500}
+  }
+}

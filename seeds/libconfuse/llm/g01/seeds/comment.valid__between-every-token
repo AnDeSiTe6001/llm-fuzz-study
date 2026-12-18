@@ -1,0 +1,7 @@
+server/*a*/"t"/*b*/{/*c*/host/*d*/=/*e*/h/*f*/
+route # r
+{ codes /*x*/ = /*y*/ { 1 /*z*/, 2 } }
+}
+call(/*p*/a/*q*/,/*r*/b)
+numbers = [ 1, // c
+ 2 ]

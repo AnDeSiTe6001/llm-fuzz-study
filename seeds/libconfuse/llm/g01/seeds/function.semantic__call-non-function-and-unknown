@@ -1,0 +1,5 @@
+name(arg)
+unknownfunc(1, 2)
+call = 5
+call { }
+server(s)

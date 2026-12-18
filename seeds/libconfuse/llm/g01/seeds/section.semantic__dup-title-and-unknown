@@ -1,0 +1,9 @@
+raw same { a }
+raw same { b }
+server dup { port = 1 }
+server dup { port = 2 }
+single title { }
+server { host = untitled }
+mystery { a = 1 }
+single { route { unknownopt = 1 } }
+vars { nested { x = 1 } }

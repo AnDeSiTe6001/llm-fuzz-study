@@ -1,0 +1,5 @@
+name /*a*/ = /*b*/ "v" /*c*/
+numbers /*d*/ = /*e*/ { /*f*/ 1 /*g*/ , /*h*/ 2 /*i*/ }
+server /*j*/ "t" /*k*/ { /*l*/ host /*m*/ = /*n*/ h /*o*/ }
+call /*p*/ ( /*q*/ a /*r*/ , /*s*/ b /*t*/ )
+enabled = true # end

@@ -1,0 +1,5 @@
+vars { anything = "value" other = bare k3 = 'x' }
+raw "one" { nested { braces { } } "str with } brace" # c
+ }
+raw two { x = 1 }
+blob { free text ; = [ ] }

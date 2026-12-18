@@ -1,0 +1,8 @@
+server "alpha" {
+  host = a.example
+  port = 443
+  route { path = "/api" codes = {200} }
+  route { path = "/static" }
+}
+server beta { port = 8443 }
+single { host = solo }

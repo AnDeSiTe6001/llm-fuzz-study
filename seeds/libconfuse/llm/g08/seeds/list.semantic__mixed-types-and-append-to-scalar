@@ -1,0 +1,6 @@
+numbers = {1, "two", 3.5}
+number += {1}
+names = 5
+keys = {"zz", "1"}
+unknownlist = {a, b}
+unknownlist += [c]

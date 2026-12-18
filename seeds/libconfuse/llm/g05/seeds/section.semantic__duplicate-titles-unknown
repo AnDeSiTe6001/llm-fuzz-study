@@ -1,0 +1,8 @@
+server a {}
+server a {}
+raw x { 1 }
+raw x { 2 }
+unknown { a = 1 }
+single "title" { }
+server { }
+vars { k = {1,2} }

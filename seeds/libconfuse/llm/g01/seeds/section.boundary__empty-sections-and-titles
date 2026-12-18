@@ -1,0 +1,6 @@
+server "" { }
+server x { }
+single { }
+vars { }
+raw "" { }
+blob { }

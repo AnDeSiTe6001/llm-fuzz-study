@@ -1,0 +1,6 @@
+ratio = -1.5e-3
+enabled = yes
+enabled = off
+enabled = true
+key = "00:ff:7f:80:de:ad"
+ratio = .25

@@ -1,0 +1,7 @@
+name = {"a", "b"}
+bogus = "unknown option"
+name = ${LIBCONFUSE_SEED_UNSET_VAR}
+name = "${LIBCONFUSE_SEED_UNSET:-fallback}"
+number = "forty two"
+enabled = "true-ish"
+pointer = ""

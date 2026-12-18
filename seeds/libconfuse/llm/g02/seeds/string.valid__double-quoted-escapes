@@ -1,0 +1,2 @@
+name = "tab\there\nnew \"q\" back\\ hex\x41 oct\101 esc\e bell\a cr\r ff\f"
+names = {"\x7e", "\0", "dollar \$ sign"}

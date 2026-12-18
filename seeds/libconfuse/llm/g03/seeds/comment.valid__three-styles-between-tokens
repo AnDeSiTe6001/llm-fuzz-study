@@ -1,0 +1,8 @@
+# hash comment
+number /* c1 */ = /* c2 */ 5 // trailing
+// line comment
+server /* a */ "t" /* b */ { // c
+  port # d
+  = 9
+} /* end */
+call(/* x */ a /* y */, b) # z

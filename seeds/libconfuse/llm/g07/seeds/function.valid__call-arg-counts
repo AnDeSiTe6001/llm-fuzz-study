@@ -1,0 +1,5 @@
+call()
+call(one)
+call("a", 'b', c, 1, 2.5)
+server s { host = h }
+call({not, a, list})

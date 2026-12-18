@@ -1,0 +1,5 @@
+ratio = 6.02e23
+enabled = yes
+key = "de:ad:be:ef:00:ff"
+keys = {"01:02", "aa:bb:cc"}
+single { port = 8080 host = "example.org" }

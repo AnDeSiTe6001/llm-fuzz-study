@@ -1,0 +1,5 @@
+raw same { a }
+raw same { b }
+server x {}
+server x {}
+nosuch { number = 1 }

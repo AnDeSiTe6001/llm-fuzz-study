@@ -1,0 +1,7 @@
+ratio = -1.5e-3
+enabled = yes
+key = "0a:ff:10:de:ad"
+keys = {"01:02", "ff"}
+single {
+  port = 65535
+}

@@ -1,0 +1,7 @@
+number = 0x7fffffff
+small = -0x10
+i32 = 0755
+i64 = 0b1010101
+u8 = 255
+u32 = 0xDEADBEEF
+large = 18446744073709551615

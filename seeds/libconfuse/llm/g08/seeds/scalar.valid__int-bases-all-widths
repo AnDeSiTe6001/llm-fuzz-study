@@ -1,0 +1,10 @@
+number = 12345
+small = -0x7f
+i32 = 0755
+i64 = -0x7fffffffffffffff
+u8 = 0377
+u32 = 0xdeadbeef
+large = 18446744073709551615
+single {
+    port = 0x1f90
+}

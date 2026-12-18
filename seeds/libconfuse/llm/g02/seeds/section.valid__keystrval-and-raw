@@ -1,0 +1,10 @@
+vars {
+  alpha = "1"
+  beta = two
+  gamma = 'three'
+}
+raw "first" {
+  anything here { nested } "str" = ; ,
+}
+raw "second" {}
+blob { x y z 1 2 3 }

@@ -1,0 +1,5 @@
+name = ""
+older = ''
+pointer = "x"
+names = {"", '', a}
+single { host = "\x" }

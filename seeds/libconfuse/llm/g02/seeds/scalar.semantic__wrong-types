@@ -1,0 +1,9 @@
+number = "abc"
+enabled = maybe
+ratio = 1.0.0
+key = "zz:01:g"
+u8 = -1
+large = -5
+small = 0x
+ratio = nan
+port = 80

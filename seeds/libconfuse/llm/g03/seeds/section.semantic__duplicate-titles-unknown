@@ -1,0 +1,8 @@
+raw dup { a }
+raw dup { b }
+server same {}
+server same { port = 70000 }
+server { }
+single title { }
+unknown { x = 1 }
+vars { a = 1 a = 2 }

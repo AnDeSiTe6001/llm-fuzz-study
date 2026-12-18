@@ -1,0 +1,7 @@
+# hash comment
+// slash comment
+/* block
+   comment */
+number = 1 # trailing hash
+name = x // trailing slash
+ratio = /* inline */ 0.25

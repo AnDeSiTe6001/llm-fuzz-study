@@ -1,0 +1,10 @@
+# hash comment
+number /*a*/ = /*b*/ 5 // trailing
+server /*x*/ "t" /**/ { # inside
+  port // c
+ = 1
+  route /* r */ { codes = { 1 /*c*/, // e
+ 2 } }
+}
+call( /*a*/ x # e
+, y )

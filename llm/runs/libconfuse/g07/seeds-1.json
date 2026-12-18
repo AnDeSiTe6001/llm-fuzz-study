@@ -1,0 +1,24 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "turns": 1,
+ "stop_reason": "end_turn",
+ "seconds": 54,
+ "max_output": 128000,
+ "usage": {
+  "input": 2,
+  "cache_write_5m": 0,
+  "cache_write_1h": 382,
+  "cache_read": 3121,
+  "output": 6026,
+  "thinking": 2066
+ },
+ "prompt_sha256": "5263c4fffd81f207fa18a4372c693b2b9d7203ab1384e723d1dd5040402582f3",
+ "date": "2026-12-18",
+ "wanted": 42,
+ "made": 42,
+ "kept": 42,
+ "dropped": {},
+ "missing_classes": [],
+ "accepted_by_parser": 19
+}

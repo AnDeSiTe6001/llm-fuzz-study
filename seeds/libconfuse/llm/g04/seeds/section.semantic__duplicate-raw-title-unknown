@@ -1,0 +1,7 @@
+raw "dup" { a }
+raw "dup" { b }
+single "titled" { }
+server { host = notitle }
+nosuchsection { x = 1 }
+single { }
+single { }

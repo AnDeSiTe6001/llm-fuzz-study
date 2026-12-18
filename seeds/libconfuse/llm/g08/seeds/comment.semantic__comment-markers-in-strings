@@ -1,0 +1,5 @@
+# the next option does not exist
+missing = 1
+name = "# not a comment // nor this /* nor this */"
+name = 'single // quoted # text'
+/* comment for a bad value */ small = 1000

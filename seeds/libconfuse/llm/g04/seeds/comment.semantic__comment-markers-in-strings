@@ -1,0 +1,5 @@
+name = "#not a comment // nor /* this */"
+# comment before unknown option
+unknownopt = 1
+/* comment before deprecated */
+older = 'x // y'

@@ -1,0 +1,12 @@
+vars {
+  foo = bar
+  baz = "qux quux"
+  n = 3
+}
+raw "r1" {
+  anything ; goes { nested { braces } } here = 1
+}
+raw "r2" { }
+blob {
+  free text "with quotes" and # hash
+}

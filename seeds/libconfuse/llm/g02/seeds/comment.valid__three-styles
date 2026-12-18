@@ -1,0 +1,9 @@
+# hash comment
+// slash comment
+/* block comment */
+number /* c1 */ = /* c2 */ 5 # tail
+name = "x" // tail
+/* multi
+   line
+   block */
+enabled = true

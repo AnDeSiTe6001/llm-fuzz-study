@@ -1,0 +1,13 @@
+server "web" {
+  host = "example.org"
+  port = 8080
+  route { path = "/a" codes = {200} }
+  route { path = "/b" }
+}
+server 'api' {
+  host = api.example.org
+}
+single {
+  host = localhost
+  port = 443
+}

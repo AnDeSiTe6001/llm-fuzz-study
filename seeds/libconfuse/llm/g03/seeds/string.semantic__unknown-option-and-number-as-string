@@ -1,0 +1,6 @@
+nickname = "x"
+name = 123
+name = true
+name = ${UNSET_FUZZ_VAR}
+pointer = ""
+name = "${NOCLOSE"
