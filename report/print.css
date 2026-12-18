@@ -37,4 +37,4 @@ thead { display: table-header-group; }
 .slide table { font-size: 19pt; line-height: 1.45; }
 .slide th, .slide td { padding: 0.1in 0.25in 0.1in 0; }
 .slide .chart figcaption, .slide .legend { font-size: 16pt; }
-.slide .plot svg { max-height: 3.4in; }  /* 標題、圖說和兩行文字要和圖放在同一頁 */
+.slide .plot svg { max-height: 3.4in; font-size: 16px; overflow: visible; }  /* 標題、圖說和兩行文字要和圖放在同一頁；座標的字放大到後排看得清楚 */

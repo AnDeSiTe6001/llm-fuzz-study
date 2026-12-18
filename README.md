@@ -9,7 +9,7 @@
 
 ### 1. 安裝
 
-需要 x86-64 的電腦、Docker（在 29.9 版測過，執行前先啟動，並分配至少 8 個 CPU）、Python 3.11 以上、Git 和 GNU Make。映像檔約 2.5 GB，第一次建置需要網路。Windows 請在 Git Bash 裡執行；Git Bash 沒有附 make，可以用 `winget install ezwinports.make` 安裝。
+需要 x86-64 的電腦、Docker（在 29.9 版測過，執行前先啟動，並分配至少 8 個 CPU）、Python 3.11 以上、Git 和 GNU Make。映像檔約 2.6 GB，第一次建置需要網路。Windows 請在 Git Bash 裡執行；Git Bash 沒有附 make，可以用 `winget install ezwinports.make` 安裝。
 
 ```
 git clone https://github.com/AnDeSiTe6001/llm-fuzz-study

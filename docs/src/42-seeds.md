@@ -7,7 +7,7 @@
 1. 提示詞含 harness 原始碼、[測試策略](#test-strategy)的類別表，以及每一類要幾個種子。完全不提 OSS-Fuzz 的語料庫。
 2. 用 `claude -p` 呼叫 `claude-opus-5-5`，effort 設為 medium，不給工具、專案設定和記憶。每次都是全新的對話。
 3. 在沒有網路、唯讀的容器裡執行模型寫的程式，最多 60 秒。
-4. 在 ASan 建置上逐一執行產生的檔案。檔名要對應到類別、不超過 64 KiB、一秒內跑完，才會成為種子。可用的少於八成就退回重做，最多三次。
+4. 在 ASan 建置上逐一執行產生的檔案。檔名要對應到類別、不超過 64 KiB、一秒內跑完，才會成為種子。可用的少於八成就退回重做，連同第一次最多三次。
 5. 字典只保留 libFuzzer 讀得懂的 token，再用真正的 fuzzer 載入一次，核對數量。
 
 cJSON 和 libarchive 各重複 10 次，得到 10 組獨立的種子和字典；libconfuse 只跑 8 次實驗，所以是 8 組。提示詞在 [llm/prompts](repo:llm/prompts)。[llm/runs](repo:llm/runs) 有每次呼叫的 token 用量，以及通過檢查的回應原文。
