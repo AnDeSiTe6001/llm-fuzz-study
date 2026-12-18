@@ -73,11 +73,11 @@ Precision: of the pairs put in one group, how many are really the same bug. Reca
 
 ---
 
-## TODO Crashes in real software, and a parser outside OSS-Fuzz
+## Crashes, and a parser outside OSS-Fuzz
 
 - cJSON and libarchive, 80 runs: no crash that reproduces, no undefined behaviour
 - 7 libarchive inputs would run for days: a tar file under 4 KB that declares a sparse file of up to 10¹⁸ bytes, padded with zeros as documented. Data amplification (CWE-409), not reported
-- TODO stage C
+- Stage C on libconfuse, one night: no memory error, but a new slow-input class — a small config input read in near-quadratic time (CWE-407). Only the LLM seeds reached it; to be reported privately
 
 ---
 
@@ -102,4 +102,4 @@ Before the experiment, AI agents reported 26 problems. Other agents refuted 3; t
 - Decide how to analyse the data before seeing it
 - Limits: two targets, one model, short runs
 
-TODO conclusion in one sentence.
+For $38, a language model gives a short fuzzing campaign a large head start — a cheap starting corpus, not a replacement for a mature one.
