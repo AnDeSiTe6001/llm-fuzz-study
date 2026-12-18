@@ -4,7 +4,7 @@
 
 ## Executive summary
 
-TODO one paragraph: what was done, why it matters, key results.
+This project measured whether a large language model can write the files that a fuzzer starts from. Claude Opus 5.5 wrote 10 independent groups of seeds and dictionaries for two C parsers that OSS-Fuzz tests, cJSON and libarchive, guided by a test strategy of risk assessment, equivalence classes and boundary values. In a controlled experiment of 80 fuzzing runs, the LLM seeds doubled the branch coverage that libFuzzer reached on libarchive within 2 hours, and brought cJSON to 98% of its final coverage in 2 seconds instead of 3 minutes. Every run with LLM seeds was better than every run without them (p = 3.2 × 10⁻⁵); the dictionaries added no significant effect. After 2 hours on libarchive, the LLM seeds reached 84% of the coverage of the corpus that OSS-Fuzz has built up over years, for $38 of model calls. A crash triage, checked against the known bugs of a parser with planted bugs, found no new crash in cJSON or libarchive. TODO stage C.
 
 ## 1. Introduction and problem statement
 
@@ -183,11 +183,11 @@ Fuzzers report thousands of files for one bug. Before counting unique crashes in
 | C2 | The same LLM group i | LLM group i | Added effect of the dictionary |
 | C3 | Public OSS-Fuzz corpus: files collected by people, extended by years of fuzzing | none | Reference |
 
-TODO check. Each configuration was run 10 times per target, for 2 hours on libarchive and 30 minutes on cJSON, which stops making progress much earlier. Run i of C1 and run i of C2 use the same group of seeds and differ only in the dictionary.
+Each configuration was run 10 times per target, for 2 hours on libarchive and 30 minutes on cJSON, which stops making progress much earlier. Run i of C1 and run i of C2 use the same group of seeds and differ only in the dictionary.
 
 All configurations use the same libFuzzer build and flags, and continue after crashes, timeouts and out-of-memory errors. Each run gets one CPU, 1.8 GB of memory and no network. Eight runs, two per configuration, form a block that executes at the same time, so temperature and load affect all configurations equally. If any of the eight is interrupted, for example because the laptop sleeps, the whole block is repeated.
 
-All runs use the same Docker image. It contains no expert seeds or dictionaries, because the official OSS-Fuzz scripts would load them automatically and contaminate C0 and C1. TODO check. After the last block, a separate command confirmed that only C2 had loaded a dictionary, that all runs with the same group of seeds had used identical files, and that different groups differ.
+All runs use the same Docker image. It contains no expert seeds or dictionaries, because the official OSS-Fuzz scripts would load them automatically and contaminate C0 and C1. After the last block, a separate command confirmed that only C2 had loaded a dictionary, that all runs with the same group of seeds had used identical files, and that different groups differ.
 
 ### 3.5 Stage B: measurement and statistics
 
@@ -195,17 +195,39 @@ The corpus of each run is replayed on a separate build with clang source-based c
 
 The primary metric for both targets is the area under the coverage curve (AUC): the number of branches covered, averaged over the whole run. The earlier a branch is covered, the more it counts.
 
-The analysis plan was fixed before the experiment started and is tagged `campaign-frozen`. It has three two-sided comparisons per target. C1 and C2 are each compared with C0 by an exact Mann-Whitney U test. C2 is compared with C1 by an exact Wilcoxon signed-rank test, because the runs are paired. P-values are corrected with Holm's method within each target, and the effect size is Vargha-Delaney A12: the probability that a run of the first configuration is better than a run of the second. 0.5 means no difference; 0.71 or more, or 0.29 or less, counts as a large effect. Because A12 ignores pairs, the report also gives the number of pairs in which C2 is higher than C1. RQ2 is answered descriptively. TODO check. The tests were run once, after all the data had been measured.
+The analysis plan was fixed before the experiment started and is tagged `campaign-frozen`. It has three two-sided comparisons per target. C1 and C2 are each compared with C0 by an exact Mann-Whitney U test. C2 is compared with C1 by an exact Wilcoxon signed-rank test, because the runs are paired. P-values are corrected with Holm's method within each target, and the effect size is Vargha-Delaney A12: the probability that a run of the first configuration is better than a run of the second. 0.5 means no difference; 0.71 or more, or 0.29 or less, counts as a large effect. Because A12 ignores pairs, the report also gives the number of pairs in which C2 is higher than C1. RQ2 is answered descriptively. The tests were run once, after all the data had been measured.
 
 The exact tests are implemented in `experiment/stats.py` and need only the standard library. For two groups of 10 runs, SciPy's Mann-Whitney test uses a normal approximation by default, and its exact option does not correct for ties. Schloegel et al. [2] prefer permutation tests to the usual Mann-Whitney test, which has little power with few runs. The exact version used here is itself a permutation test on the ranks, and with 10 runs per group its p-value can be as low as 0.00001. It agrees with SciPy on 800 random cases without ties. A second implementation, written by another AI agent from the analysis plan alone, gives the same results on 70 data sets, apart from 10 confidence intervals that depend on random numbers and differ by at most 0.03.
 
 ### 3.6 Stage B: results
 
-**Coverage over time (RQ1).** TODO
+All 10 blocks finished on the first attempt, so all 80 runs count. No run lost a seed or an input during measurement.
 
-**Distance from the OSS-Fuzz corpus (RQ2).** TODO
+**Coverage over time (RQ1).** The LLM seeds helped on both targets, as clearly as a test with 10 runs per group can show: every run with LLM seeds covered more than every run with the minimal seed. A12 is therefore 1.0, and the p-value, 3.2 × 10⁻⁵ after Holm's correction, is the smallest possible. On libarchive, the median AUC doubled, from 5,288 branches for C0 to 10,946 for C1 and 11,107 for C2. Before fuzzing started, the seeds of each group already covered 8,706 to 9,220 branches, more than any C0 run reached in 2 hours (at most 6,781).
 
-**Crashes.** TODO
+{{curve_libarchive}}
+
+{{tests_libarchive}}
+
+On cJSON, all four configurations ended at 484 branches, except one run of C0 and one of C1 that stopped one branch short. The difference is speed. With LLM seeds, every run reached 475 branches, 98% of what the OSS-Fuzz corpus covers, within 2 seconds; C0 needed 2 to 7 minutes, 3 minutes in the median. The AUC therefore differs by only 4.5 branches, 479.3 against 483.8, but again every LLM run is ahead of every C0 run.
+
+{{time_to_98_cjson}}
+
+{{tests_cjson}}
+
+The dictionary made no difference that the test could detect: C2 against C1 gives p = 0.23 on libarchive and 0.13 on cJSON. On cJSON, the median difference within a pair was 0.1 branch, too small to matter even if it were real.
+
+**Distance from the OSS-Fuzz corpus (RQ2).** After 2 hours on libarchive, the median run of C2 covered 11,583 branches, 84% of the 13,761 that C3 covered; C1 reached 82% and C0 43%. Every C3 run was ahead of every LLM run.
+
+{{expert_libarchive}}
+
+The gap is not spread evenly over the formats. C2 matched or beat the corpus on cab, xar, rpm and bzip2, but stayed far behind on rar (51% of its branches against 83%), tar (62% against 85%), 7zip (55% against 78%) and zip (64% against 80%). rar5 shows why a median can mislead: in 6 of the 10 C0 runs, the fuzzer covered 86–89% of the rar5 reader on its own, as much as the best LLM runs; in the other 4 it stayed near 50%.
+
+{{modules}}
+
+On cJSON, no gap is left at the end of 30 minutes: C2 covered all 484 branches in every run, and C1 in 9 of 10. What the corpus still gives is a head start, because it covers all of them from the first second.
+
+**Crashes.** No run produced a crash that could be reproduced, and replaying every input of the 80 runs with UndefinedBehaviorSanitizer found no undefined behaviour. cJSON had no crash and no timeout at all. On libarchive, four files were saved as crashes, but none crashed again when it was run alone; three of them were saved when libFuzzer reported that the target had called `exit()`. The 15 timeouts and slow inputs were replayed with a limit of 5 minutes. The 8 from C3 finished within 4 minutes. The 7 from C0, C1 and C2 did not. Each of them is a tar file smaller than 4 KB that declares a sparse file of 10¹⁴ to 10¹⁸ bytes, and `archive_read_data`, which the harness calls, fills the holes of a sparse file with zeros, as the comment in its source code says. This is the same kind of data amplification as a zip bomb (CWE-409), not an endless loop, so it was not reported.
 
 ### 3.7 Stage C: a parser outside OSS-Fuzz (RQ3)
 
@@ -238,7 +260,7 @@ To reproduce any of them:
 
 **A known bug in libarchive.** One seed written by the model put libarchive into an infinite loop. This is CWE-835 (infinite loop), and its severity is medium, because it only stops the service. The cause was already public in [libarchive #3789](https://github.com/libarchive/libarchive/issues/3789), which was opened on 29 October 2026 and was still open on 17 December. The issue contains an input file and the command that reproduces the bug, so there was nothing new to report.
 
-**New findings in real software.** TODO
+**New findings in real software.** None in cJSON or libarchive: the main experiment produced no crash that could be reproduced, and the long timeouts follow from documented behaviour (Section 3.6). TODO stage C.
 
 ### 3.9 Disclosure timeline
 
@@ -264,7 +286,7 @@ A wrong experiment is worse than none, so the pipeline was tested like a product
 
 **Internal.** The experiment ran on one laptop, where temperature and load vary; blocks spread this over all configurations. libFuzzer's fork mode runs a series of separate processes, called jobs, and saves new inputs only when a job ends. The time resolution therefore equals the job length: about 18 seconds after 3 minutes and about 2 minutes at the end of a 2-hour run. Loading the 25,520 files of the libarchive C3 corpus takes more than 2 minutes, but its coverage counts from time 0, so its curve is too favourable at the start. C3 is used only as a reference.
 
-**Construct.** Coverage is not bugs. Böhme et al. [11] found a strong correlation between the two, but no strong agreement on which fuzzer is better. In the trial runs on cJSON, the gap between C1 and C2 came mostly from one branch, the check for an object at the nesting limit, so an effect of the dictionary there should not be generalised. TODO check with the final data. The choice of AUC for cJSON was made after seeing trial runs, in which AUC ranked C2 above C1 above C0. Those runs are not part of the results.
+**Construct.** Coverage is not bugs. Böhme et al. [11] found a strong correlation between the two, but no strong agreement on which fuzzer is better. In the trial runs on cJSON, the gap between C1 and C2 came mostly from one branch, the check for an object at the nesting limit, so an effect of the dictionary there should not be generalised. In the main experiment, the gap was a median of 0.1 branch and not significant. The choice of AUC for cJSON was made after seeing trial runs, in which AUC ranked C2 above C1 above C0. Those runs are not part of the results.
 
 **External.** There are two targets, one model and one set of prompts. Runs are far shorter than the recommended 24 hours [1, 2], so the conclusions apply to short campaigns, such as fuzzing in CI. The 10 groups capture the variation of the model's output, not of the prompt.
 
@@ -332,12 +354,12 @@ TODO conclusion.
 
 ## Appendix A. Project management
 
-The proposal spread the work over eight weeks. In fact it was done between 17 and TODO 21 December, and the commit dates show this. Three early decisions made it fit: 30-minute runs for cJSON, which cut the main experiment from 160 to 100 CPU hours; one fuzzing engine for the main experiment; and at most one night for Stage C. For libarchive, ten runs of 2 hours take as long as the proposed five runs of 4 hours, but detect smaller differences.
+The proposal spread the work over eight weeks. In fact it was done between 17 and 21 December, and the commit dates show this. Three early decisions made it fit: 30-minute runs for cJSON, which cut the main experiment from 160 to 100 CPU hours; one fuzzing engine for the main experiment; and at most one night for Stage C. For libarchive, ten runs of 2 hours take as long as the proposed five runs of 4 hours, but detect smaller differences.
 
 | Date | Work |
 |---|---|
 | 17 Dec | Pinned builds, test strategy, 20 groups of seeds, experiment runner, measurement, statistics, crash triage, review and rehearsal. Design frozen and main experiment started in the evening |
-| 18 Dec | Main experiment finished; TODO |
+| 18 Dec | Main experiment finished at 09:24 without a single repeated block; coverage, statistics (run once) and crash triage the same morning. TODO |
 
 TODO rest of the timeline.
 
@@ -345,4 +367,4 @@ TODO rest of the timeline.
 
 **Review.** In a one-person project nobody else can approve a pull request. Independent review came from agents that had not written the code (Section 4), and each pull request lists what was checked.
 
-**Cost.** Generating the seeds took 63 model calls. At list price they would cost $38.47, of which $35.64 is for libarchive, where the model writes programs for 22 formats. The main experiment used TODO 100 CPU hours on a laptop.
+**Cost.** Generating the seeds took 63 model calls. At list price they would cost $38.47, of which $35.64 is for libarchive, where the model writes programs for 22 formats. The main experiment used 101 CPU hours, 12 hours and 43 minutes on a laptop with 8 runs at a time.
