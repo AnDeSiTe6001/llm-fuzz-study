@@ -1,6 +1,6 @@
 # Crash 分類
 
-Fuzzer 常常用幾千個不同的檔案觸發同一個 bug。分類流程要回答兩個問題：有幾個不同的 bug？每個 bug 該看哪個檔案？
+Fuzzer 常常用很多不同的檔案觸發同一個 bug：Stage A 的 libFuzzer 跑 280 秒就存下 1,317 個 crash 檔，只對應 5 個 bug。分類流程要回答兩個問題：有幾個不同的 bug？每個 bug 該看哪個檔案？
 
 ## 分群鍵
 

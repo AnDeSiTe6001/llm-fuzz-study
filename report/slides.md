@@ -36,11 +36,11 @@ Each file is named after its partition, so coverage of the partitions is counted
 
 ---
 
-## libarchive: LLM seeds doubled the coverage
+## libarchive: LLM seeds nearly doubled the coverage
 
 {{curve_libarchive}}
 
-All 20 runs with LLM seeds beat all 10 runs without them: A12 = 1.0, p = 3.2 × 10⁻⁵. The dictionary added nothing significant (p = 0.23).
+All 20 runs with LLM seeds beat all 10 runs from the minimal seed: A12 = 1.0, p = 3.2 × 10⁻⁵. The dictionary added nothing significant (p = 0.23).
 
 ---
 
@@ -53,7 +53,7 @@ All 20 runs with LLM seeds beat all 10 runs without them: A12 = 1.0, p = 3.2 × 
 | C2 LLM seeds + dictionary | 84% | 100% |
 
 - cJSON: every configuration gets there, but LLM seeds reach 98% in 2 seconds, the minimal file in 3 minutes
-- libarchive: far behind on rar (51% against 83%) and tar (62% against 85%), C2 ahead on xar and cab
+- libarchive: far behind on rar (51% against 83%), 7zip (55% against 78%) and tar (62% against 85%); C2 ahead on xar and cab
 - Medians of 10 runs. The seeds for both targets cost $38 at list price
 
 ---
@@ -76,8 +76,8 @@ Precision: of the pairs put in one group, how many are really the same bug. Reca
 ## Crashes, and a parser outside OSS-Fuzz
 
 - cJSON and libarchive, 80 runs: no crash that reproduces, no undefined behaviour
-- 7 libarchive inputs would run for days: a tar file under 4 KB that declares a sparse file of up to 10¹⁸ bytes, padded with zeros as documented. Data amplification (CWE-409), not reported
-- Stage C on libconfuse, one night: no memory error, but a new slow-input class — a small config input read in near-quadratic time (CWE-407). Only the LLM seeds reached it; to be reported privately
+- 7 libarchive inputs did not finish in 5 minutes: a tar file under 4 KB that declares a sparse file of up to 10¹⁸ bytes, padded with zeros as documented. Data amplification (CWE-409), not reported
+- Stage C on libconfuse, 6 hours: no memory error, but a new slow-input class — a small config input read in near-quadratic time (CWE-407). Only the LLM seeds reached it; to be reported privately
 
 ---
 
@@ -92,7 +92,7 @@ Claude Code with Claude Opus 5.5 wrote most of the code, tests and documents. I 
 | A table that could name the wrong winner | A second version, written from the plan |
 | Triage that crashed on unusual output | Unit tests with real logs |
 
-Before the experiment, AI agents reported 26 problems. Other agents refuted 3; the other 23 were fixed.
+Before the experiment, AI agents reported 26 problems (3 refuted, 23 fixed). After it, they recomputed 697 numbers and found 28 errors.
 
 ---
 

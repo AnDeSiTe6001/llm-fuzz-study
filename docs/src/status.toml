@@ -73,6 +73,7 @@ stage = "報告"
 issue = 13
 name = "期末報告、投影片、demo"
 state = "doing"
+note = "12/18 數字已用資料重算；demo 備援影片完成"
 
 [[task]]
 stage = "報告"

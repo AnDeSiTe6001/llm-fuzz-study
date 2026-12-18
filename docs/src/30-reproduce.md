@@ -1,6 +1,6 @@
 # 重現步驟
 
-需要 x86-64 的電腦、Docker（至少分配 8 個 CPU）、Git、GNU Make 和 Python 3.11 以上。映像檔約 2.5 GB。
+需要 x86-64 的電腦、Docker（至少分配 8 個 CPU）、Git、GNU Make 和 Python 3.11 以上。映像檔約 2.6 GB。
 
 ```
 git clone https://github.com/AnDeSiTe6001/llm-fuzz-study
