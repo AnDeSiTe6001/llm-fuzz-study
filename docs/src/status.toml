@@ -46,7 +46,8 @@ state = "done"
 stage = "Stage B"
 issue = 8
 name = "凍結設計，執行主實驗"
-state = "doing"
+state = "done"
+note = "12/18 09:24 完成，10 個 block 都沒有重跑"
 
 [[task]]
 stage = "Stage A"
