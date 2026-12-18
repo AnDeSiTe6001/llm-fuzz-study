@@ -1,0 +1,24 @@
+{
+ "description": "主實驗存下的 crash、timeout 和 slow-unit 檔，在 ASan 建置上單獨重播一次的結果。crash 檔的時限是 10 秒，其餘是 300 秒。結束碼 70 是 libFuzzer 的逾時。fuzzer_reported_exit 表示主實驗當時的紀錄是 libFuzzer 回報 target 呼叫了 exit()。",
+ "files": [
+  {"kind": "crash", "target": "libarchive", "config": "C0", "trial": 5, "bytes": 148, "limit_seconds": 10, "seconds": 0.1, "exit_code": 0, "fuzzer_reported_exit": true},
+  {"kind": "crash", "target": "libarchive", "config": "C2", "trial": 8, "bytes": 372, "limit_seconds": 10, "seconds": 0.0, "exit_code": 0, "fuzzer_reported_exit": false},
+  {"kind": "crash", "target": "libarchive", "config": "C3", "trial": 2, "bytes": 68, "limit_seconds": 10, "seconds": 0.0, "exit_code": 0, "fuzzer_reported_exit": true},
+  {"kind": "crash", "target": "libarchive", "config": "C3", "trial": 6, "bytes": 51093, "limit_seconds": 10, "seconds": 0.1, "exit_code": 0, "fuzzer_reported_exit": true},
+  {"kind": "slow-unit", "target": "libarchive", "config": "C3", "trial": 1, "bytes": 47148, "limit_seconds": 300, "seconds": 17.9, "exit_code": 0},
+  {"kind": "slow-unit", "target": "libarchive", "config": "C3", "trial": 4, "bytes": 19839, "limit_seconds": 300, "seconds": 11.7, "exit_code": 0},
+  {"kind": "slow-unit", "target": "libarchive", "config": "C3", "trial": 10, "bytes": 29231, "limit_seconds": 300, "seconds": 16.5, "exit_code": 0},
+  {"kind": "timeout", "target": "libarchive", "config": "C0", "trial": 2, "bytes": 940, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C0", "trial": 9, "bytes": 748, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C1", "trial": 10, "bytes": 2056, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C1", "trial": 10, "bytes": 2587, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C1", "trial": 10, "bytes": 3725, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C2", "trial": 2, "bytes": 1855, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C2", "trial": 2, "bytes": 2874, "limit_seconds": 300, "seconds": 302.1, "exit_code": 70},
+  {"kind": "timeout", "target": "libarchive", "config": "C3", "trial": 1, "bytes": 47148, "limit_seconds": 300, "seconds": 17.4, "exit_code": 0},
+  {"kind": "timeout", "target": "libarchive", "config": "C3", "trial": 2, "bytes": 29196, "limit_seconds": 300, "seconds": 22.8, "exit_code": 0},
+  {"kind": "timeout", "target": "libarchive", "config": "C3", "trial": 8, "bytes": 540075, "limit_seconds": 300, "seconds": 215.3, "exit_code": 0},
+  {"kind": "timeout", "target": "libarchive", "config": "C3", "trial": 9, "bytes": 20010, "limit_seconds": 300, "seconds": 29.1, "exit_code": 0},
+  {"kind": "timeout", "target": "libarchive", "config": "C3", "trial": 10, "bytes": 29232, "limit_seconds": 300, "seconds": 18.7, "exit_code": 0}
+ ]
+}

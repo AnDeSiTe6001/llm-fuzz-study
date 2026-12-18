@@ -1,7 +1,7 @@
 """報告、投影片和講稿裡手寫的數字，要能由 results/ 的資料重新算出來。
 
 表格和圖由 build_report.py 直接從資料填入，這裡檢查的是寫在句子裡的數字。資料或文字只改了一邊，測試就會失敗。
-Stage A 的檔案數和 precision 沒有放進 results/，AI 使用聲明的審查次數也不是實驗資料，所以不在這裡檢查。
+AI 使用聲明的審查次數不是實驗資料；libarchive 逾時檔宣告的稀疏檔大小沒有存成資料，這兩項不在這裡檢查。
 """
 import csv
 import json
@@ -10,8 +10,10 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
+import label
 import pytest
 import risk
+import score
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ("C0", "C1", "C2", "C3")
@@ -219,6 +221,63 @@ def test_stage_c_runs():
         f"Stage C ran from {first:%H:%M} to {last:%H:%M}")
     has(SLIDES, "Stage C on libconfuse, 6 hours")
     has(NOTES, "Stage C 把同一套流程用在 libconfuse，跑了約 6 小時")
+
+
+def test_stage_a_triage_score():
+    records = load("results/stage-a/libfuzzer.json")["files"]
+    bucket, fine = score.score(records, "bucket"), score.score(records, "fine")
+    assert {record["label"] for record in records} >= set(label.PLANTED)
+    has(REPORT, f"found all 4 planted bugs and produced {number(bucket['crashes'])} crash files",
+        f"The key had a precision of {bucket['precision']:.3f} and a recall of {bucket['recall']:.3f}",
+        f"in the test below, {number(bucket['crashes'])} files came from {bucket['bugs']} bugs")
+    has(SLIDES, f"## Demo: {number(bucket['crashes'])} crash files, how many bugs?",
+        f"| libFuzzer, 5 minutes | {number(bucket['crashes'])} | {bucket['bugs']} of 6 | {bucket['precision']:.3f} | "
+        f"{bucket['recall']:.3f} |")
+    assert f"{fine['precision']:.3f} / {fine['recall']:.3f}" == "1.000 / 0.976"  # 說明文件的細分鍵
+
+
+def test_afl_cross_check():
+    """AFL++ 那次只留下每個 bug 的檔案數。分群鍵只把兩個 bug 併成一群、沒有拆開任何 bug，所以分數可以重算。"""
+    afl = load("results/stage-a/afl.json")
+    labels, buckets = [], []
+    for bug, found in afl["bugs"].items():
+        group = next((pair for pair in afl["bucket"]["merged"] if bug in pair), [bug])
+        labels += [bug] * found["files"]
+        buckets += ["+".join(group)] * found["files"]
+    result = score.pairwise(labels, buckets)
+    assert (round(result["precision"], 3), result["recall"]) == (afl["bucket"]["precision"], afl["bucket"]["recall"])
+    assert len(set(buckets)) == afl["bucket"]["groups"]
+    has(REPORT, f"Eight AFL++ runs of the same length produced {len(labels)} crash files and found all "
+                f"{len(afl['bugs'])} bugs",
+        f"its precision fell to {result['precision']:.3f} at a recall of {result['recall']:.3f}",
+        f"The finer key kept them apart ({afl['fine']['precision']:.3f} and {afl['fine']['recall']:.3f})")
+    has(SLIDES, f"| AFL++, {afl['runs']} runs | {len(labels)} | {len(afl['bugs'])} of 6 | {result['precision']:.3f} | "
+                f"{result['recall']:.3f} |")
+
+
+def test_long_replay_of_libarchive_timeouts():
+    rows = load("results/main/long_replay.json")["files"]
+    trials = table("results/main/trials.csv")
+    crashes = [row for row in rows if row["kind"] == "crash"]
+    slow = [row for row in rows if row["kind"] != "crash"]
+    assert len(crashes) == sum(int(trial["crash_files"]) for trial in trials)
+    assert sum(row["kind"] == "timeout" for row in rows) == sum(int(trial["timeout_files"]) for trial in trials)
+    assert all(row["exit_code"] == 0 for row in crashes)
+    finished = [row for row in slow if row["exit_code"] == 0]
+    stuck = [row for row in slow if row["exit_code"] != 0]
+    assert {row["config"] for row in finished} == {"C3"} and {row["config"] for row in stuck} == {"C0", "C1", "C2"}
+    assert max(row["seconds"] for row in finished) < 4 * 60
+    assert all(row["seconds"] >= row["limit_seconds"] == 300 for row in stuck)
+    assert max(row["bytes"] for row in stuck) < 4096
+    words = {3: "three", 4: "four"}
+    has(REPORT, f"On libarchive, {words[len(crashes)]} files were saved as crashes, but none crashed again when it was "
+                f"run alone; {words[sum(row['fuzzer_reported_exit'] for row in crashes)]} of them were saved when "
+                "libFuzzer reported that the target had called `exit()`",
+        f"The {len(slow)} timeouts and slow inputs were replayed with a limit of 5 minutes. "
+        f"The {len(finished)} from C3 finished within 4 minutes. The {len(stuck)} from C0, C1 and C2 did not. "
+        "Each of them is a tar file smaller than 4 KB")
+    has(SLIDES, f"{len(stuck)} libarchive inputs did not finish in 5 minutes: a tar file under 4 KB")
+    has(NOTES, f"有 {len(stuck)} 個 libarchive 的輸入用 5 分鐘重播也跑不完：不到 4 KB 的 tar")
 
 
 @pytest.mark.parametrize("phrase", ["one night:", "for one night", "would run for days", "好幾天", "跑一個晚上"])
