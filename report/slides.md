@@ -58,7 +58,7 @@ All 20 runs with LLM seeds beat all 10 runs from the minimal seed: A12 = 1.0, pÂ
 
 ---
 
-## Demo: 1,000 crash files, how many bugs?
+## Demo: 1,317 crash files, how many bugs?
 
 Fuzzgoat is a parser with 6 known bugs, so every answer can be checked.
 

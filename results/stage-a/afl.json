@@ -1,0 +1,55 @@
+{
+ "description": "Stage A 的交叉確認：make afl-check 在 2026-12-17 的輸出。AFL++ 跑 8 次、每次 280 秒。每個檔案的資料沒有保留，所以只有每個 bug 的檔案數和當時印出的分數。",
+ "runs": 8,
+ "seconds": 280,
+ "bugs": {
+  "use_after_free": {
+   "files": 10,
+   "runs_found": 7,
+   "first_seconds": 3.6
+  },
+  "object_over_read": {
+   "files": 1,
+   "runs_found": 1,
+   "first_seconds": 183.4
+  },
+  "invalid_free": {
+   "files": 20,
+   "runs_found": 8,
+   "first_seconds": 0.7
+  },
+  "null_read": {
+   "files": 17,
+   "runs_found": 8,
+   "first_seconds": 8.4
+  },
+  "escape_over_read": {
+   "files": 48,
+   "runs_found": 8,
+   "first_seconds": 27.4
+  },
+  "literal_over_read": {
+   "files": 4,
+   "runs_found": 4,
+   "first_seconds": 128.1
+  }
+ },
+ "undecided": 0,
+ "bucket": {
+  "groups": 5,
+  "precision": 0.887,
+  "recall": 1.0,
+  "merged": [
+   [
+    "escape_over_read",
+    "literal_over_read"
+   ]
+  ]
+ },
+ "fine": {
+  "groups": 8,
+  "precision": 1.0,
+  "recall": 0.967,
+  "merged": []
+ }
+}

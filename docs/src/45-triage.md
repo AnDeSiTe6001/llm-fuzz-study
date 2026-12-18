@@ -32,6 +32,8 @@ Fuzzer 常常用很多不同的檔案觸發同一個 bug：Stage A 的 libFuzzer
 | libFuzzer，280 秒 | 1,317 | 5 | 1.000 / 0.999 | 1.000 / 0.976 |
 | AFL++，8 次各 280 秒 | 100 | 6 | 0.887 / 1.000 | 1.000 / 0.967 |
 
+表格的資料在 [results/stage-a](repo:results/stage-a)：`python3 triage/score.py results/stage-a/libfuzzer.json` 會重算第一列；AFL++ 那次只留下每個 bug 的檔案數和當時印出的分數。
+
 換成 AFL++ 之後，同一套分類仍然有效，所以結果不依賴 fuzzer。AFL++ 還找到 libFuzzer 那次沒碰到的第 6 個 bug。它和另一個上游 bug 都在 `json_parse_ex` 裡越界讀取，分群鍵把兩者併成一群，precision 因此降到 0.887；細分鍵多看行號，就沒有混淆。這是挑檔案要用細分鍵的原因。
 
 `make afl-check` 會重跑 AFL++ 這一次，約 6 分鐘。fuzzing 有隨機性，每次的檔案數會不同。
@@ -48,3 +50,5 @@ Fuzzer 常常用很多不同的檔案觸發同一個 bug：Stage A 的 libFuzzer
 2. 用 UBSan 建置重播每次執行的所有輸入，包括種子，檢查整數溢位等未定義行為。OSS-Fuzz 的 UBSan 設定遇到第一個錯誤就停止，這裡改成繼續執行，後面的錯誤才不會被擋住。
 
 每一群有一個代號，例如 `libarchive-1`。重現檔和呼叫堆疊只寫進那個私人資料夾，每次實驗一個子資料夾；放進 repo 的 `results/main/crashes.json` 只有代號和次數。
+
+逾時和 slow-unit 檔另外在 ASan 建置上逐一重播，時限 5 分鐘：`libarchive_fuzzer -timeout=300 -rss_limit_mb=1536 -runs=1 <檔案>`。這一步沒有放進 `make crashes`。每個檔案的大小、耗時和結束碼放在 [results/main/long_replay.json](repo:results/main/long_replay.json)，不含檔名和內容。
