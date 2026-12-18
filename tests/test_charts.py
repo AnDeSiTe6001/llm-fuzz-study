@@ -60,7 +60,9 @@ def test_results_page_shows_every_chart_and_stays_the_same(tmp_path):
         assert data["points"] and all(len(point[3]) == len(data["names"]) for point in data["points"])
     # 時間內沒有達到的執行要寫明，不能當成一個普通的秒數
     assert "未達到" in page
-    assert page.count("Holm 校正後") == 1 and "只描述，不做檢定" in page
+    # 只數結果這一章：變更紀錄也可能寫到 Holm 校正
+    results = re.search(r'<section id="results">(.*?)</section>', page, re.S)[1]
+    assert results.count("Holm 校正後") == 1 and "只描述，不做檢定" in results
 
 
 def test_distance_to_the_expert_corpus(tmp_path):

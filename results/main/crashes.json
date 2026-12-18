@@ -1,0 +1,74 @@
+{
+ "cjson": {
+  "C0": {
+   "runs": 10,
+   "files": {},
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C1": {
+   "runs": 10,
+   "files": {},
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C2": {
+   "runs": 10,
+   "files": {},
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C3": {
+   "runs": 10,
+   "files": {},
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  }
+ },
+ "libarchive": {
+  "C0": {
+   "runs": 10,
+   "files": {
+    "timeout": 2,
+    "crash": 1
+   },
+   "not_reproduced": 1,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C1": {
+   "runs": 10,
+   "files": {
+    "timeout": 3
+   },
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C2": {
+   "runs": 10,
+   "files": {
+    "timeout": 2,
+    "crash": 1
+   },
+   "not_reproduced": 1,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C3": {
+   "runs": 10,
+   "files": {
+    "slow-unit": 3,
+    "timeout": 5,
+    "crash": 2
+   },
+   "not_reproduced": 2,
+   "crash": {},
+   "ubsan": {}
+  }
+ }
+}
