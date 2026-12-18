@@ -4,7 +4,7 @@
 
 ## Executive summary
 
-This project measured whether a large language model can write the files that a fuzzer starts from. Claude Opus 5.5 wrote 10 independent groups of seeds and dictionaries for two C parsers that OSS-Fuzz tests, cJSON and libarchive, guided by a test strategy of risk assessment, equivalence classes and boundary values. In a controlled experiment of 80 fuzzing runs, the LLM seeds doubled the branch coverage that libFuzzer reached on libarchive within 2 hours, and brought cJSON to 98% of its final coverage in 2 seconds instead of 3 minutes. Every run with LLM seeds was better than every run without them (p = 3.2 × 10⁻⁵); the dictionaries added no significant effect. After 2 hours on libarchive, the LLM seeds reached 84% of the coverage of the corpus that OSS-Fuzz has built up over years, for $38 of model calls. A crash triage, checked against the known bugs of a parser with planted bugs, found no new crash in cJSON or libarchive. TODO stage C.
+This project measured whether a large language model can write the files that a fuzzer starts from. Claude Opus 5.5 wrote 10 independent groups of seeds and dictionaries for two C parsers that OSS-Fuzz tests, cJSON and libarchive, guided by a test strategy of risk assessment, equivalence classes and boundary values. In a controlled experiment of 80 fuzzing runs, the LLM seeds doubled the branch coverage that libFuzzer reached on libarchive within 2 hours, and brought cJSON to 98% of its final coverage in 2 seconds instead of 3 minutes. Every run with LLM seeds was better than every run without them (p = 3.2 × 10⁻⁵); the dictionaries added no significant effect. After 2 hours on libarchive, the LLM seeds reached 84% of the coverage of the corpus that OSS-Fuzz has built up over years, for $38 of model calls. A crash triage, checked against the known bugs of a parser with planted bugs, found no new crash in cJSON or libarchive. The same pipeline was then turned on libconfuse, a parser that OSS-Fuzz does not cover, for one night: it found no memory error but one new class of defect, a small input that the parser reads in near-quadratic time, which only the LLM seeds reached.
 
 ## 1. Introduction and problem statement
 
@@ -235,7 +235,9 @@ On cJSON, no gap is left at the end of 30 minutes: C2 covered all 484 branches i
 
 **Setup.** The harness was written for this project. It parses each input twice, once with strict and once with lenient options, and prints the result if parsing succeeded. The `include()` function is left out, because it opens any file that the input names. Without an OSS-Fuzz corpus there is no C3, and one night is not enough for a third configuration, so only C0 and C2 are compared: 8 runs each, 3 hours per run. The results are described, not tested.
 
-TODO results of stage C.
+**Coverage.** The seeds give the same head start as before: a C2 run begins at a median of 1,102 branches, a C0 run at 655. Over 3 hours the gap closes. The final branch coverage is a median of 1,299 for C0 and 1,296 for C2, and the two bands overlap (C0 1,293 to 1,307, C2 1,262 to 1,304). As on cJSON, a small parser that both configurations nearly exhaust in the time given hides any advantage the seeds have early on. This is described, not tested.
+
+**A slow-input finding.** The configurations differ not in coverage but in what they hit. C0 produced no crash, no timeout and no slow unit. C2 produced 27 timeouts and 16 slow units, all in one triage group. None is a memory error, and replaying every input with UndefinedBehaviorSanitizer found no undefined behaviour. Replayed alone with a 5-minute limit, every one of the 43 files finished, with exit code 0, in 20 to 76 seconds: these are not infinite loops but inputs that the parser is slow to read. Profiling and a controlled test confirm that the parsing time grows about quadratically with the size of a small, cheap-to-write input, which is inefficient algorithmic complexity (CWE-407) rather than a loop that never ends. On 18 December none of the 89 issues in the libconfuse tracker described this. It is a genuine finding of the pipeline, and one that only the LLM seeds reached. Because it is new and not yet fixed, the input that triggers it and the measurements are kept out of this report and the repository until the project has had the private report and a fix is public; they are recorded in the private disclosure folder.
 
 ### 3.8 Vulnerability report
 
@@ -260,7 +262,7 @@ To reproduce any of them:
 
 **A known bug in libarchive.** One seed written by the model put libarchive into an infinite loop. This is CWE-835 (infinite loop), and its severity is medium, because it only stops the service. The cause was already public in [libarchive #3789](https://github.com/libarchive/libarchive/issues/3789), which was opened on 29 October 2026 and was still open on 17 December. The issue contains an input file and the command that reproduces the bug, so there was nothing new to report.
 
-**New findings in real software.** None in cJSON or libarchive: the main experiment produced no crash that could be reproduced, and the long timeouts follow from documented behaviour (Section 3.6). TODO stage C.
+**New findings in real software.** No memory error in any of the three targets. In cJSON and libarchive the main experiment produced no crash that could be reproduced, and the long timeouts follow from documented behaviour (Section 3.6). In libconfuse the pipeline found one new class of defect: a small input that the parser reads in time that grows about quadratically with its size (Section 3.7). This is inefficient algorithmic complexity (CWE-407), its severity is low, because a configuration file is normally trusted input and the growth is quadratic rather than exponential, and it was not present in the libconfuse issue tracker on 18 December.
 
 ### 3.9 Disclosure timeline
 
@@ -268,7 +270,14 @@ The bugs in Fuzzgoat needed no report. Four were planted on purpose. The other t
 
 Unfixed bugs in real software are reported privately through the channel that each project names. Until a fix is public, this report and the repository give only a code name and the status, not the input or the stack trace.
 
-TODO table of reports
+| Finding | Target | CWE | Severity | Status |
+|---|---|---|---|---|
+| Four planted bugs and two old json-parser bugs | Fuzzgoat | 416, 125, 761, 476 | High / Medium | No report needed: planted, or fixed upstream years ago |
+| Infinite loop from one model seed | libarchive | 835 | Medium | Already public in issue #3789; nothing new to report |
+| Seven tar files that expand a tiny sparse header to petabytes | libarchive | 409 | Low | Not reported: documented behaviour, the same class as a zip bomb |
+| A small config input parsed in near-quadratic time | libconfuse | 407 | Low | To be reported privately through the project's GitHub channel; this report gives only the class and status |
+
+The last row is the only finding that is both new and unfixed. It is reported through the private channel that the project names, and until a fix is public the input and the profile stay out of this report and the repository.
 
 ### 3.10 Testing the project itself
 
@@ -332,7 +341,7 @@ Before the main experiment, the reviewers reported 26 problems, of which the sec
 
 ## 5. Conclusion and reflections
 
-TODO conclusion.
+**What the seeds do.** A language model, guided by a test strategy and given only the harness, writes seeds that start a fuzzer far ahead of a minimal input: on libarchive the LLM seeds doubled the branch coverage reached in 2 hours and closed most of the distance to a corpus that OSS-Fuzz had built over years, and on cJSON they reached 98% of the final coverage in seconds rather than minutes (RQ1). The effect is large and consistent, every LLM run beating every minimal-seed run, but it is a head start more than a higher ceiling: where a parser is small enough to be nearly exhausted in the time given, cJSON and libconfuse alike, the final coverage is the same. The dictionaries, separated from the seeds, added no effect the experiment could detect. The seeds never caught the expert corpus on the binary formats libarchive supports, falling furthest behind on rar and tar (RQ2). Turned on a parser outside OSS-Fuzz, the pipeline found no memory error but one new class of slow input, which only the LLM seeds reached (RQ3). For $38 of model calls, the seeds are a cheap and effective way to start a short campaign, and a poor substitute for a mature corpus.
 
 **The hardest part** was not running a fuzzer but making sure that the comparison measures what it claims to measure. The dangerous mistakes gave no error message. The official OSS-Fuzz scripts load expert seeds and dictionaries on their own, which would have contaminated the baseline. For some formats, libarchive starts an external program and sends it data. If that program is not installed, the operating system stops the whole fuzzer with a signal, which looks like a crash in libarchive. A metric that sounded reasonable for cJSON depended on one branch.
 
@@ -359,12 +368,14 @@ The proposal spread the work over eight weeks. In fact it was done between 17 an
 | Date | Work |
 |---|---|
 | 17 Dec | Pinned builds, test strategy, 20 groups of seeds, experiment runner, measurement, statistics, crash triage, review and rehearsal. Design frozen and main experiment started in the evening |
-| 18 Dec | Main experiment finished at 09:24 without a single repeated block; coverage, statistics (run once) and crash triage the same morning. TODO |
+| 18 Dec | Main experiment finished at 09:24 without a single repeated block; coverage, statistics (run once) and crash triage the same morning. libconfuse seeds generated, then Stage C ran from 10:11 to 16:14, again without a repeated block; its measurement and triage followed in the afternoon |
+| 19–20 Dec | Report, slides and demo; disclosure of the Stage C finding; a rehearsal of the demo |
+| 21 Dec | Repository made public, submission, and the demo in class |
 
-TODO rest of the timeline.
+The last two rows are the plan; the commit dates will show what in fact happened.
 
 **Tracking.** The work was planned as 14 GitHub issues in 5 milestones, and a bug found later was tracked as issue #37. After the first commit, every change went through a pull request. A script merges a pull request only after CI has passed; only the first one was merged by hand. A commit that changes anything outside the documentation must also add a note saying what was done, why, and how it was verified; a git hook and CI reject it otherwise. A generator turns these notes, the design and the results into one HTML page, `docs/index.html`, and CI checks that the page matches its sources. Whether a text is still correct has to be checked in review.
 
 **Review.** In a one-person project nobody else can approve a pull request. Independent review came from agents that had not written the code (Section 4), and each pull request lists what was checked.
 
-**Cost.** Generating the seeds took 63 model calls. At list price they would cost $38.47, of which $35.64 is for libarchive, where the model writes programs for 22 formats. The main experiment used 101 CPU hours, 12 hours and 43 minutes on a laptop with 8 runs at a time.
+**Cost.** Generating the seeds took 80 model calls: 63 for cJSON and libarchive, 17 for libconfuse. At list price they would cost $40.33, of which $35.64 is for libarchive, where the model writes programs for 22 formats, and $1.86 for libconfuse. The main experiment used 101 CPU hours, 12 hours and 43 minutes on a laptop with 8 runs at a time, and Stage C added 48 CPU hours over about 6 hours.

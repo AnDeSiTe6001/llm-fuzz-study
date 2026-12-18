@@ -1,0 +1,21 @@
+{
+ "libconfuse": {
+  "C0": {
+   "runs": 8,
+   "files": {},
+   "not_reproduced": 0,
+   "crash": {},
+   "ubsan": {}
+  },
+  "C2": {
+   "runs": 8,
+   "files": {
+    "slow-unit": 16,
+    "timeout": 27
+   },
+   "not_reproduced": 5,
+   "crash": {},
+   "ubsan": {}
+  }
+ }
+}

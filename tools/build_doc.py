@@ -289,11 +289,12 @@ def render_commits(root: Path) -> str:
 # ---------- 組成頁面 ----------
 
 def render(root: Path = ROOT, with_commits: bool = False, results: Path | None = None) -> str:
+    main = results or root / "results/main"
     generators = {"status": lambda: render_status(root), "changes": lambda: render_changes(root),
                   "risk": lambda: render_risk(root), "seeds": lambda: render_seeds(root),
                   "similarity": lambda: render_similarity(root),
-                  "results": lambda: results_page.render(root, results or root / "results/main"),
-                  "stage_c": lambda: results_page.render_stage_c(root / "results/stage-c")}
+                  "results": lambda: results_page.render(root, main),
+                  "stage_c": lambda: results_page.render_stage_c(main.parent / "stage-c")}
     sections, links = [], []
     for path in sorted((root / "docs/src").glob("*.md")):
         text = path.read_text(encoding="utf-8")
