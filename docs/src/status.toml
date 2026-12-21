@@ -72,11 +72,12 @@ note = "12/18 16:14 完成；沒有記憶體錯誤，找到一種接近二次成
 stage = "報告"
 issue = 13
 name = "期末報告、投影片、demo"
-state = "doing"
+state = "done"
 note = "12/18 數字已用資料重算；demo 備援影片完成"
 
 [[task]]
 stage = "報告"
 issue = 14
 name = "公開前檢查與繳交"
-state = "todo"
+state = "doing"
+note = "12/22 公開前檢查完成，授權 MIT"
