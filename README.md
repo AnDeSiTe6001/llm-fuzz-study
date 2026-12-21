@@ -2,7 +2,7 @@
 
 軟體測試 2026 期末專案。量測 LLM 產生的種子和字典，能不能讓 coverage-guided fuzzing 更快達到更高的覆蓋率。目標是 cJSON 和 libarchive，對照組是最小種子和 OSS-Fuzz 長年累積的語料庫。
 
-- **完整說明**：[docs/index.html](docs/index.html)，包含進度、實驗設計、結果和每次更動的紀錄。下載後用瀏覽器開啟。
+- **完整說明**：<https://andesite6001.github.io/llm-fuzz-study/>，包含進度、實驗設計、結果和每次更動的紀錄。原始檔是 [docs/index.html](docs/index.html)，下載後也能直接用瀏覽器開啟。
 - **英文報告**：[report/report.pdf](report/report.pdf)，原始檔是 [report/report.md](report/report.md)
 - **投影片**：[report/slides.pdf](report/slides.pdf)，原始檔是 [report/slides.md](report/slides.md)。上台時用的版本另外在 PowerPoint 裡改過，和這份不完全相同
 
