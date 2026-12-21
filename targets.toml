@@ -10,7 +10,9 @@ repo = "https://github.com/DaveGamble/cJSON"
 commit = "6d9f2443ab071f86e5d9b43025a40929ec41c46c"
 harness = "cjson_read_fuzzer"
 source = "/src/cjson/cJSON.c"
-corpus_url = "https://storage.googleapis.com/cjson-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/cjson_read_fuzzer/2026-09-17.zip"
+# OSS-Fuzz 的備份約 100 天後刪除，同一個檔案附在 v1.0 release。原本的網址：
+# https://storage.googleapis.com/cjson-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/cjson_read_fuzzer/2026-09-17.zip
+corpus_url = "https://github.com/AnDeSiTe6001/llm-fuzz-study/releases/download/v1.0/cjson_read_fuzzer-2026-09-17.zip"
 corpus_sha256 = "d76c6f4693c5414ccfeeefb1f1b45847d0c49dd310b1d31b8274e78bf716bfdc"
 
 [targets.libarchive]
@@ -18,7 +20,9 @@ repo = "https://github.com/libarchive/libarchive"
 commit = "aeee79dcd1d305f3f2c3164fcdc0c4d8674ec0f0"
 harness = "libarchive_fuzzer"
 source = "/src/libarchive/libarchive/"
-corpus_url = "https://storage.googleapis.com/libarchive-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/libarchive_fuzzer/2026-09-17.zip"
+# OSS-Fuzz 的備份約 100 天後刪除，同一個檔案附在 v1.0 release。原本的網址：
+# https://storage.googleapis.com/libarchive-backup.clusterfuzz-external.appspot.com/corpus/libFuzzer/libarchive_fuzzer/2026-09-17.zip
+corpus_url = "https://github.com/AnDeSiTe6001/llm-fuzz-study/releases/download/v1.0/libarchive_fuzzer-2026-09-17.zip"
 corpus_sha256 = "e219bf947e9386900fe5b758c7e9cd12b14d6ba07559d324c4fccfd4d7c1c4ed"
 
 [targets.libconfuse]

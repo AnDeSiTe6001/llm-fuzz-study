@@ -80,4 +80,4 @@ stage = "報告"
 issue = 14
 name = "公開前檢查與繳交"
 state = "doing"
-note = "12/22 公開前檢查完成，授權 MIT"
+note = "12/22 公開，授權 MIT；語料庫附在 v1.0 release"
