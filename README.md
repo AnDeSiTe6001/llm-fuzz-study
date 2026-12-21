@@ -3,7 +3,8 @@
 軟體測試 2026 期末專案。量測 LLM 產生的種子和字典，能不能讓 coverage-guided fuzzing 更快達到更高的覆蓋率。目標是 cJSON 和 libarchive，對照組是最小種子和 OSS-Fuzz 長年累積的語料庫。
 
 - **完整說明**：[docs/index.html](docs/index.html)，包含進度、實驗設計、結果和每次更動的紀錄。下載後用瀏覽器開啟。
-- **英文報告**：[report/report.md](report/report.md)
+- **英文報告**：[report/report.pdf](report/report.pdf)，原始檔是 [report/report.md](report/report.md)
+- **投影片**：[report/slides.pdf](report/slides.pdf)，原始檔是 [report/slides.md](report/slides.md)。上台時用的版本另外在 PowerPoint 裡改過，和這份不完全相同
 
 ## How to run（如何執行）
 
@@ -52,6 +53,6 @@ make smoke          # 約 8 分鐘，需要 8 個 CPU：用每次 3 分鐘的小
 | `results/`、`report/` | 數據、期末報告和投影片 |
 | `tests/`、`tools/` | 單元測試，以及文件、檢查和合併的工具 |
 
-發現的漏洞先私下通報給維護者，修復公開之前不會出現在這個 repo。
+發現的漏洞會私下通報給維護者。修復公開之前，這個 repo 只寫類別、CWE 和狀態，不放重現檔和細節。
 
-取自其他專案的檔案和它們的授權，列在 [THIRD_PARTY.md](THIRD_PARTY.md)。
+這個 repo 以 [MIT 授權](LICENSE)釋出。取自其他專案的檔案維持原本的授權，列在 [THIRD_PARTY.md](THIRD_PARTY.md)。

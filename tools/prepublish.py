@@ -3,13 +3,15 @@
 
   1. 每個 commit 的內容、訊息和作者 email，包含沒有合併的 PR：GitHub 會一直保留它們
   2. Issue、PR、審查留言和 release 的文字
-  3. 可能含有 crash 的 Actions 紀錄和 artifact：公開之後任何人都能下載
+  3. 可能含有 crash 的 Actions log 和 artifact：公開之後任何人都能下載
 """
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import sys
+import zipfile
 from collections.abc import Callable
 
 import check_privacy
@@ -34,22 +36,36 @@ def check_text(label: str, text: str, private: list[bytes]) -> list[str]:
 
 
 def may_contain_crash(run: dict, read_log: Callable[[int], bytes | None]) -> bool:
-    """ClusterFuzzLite 不回報逾時，所以成功的紀錄也要讀 log。重跑過的紀錄只讀得到最後一次，一律列出。"""
-    if run["conclusion"] != "success" or run["run_attempt"] > 1:
+    """ClusterFuzzLite 不回報逾時，所以成功和中途取消的紀錄也要讀 log。
+    失敗的紀錄，和只讀得到最後一次 log 的重跑紀錄，一律列出。"""
+    if run["conclusion"] not in ("success", "cancelled") or run["run_attempt"] > 1:
         return True
     log = read_log(run["id"])
     return log is None or b"SUMMARY: " in log  # libFuzzer 和 sanitizer 的報告都有這一行
 
 
 def run_log(run_id: int) -> bytes | None:
-    result = subprocess.run(["gh", "run", "view", str(run_id), "--log"], capture_output=True)
-    return None if result.returncode else result.stdout
+    """GitHub 上保存的 log，所有工作合在一起。log 已經刪除時是空的，讀取失敗時是 None。
+
+    不用 gh run view --log：它會讀本機的快取，log 在 GitHub 上刪除之後還讀得到。
+    """
+    result = subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}/logs"],
+                            capture_output=True)
+    if result.returncode:
+        return b"" if b"(HTTP 404)" in result.stderr else None
+    return unzip_log(result.stdout)
+
+
+def unzip_log(archive: bytes) -> bytes:
+    """API 傳回的 log 是 zip，每個工作和步驟一個檔案。"""
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        return b"\n".join(bundle.read(name) for name in bundle.namelist())
 
 
 def risky_runs(runs: list[dict], artifacts: list[dict], read_log: Callable[[int], bytes | None]) -> list[str]:
     """含有 crash 報告的 Fuzzing 紀錄，以及說明文件以外的 artifact。"""
-    found = [f"Actions 紀錄 {run['id']}（{run['name']}，{run['conclusion']}）可能含有 crash。"
-             f"確認後執行 gh run delete {run['id']}"
+    found = [f"Actions 紀錄 {run['id']}（{run['name']}，{run['conclusion']}）的 log 可能含有 crash。"
+             f"確認後只刪除 log、保留紀錄：gh api -X DELETE repos/{{owner}}/{{repo}}/actions/runs/{run['id']}/logs"
              for run in runs if run["name"] == "Fuzzing" and may_contain_crash(run, read_log)]
     return found + [f"artifact {item['name']}（Actions 紀錄 {item['workflow_run']['id']}）可能含有 crash"
                     for item in artifacts if item["name"] not in SAFE_ARTIFACTS]

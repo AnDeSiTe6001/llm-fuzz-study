@@ -1,5 +1,7 @@
 # 來自其他專案的程式
 
+這個 repo 以 MIT 授權釋出（見 [LICENSE](LICENSE)），但下表的檔案維持原本的授權。
+
 | 檔案 | 來源 | 授權 |
 |---|---|---|
 | `harness/cjson_read_fuzzer.c` | [cJSON](https://github.com/DaveGamble/cJSON) 的 `fuzzing/cjson_read_fuzzer.c`，固定在 `targets.toml` 的版本，未修改 | MIT，全文如下 |
